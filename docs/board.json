@@ -303,12 +303,12 @@
       "title": "Recover and recreate ceiling vent bugs",
       "task": "docs/tasks/vent-bugs.md",
       "status": "Done",
-      "reason": "Independent source/diff review and full suite passed; missions7–9 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
+      "reason": "Independent source/diff review and full suite passed; missions7\u20139 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
       "questions": [],
       "approval": "User approved original-game vent bug research/recreation and explicitly directed director delegation on 2026-10-04.",
       "branch": "feature/vent-bugs",
       "completion": {
-        "evidence": "Independent source/diff review and full suite passed; missions7–9 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
+        "evidence": "Independent source/diff review and full suite passed; missions7\u20139 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
         "reviewer": "/root",
         "reviewedImplementationCommit": "d9b35c7eee3d3fc448dc47588189c6b141f2dede",
         "squashCommit": "5672220f057bc9bdf10449a1ded352e1e8d526ca"
@@ -597,12 +597,12 @@
       "title": "Add narrow sweep bursts to plasma turrets",
       "task": "docs/tasks/plasma-turret-narrow-sweep.md",
       "status": "Done",
-      "reason": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0–15degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
+      "reason": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0\u201315degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
       "questions": [],
-      "approval": "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0–15degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending.",
+      "approval": "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0\u201315degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending.",
       "branch": "feature/plasma-turret-narrow-sweep",
       "completion": {
-        "evidence": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0–15degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
+        "evidence": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0\u201315degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
         "reviewer": "/root",
         "reviewedImplementationCommit": "d27f702cff9f12a2ff0e4a07a4e90d3a1233697e",
         "squashCommit": "f5094a75c36edef890039df717ab8e70c5a7304f"
@@ -1672,6 +1672,102 @@
         "reviewedImplementationCommit": "f09f9956aeff9323a44f0c73716d223639a04835",
         "squashCommit": "ddce83fcc46a7e4e1523d55dc62e0ec6ee76e683"
       }
+    },
+    {
+      "id": "TRI-097",
+      "title": "Add 8 Wave-1 Atlas custom terrains",
+      "task": "docs/tasks/wave1-atlas-terrains.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and 8/8 SHA256 reproducibility + 18px clearance checks passed; live visual contrast unverified",
+      "questions": [],
+      "approval": "LifeOS Gate 5 (chk-9609635b) resolved 2026-12-10 with Snow A/C, Volcanic B/C, Jungle B/C, Undercity B/C",
+      "branch": "feat/tri-097-wave1-maps",
+      "completion": {
+        "evidence": "node tools/check-wave1-terrains.cjs (8/8 terrains, 8/8 SHA256 reproducible); fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "47817455c00e0c60b04828a75332c1e0ddde737a",
+        "squashCommit": "124b92c692ac283a547695d8b75f75f95b153a33"
+      }
+    },
+    {
+      "id": "TRI-098",
+      "title": "Add 14-world ambient animations and custom unit motion",
+      "task": "docs/tasks/world-unit-animations.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and full node tools/dev.cjs test exit 0; live browser rendering unverified",
+      "questions": [],
+      "approval": "LifeOS Gate 2 (chk-6a7607f1) resolved 2026-12-10 (subtle-tactical + custom-animated-sprites + Controls toggle)",
+      "branch": "feat/tri-098-world-animations",
+      "completion": {
+        "evidence": "check-world-animations.cjs, check-rendering.cjs, check-input.cjs, check-support.cjs, full dev.cjs test exit 0; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "9bf31b45957de170f9b525883500e8b206c7212d",
+        "squashCommit": "4cfa6439cab5d4547c4af3708721b7298f61d50a"
+      }
+    },
+    {
+      "id": "TRI-099",
+      "title": "Add 6 custom enemies, 3 Wave-1 planet bosses, 3 new soldiers, and Mk-II abilities",
+      "task": "docs/tasks/custom-enemies-bosses-soldiers.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and full 56-script dev.cjs test exit 0; live playtest/audio unverified",
+      "questions": [],
+      "approval": "LifeOS Gates 1, 3, 4 (chk-cf24eeca, chk-51e6abfb, chk-f24c124e) resolved 2026-12-10",
+      "branch": "feat/tri-099-enemies-bosses-soldiers",
+      "completion": {
+        "evidence": "check-custom-enemies.cjs, check-planet-bosses.cjs, check-campaign-soldiers.cjs, check-unit-guide.cjs, full 56-script dev.cjs test exit 0; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "f8512592f807f2a4efbb46f4cc2d2f291366f463",
+        "squashCommit": "ee2745e466d20bf53698ac8763f441e7e3fb9150"
+      }
+    },
+    {
+      "id": "TRI-100",
+      "title": "Add 6 playable Wave-1 M2/M3 planet trilogy missions (Snow, Volcanic, Jungle)",
+      "task": "docs/tasks/wave1-planet-trilogies.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and 11 post-merge VM suites exit 0; browser check blocked by missing Chrome remote debugging",
+      "questions": [],
+      "approval": "LifeOS Gates 1, 3, 4, 5 resolved 2026-12-10 (wave-3-planets M2+M3 trilogies)",
+      "branch": "feat/tri-100-wave1-campaign",
+      "completion": {
+        "evidence": "check-wave1-campaign.cjs (6 missions x 5 difficulties), check-custom-support.cjs, check-difficulty-profiles.cjs exit 0; fidelity-auditor APPROVED; browser check NOT RUN (no DevToolsActivePort)",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "b776bfbf80d4e95374510db17c26c42cf9403f58",
+        "squashCommit": "d17dca7cc89e3d8603e94c06bd89fe4cc3dcdf46"
+      }
+    },
+    {
+      "id": "TRI-101",
+      "title": "Add 8 Wave-2 Atlas custom terrains",
+      "task": "docs/tasks/wave2-atlas-terrains.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and 8/8 SHA256 reproducibility + 18px clearance checks passed; live visual contrast unverified",
+      "questions": [],
+      "approval": "LifeOS Gate 6 (chk-639e9419) resolved 2026-12-10 with Maritime B/C, Capital B/C, Industrial A/C, Mercenary B/C",
+      "branch": "feat/tri-101-wave2-maps",
+      "completion": {
+        "evidence": "node tools/check-wave2-terrains.cjs (8/8 terrains, 8/8 SHA256 reproducible); fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "dbb8a5c7e3f5f37a4582fea32223e18203314e76",
+        "squashCommit": "8577f58f964ea2f80e2c8c90139336387bbcb3ce"
+      }
+    },
+    {
+      "id": "TRI-102",
+      "title": "Add 8 Wave-3 Atlas custom terrains",
+      "task": "docs/tasks/wave3-atlas-terrains.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and 8/8 SHA256 reproducibility + 18px clearance checks passed; live visual contrast unverified",
+      "questions": [],
+      "approval": "LifeOS Gate 7 (chk-7660af54) resolved 2026-12-10 with Toxic Marsh B/C, Airless Moon A/B, Floating B/C, Abandoned B/C",
+      "branch": "feat/tri-102-wave3-maps",
+      "completion": {
+        "evidence": "node tools/check-wave3-terrains.cjs (8/8 terrains, 8/8 SHA256 reproducible); fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "78374da66c3895afa543c79c67843602389ef729",
+        "squashCommit": "9d3bc9e2bce2a5c7b216b8391ad1faebdacda4b8"
+      }
     }
   ],
   "events": [
@@ -2183,7 +2279,7 @@
       "ticket": "TRI-017",
       "details": [
         "Done",
-        "Independent source/diff review and full suite passed; missions7–9 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
+        "Independent source/diff review and full suite passed; missions7\u20139 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
         "/root",
         "5672220f057bc9bdf10449a1ded352e1e8d526ca",
         "d9b35c7eee3d3fc448dc47588189c6b141f2dede"
@@ -2578,7 +2674,7 @@
       "details": [
         "plasma-turret-narrow-sweep",
         "Add narrow sweep bursts to plasma turrets",
-        "Mounted plasma turrets use tank-style sweep bursts with agreed 0–15-degree arc semantics while preserving operator-independent aiming and existing mounting behavior."
+        "Mounted plasma turrets use tank-style sweep bursts with agreed 0\u201315-degree arc semantics while preserving operator-independent aiming and existing mounting behavior."
       ]
     },
     {
@@ -2608,7 +2704,7 @@
       "ticket": "TRI-031",
       "details": [
         "Ready",
-        "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0–15degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending."
+        "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0\u201315degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending."
       ]
     },
     {
@@ -2645,7 +2741,7 @@
       "ticket": "TRI-031",
       "details": [
         "Done",
-        "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0–15degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
+        "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0\u201315degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
         "/root",
         "f5094a75c36edef890039df717ab8e70c5a7304f",
         "d27f702cff9f12a2ff0e4a07a4e90d3a1233697e"
