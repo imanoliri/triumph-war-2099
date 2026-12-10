@@ -1,0 +1,74 @@
+{
+  "id": "floating-habitats-dock-chain",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#floating-habitats-b",
+  "selectedOption": "floating-habitats-b",
+  "points": [
+    [
+      150,
+      170
+    ],
+    [
+      150,
+      620
+    ],
+    [
+      440,
+      620
+    ],
+    [
+      440,
+      170
+    ],
+    [
+      720,
+      170
+    ],
+    [
+      870,
+      620
+    ],
+    [
+      870,
+      390
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

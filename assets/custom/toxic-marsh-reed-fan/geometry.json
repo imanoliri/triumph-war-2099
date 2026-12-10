@@ -1,0 +1,74 @@
+{
+  "id": "toxic-marsh-reed-fan",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#toxic-marsh-b",
+  "selectedOption": "toxic-marsh-b",
+  "points": [
+    [
+      150,
+      620
+    ],
+    [
+      380,
+      390
+    ],
+    [
+      380,
+      160
+    ],
+    [
+      650,
+      160
+    ],
+    [
+      650,
+      620
+    ],
+    [
+      870,
+      620
+    ],
+    [
+      870,
+      390
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

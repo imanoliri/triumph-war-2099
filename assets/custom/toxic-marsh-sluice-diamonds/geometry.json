@@ -1,0 +1,66 @@
+{
+  "id": "toxic-marsh-sluice-diamonds",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#toxic-marsh-c",
+  "selectedOption": "toxic-marsh-c",
+  "points": [
+    [
+      150,
+      390
+    ],
+    [
+      390,
+      170
+    ],
+    [
+      390,
+      620
+    ],
+    [
+      650,
+      390
+    ],
+    [
+      860,
+      170
+    ],
+    [
+      860,
+      620
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

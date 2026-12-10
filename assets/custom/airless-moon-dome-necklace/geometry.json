@@ -1,0 +1,66 @@
+{
+  "id": "airless-moon-dome-necklace",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#airless-moon-b",
+  "selectedOption": "airless-moon-b",
+  "points": [
+    [
+      150,
+      390
+    ],
+    [
+      350,
+      170
+    ],
+    [
+      600,
+      170
+    ],
+    [
+      850,
+      390
+    ],
+    [
+      600,
+      620
+    ],
+    [
+      350,
+      620
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

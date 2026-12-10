@@ -1,0 +1,78 @@
+{
+  "id": "airless-moon-crater-spokes",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#airless-moon-a",
+  "selectedOption": "airless-moon-a",
+  "points": [
+    [
+      510,
+      620
+    ],
+    [
+      190,
+      620
+    ],
+    [
+      190,
+      170
+    ],
+    [
+      510,
+      170
+    ],
+    [
+      850,
+      170
+    ],
+    [
+      850,
+      620
+    ],
+    [
+      510,
+      390
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "abandoned-enclave-spokes",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#abandoned-world-c",
+  "selectedOption": "abandoned-world-c",
+  "points": [
+    [
+      160,
+      390
+    ],
+    [
+      400,
+      390
+    ],
+    [
+      400,
+      170
+    ],
+    [
+      760,
+      170
+    ],
+    [
+      640,
+      620
+    ],
+    [
+      870,
+      620
+    ],
+    [
+      870,
+      390
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      1,
+      6
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

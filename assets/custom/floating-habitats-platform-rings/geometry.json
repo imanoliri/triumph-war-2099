@@ -1,0 +1,74 @@
+{
+  "id": "floating-habitats-platform-rings",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#floating-habitats-c",
+  "selectedOption": "floating-habitats-c",
+  "points": [
+    [
+      160,
+      390
+    ],
+    [
+      390,
+      170
+    ],
+    [
+      630,
+      170
+    ],
+    [
+      630,
+      390
+    ],
+    [
+      390,
+      620
+    ],
+    [
+      870,
+      620
+    ],
+    [
+      870,
+      170
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      2
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

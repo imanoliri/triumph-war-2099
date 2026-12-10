@@ -1,0 +1,82 @@
+{
+  "id": "abandoned-collapsed-boulevard",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#abandoned-world-b",
+  "selectedOption": "abandoned-world-b",
+  "points": [
+    [
+      150,
+      170
+    ],
+    [
+      410,
+      170
+    ],
+    [
+      410,
+      380
+    ],
+    [
+      150,
+      620
+    ],
+    [
+      620,
+      620
+    ],
+    [
+      620,
+      380
+    ],
+    [
+      870,
+      380
+    ],
+    [
+      870,
+      170
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      2
+    ],
+    [
+      2,
+      5
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}
