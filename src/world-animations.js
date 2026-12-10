@@ -71,6 +71,9 @@ window.TriumphWorldAnimations = (() => {
     'dune-guard': 1.1,
     'mobile-skirmisher': 0.75,
     'heavy-trooper': 0.75,
+    'field-medic': 0.38,
+    'flamethrower-trooper': 0.35,
+    'jetpack-infantry': 0.32,
     'rider-scout': 0.6,
     'field-mechanic': 0.6,
     grenadier: 3,
@@ -567,6 +570,9 @@ window.TriumphWorldAnimations = (() => {
     if (u.demolition && (u.placeCharge?.planting || 0) > 0) {
       return Math.max(0, Math.min(1, 1 - u.placeCharge.planting / 0.75));
     }
+    if (u.ability && u.ability.readyAt > t) return Math.min(1, (u.ability.readyAt - t) / Math.max(1, u.ability.cooldown || 7));
+    if (u.jetpack && u.jetpack.readyAt > t) return Math.min(1, (u.jetpack.readyAt - t) / 4);
+    if (u.flamer && u.flamer.readyAt > t) return Math.min(1, (u.flamer.readyAt - t) / 1.8);
     if (u.abilityReadyAt > t) return Math.min(1, (u.abilityReadyAt - t) / 3);
     return 0;
   }
