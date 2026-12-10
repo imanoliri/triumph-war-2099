@@ -1,0 +1,66 @@
+{
+  "id": "mercenary-broken-escarpment",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#mercenary-frontier-b",
+  "selectedOption": "mercenary-frontier-b",
+  "points": [
+    [
+      150,
+      170
+    ],
+    [
+      460,
+      170
+    ],
+    [
+      460,
+      390
+    ],
+    [
+      160,
+      620
+    ],
+    [
+      790,
+      620
+    ],
+    [
+      850,
+      170
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

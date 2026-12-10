@@ -1,0 +1,74 @@
+{
+  "id": "mercenary-landing-pincer",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#mercenary-frontier-c",
+  "selectedOption": "mercenary-frontier-c",
+  "points": [
+    [
+      150,
+      390
+    ],
+    [
+      380,
+      390
+    ],
+    [
+      380,
+      150
+    ],
+    [
+      750,
+      150
+    ],
+    [
+      870,
+      390
+    ],
+    [
+      680,
+      620
+    ],
+    [
+      340,
+      620
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      1,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

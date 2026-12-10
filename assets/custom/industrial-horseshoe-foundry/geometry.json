@@ -1,0 +1,78 @@
+{
+  "id": "industrial-horseshoe-foundry",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#industrial-c",
+  "selectedOption": "industrial-c",
+  "points": [
+    [
+      160,
+      160
+    ],
+    [
+      850,
+      160
+    ],
+    [
+      850,
+      620
+    ],
+    [
+      160,
+      620
+    ],
+    [
+      160,
+      390
+    ],
+    [
+      500,
+      390
+    ],
+    [
+      650,
+      620
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      5,
+      6
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

@@ -1,0 +1,66 @@
+{
+  "id": "capital-transit-loop",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#capital-c",
+  "selectedOption": "capital-c",
+  "points": [
+    [
+      160,
+      170
+    ],
+    [
+      850,
+      170
+    ],
+    [
+      850,
+      620
+    ],
+    [
+      160,
+      620
+    ],
+    [
+      360,
+      410
+    ],
+    [
+      680,
+      410
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      1
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

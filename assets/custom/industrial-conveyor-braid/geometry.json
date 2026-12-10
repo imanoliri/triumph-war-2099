@@ -1,0 +1,74 @@
+{
+  "id": "industrial-conveyor-braid",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#industrial-a",
+  "selectedOption": "industrial-a",
+  "points": [
+    [
+      150,
+      620
+    ],
+    [
+      380,
+      620
+    ],
+    [
+      380,
+      170
+    ],
+    [
+      640,
+      170
+    ],
+    [
+      640,
+      620
+    ],
+    [
+      870,
+      620
+    ],
+    [
+      870,
+      170
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      1,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "maritime-breakwater-crescent",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#maritime-b",
+  "selectedOption": "maritime-b",
+  "points": [
+    [
+      160,
+      610
+    ],
+    [
+      160,
+      180
+    ],
+    [
+      480,
+      140
+    ],
+    [
+      840,
+      220
+    ],
+    [
+      870,
+      580
+    ],
+    [
+      560,
+      620
+    ],
+    [
+      470,
+      380
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      6,
+      5
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}
