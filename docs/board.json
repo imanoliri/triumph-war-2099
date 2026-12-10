@@ -1768,6 +1768,70 @@
         "reviewedImplementationCommit": "78374da66c3895afa543c79c67843602389ef729",
         "squashCommit": "9d3bc9e2bce2a5c7b216b8391ad1faebdacda4b8"
       }
+    },
+    {
+      "id": "TRI-103",
+      "title": "Add 2 Orbital Scrapyard Atlas custom terrains",
+      "task": "docs/tasks/orbital-atlas-terrains.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED; 2/2 SHA256 reproducibility and 18px disk clearance checks passed; live visual contrast unverified",
+      "questions": [],
+      "approval": "User autonomous completion mandate 2026-12-10; completed Orbital Scrapyard A (orbital-boarding-zigzag) & C (orbital-parallel-derelicts)",
+      "branch": "work/tri-103-orbital-terrains",
+      "completion": {
+        "evidence": "node tools/check-orbital-atlas-terrains.cjs (2/2 terrains, 2/2 SHA256 reproducible); fidelity-auditor APPROVED; full node tools/dev.cjs test exit 0",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "aa3395c5a57ca52bb4d22c526b46a4f47c4cacce",
+        "squashCommit": "4489ce81967e0126ee2829efee00ab8768ff4b97"
+      }
+    },
+    {
+      "id": "TRI-104",
+      "title": "Add 10 Waves 2-3 & Orbital planet bosses and 18 Mk-II abilities",
+      "task": "docs/tasks/waves23-bosses-mk2.md",
+      "status": "Done",
+      "reason": "Re-audited fidelity-auditor APPROVED and full sequential node tools/dev.cjs test passed exit 0; live browser playtest unverified",
+      "questions": [],
+      "approval": "User autonomous completion mandate 2026-12-10; 13 total bosses & 27 Mk-II specialist abilities",
+      "branch": "work/tri-104-waves23-bosses-mk2",
+      "completion": {
+        "evidence": "node tools/check-waves23-bosses-mk2.cjs, check-planet-bosses.cjs, check-campaign-soldiers.cjs, check-input.cjs, check-rendering.cjs, check-support.cjs & full node tools/dev.cjs test exit 0; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "ef524f6",
+        "squashCommit": "22333c2f7f5c46c6c1f177d283ac0ee3044d3262"
+      }
+    },
+    {
+      "id": "TRI-105",
+      "title": "Add 10 playable Undercity and Wave-2 M2/M3 planet trilogy missions",
+      "task": "docs/tasks/wave2-planet-trilogies.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and 50-config VM campaign suite + full node tools/dev.cjs test passed exit 0; live playtest unverified",
+      "questions": [],
+      "approval": "User autonomous completion mandate 2026-12-10; Undercity, Maritime, Capital, Industrial & Mercenary M2/M3 missions",
+      "branch": "work/tri-105-wave2-campaign",
+      "completion": {
+        "evidence": "node tools/check-wave2-campaign.cjs (10 missions x 5 difficulties) & full node tools/dev.cjs test exit 0; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "908c992",
+        "squashCommit": "d0f96f75b1d58d8aa05c5b59f82f801363604461"
+      }
+    },
+    {
+      "id": "TRI-106",
+      "title": "Add 10 playable Wave-3 and Orbital Scrapyard M2/M3 planet trilogy missions",
+      "task": "docs/tasks/wave3-planet-trilogies.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED and full 60-script sequential node tools/dev.cjs test on main passed exit 0; live playtest unverified",
+      "questions": [],
+      "approval": "User autonomous completion mandate 2026-12-10; Toxic Marsh, Airless Moon (+Jetpack), Floating Habitats (+Jetpack), Abandoned World & Orbital Scrapyard M2/M3 missions",
+      "branch": "work/tri-106-wave3-campaign",
+      "completion": {
+        "evidence": "node tools/check-wave3-campaign.cjs (10 missions x 5 difficulties) & full sequential node tools/dev.cjs test on main (133 syntax checks, 60 test scripts, exit 0); fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "586930f",
+        "squashCommit": "df52133855ede60ba03eec2dd51c145944f6ec4e"
+      }
     }
   ],
   "events": [
