@@ -1,0 +1,86 @@
+{
+  "id": "jungle-ruin-spiral",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#jungle-b",
+  "selectedOption": "jungle-b",
+  "points": [
+    [
+      150,
+      170
+    ],
+    [
+      740,
+      170
+    ],
+    [
+      870,
+      390
+    ],
+    [
+      740,
+      620
+    ],
+    [
+      250,
+      620
+    ],
+    [
+      250,
+      350
+    ],
+    [
+      560,
+      350
+    ],
+    [
+      560,
+      560
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      1,
+      6
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

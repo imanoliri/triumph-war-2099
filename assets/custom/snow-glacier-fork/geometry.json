@@ -1,0 +1,62 @@
+{
+  "id": "snow-glacier-fork",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#snow-a",
+  "selectedOption": "snow-a",
+  "points": [
+    [
+      160,
+      610
+    ],
+    [
+      160,
+      170
+    ],
+    [
+      500,
+      170
+    ],
+    [
+      840,
+      170
+    ],
+    [
+      500,
+      570
+    ],
+    [
+      840,
+      570
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      3
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

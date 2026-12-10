@@ -1,0 +1,74 @@
+{
+  "id": "volcanic-quarry-trident",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#volcanic-c",
+  "selectedOption": "volcanic-c",
+  "points": [
+    [
+      150,
+      390
+    ],
+    [
+      380,
+      390
+    ],
+    [
+      620,
+      160
+    ],
+    [
+      870,
+      160
+    ],
+    [
+      620,
+      390
+    ],
+    [
+      620,
+      620
+    ],
+    [
+      870,
+      620
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      4
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

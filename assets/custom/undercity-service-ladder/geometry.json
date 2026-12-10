@@ -1,0 +1,86 @@
+{
+  "id": "undercity-service-ladder",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#undercity-b",
+  "selectedOption": "undercity-b",
+  "points": [
+    [
+      150,
+      620
+    ],
+    [
+      150,
+      390
+    ],
+    [
+      150,
+      170
+    ],
+    [
+      470,
+      170
+    ],
+    [
+      470,
+      390
+    ],
+    [
+      470,
+      620
+    ],
+    [
+      850,
+      620
+    ],
+    [
+      850,
+      170
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "undercity-fan-galleries",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#undercity-c",
+  "selectedOption": "undercity-c",
+  "points": [
+    [
+      160,
+      390
+    ],
+    [
+      430,
+      390
+    ],
+    [
+      670,
+      150
+    ],
+    [
+      870,
+      150
+    ],
+    [
+      670,
+      620
+    ],
+    [
+      870,
+      620
+    ],
+    [
+      870,
+      390
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      1,
+      6
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}

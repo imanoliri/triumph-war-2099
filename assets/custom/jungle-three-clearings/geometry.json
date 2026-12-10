@@ -1,0 +1,66 @@
+{
+  "id": "jungle-three-clearings",
+  "width": 1024,
+  "height": 768,
+  "source": "docs/design/world-map-atlas/geometry.json#jungle-c",
+  "selectedOption": "jungle-c",
+  "points": [
+    [
+      160,
+      390
+    ],
+    [
+      400,
+      170
+    ],
+    [
+      450,
+      620
+    ],
+    [
+      760,
+      390
+    ],
+    [
+      860,
+      150
+    ],
+    [
+      860,
+      620
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "corridorWidth": 144,
+  "nodePadRadius": 88,
+  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+}
