@@ -1,23 +1,53 @@
 'use strict';
-// Wave-1 multi-phase Arena Boss framework & 3 Planet Bug Bosses.
+// Wave-1..3 & Orbital multi-phase Arena Boss framework & 13 Planet Bug Bosses.
 window.TriumphPlanetBosses = (() => {
   const BOSS_TYPES = Object.freeze([
     'cryo-matriarch',
     'magma-colossus',
-    'apex-canopy-weaver'
+    'apex-canopy-weaver',
+    'chitin-stalker-queen',
+    'abyssal-leviathan',
+    'spire-overmind',
+    'foundry-juggernaut',
+    'dune-dreadnought',
+    'mire-hydra',
+    'crater-tyrant',
+    'sky-sovereign',
+    'ash-warden',
+    'void-hull-behemoth'
   ]);
   const BOSS_SET = new Set(BOSS_TYPES);
 
   const BASE_HP = Object.freeze({
     'cryo-matriarch': 110,
     'magma-colossus': 130,
-    'apex-canopy-weaver': 100
+    'apex-canopy-weaver': 100,
+    'chitin-stalker-queen': 115,
+    'abyssal-leviathan': 125,
+    'spire-overmind': 115,
+    'foundry-juggernaut': 135,
+    'dune-dreadnought': 125,
+    'mire-hydra': 120,
+    'crater-tyrant': 130,
+    'sky-sovereign': 110,
+    'ash-warden': 125,
+    'void-hull-behemoth': 130
   });
 
   const LABELS = Object.freeze({
     'cryo-matriarch': 'CRYO MATRIARCH',
     'magma-colossus': 'MAGMA COLOSSUS',
-    'apex-canopy-weaver': 'APEX CANOPY WEAVER'
+    'apex-canopy-weaver': 'APEX CANOPY WEAVER',
+    'chitin-stalker-queen': 'CHITIN STALKER QUEEN',
+    'abyssal-leviathan': 'ABYSSAL LEVIATHAN',
+    'spire-overmind': 'SPIRE OVERMIND',
+    'foundry-juggernaut': 'FOUNDRY JUGGERNAUT',
+    'dune-dreadnought': 'DUNE DREADNOUGHT',
+    'mire-hydra': 'MIRE HYDRA',
+    'crater-tyrant': 'CRATER TYRANT',
+    'sky-sovereign': 'SKY SOVEREIGN',
+    'ash-warden': 'ASH WARDEN',
+    'void-hull-behemoth': 'VOID HULL BEHEMOTH'
   });
 
   const DIFFICULTY_SCALE = Object.freeze({
@@ -26,6 +56,85 @@ window.TriumphPlanetBosses = (() => {
     normal: 1.0,
     hard: 1.2,
     veryhard: 1.4
+  });
+
+  const ARMOR_SPECS = Object.freeze({
+    'chitin-stalker-queen': {
+      ordinary: 0.55,
+      broken: 1.65,
+      duration: 4.5,
+      brokenKey: 'carapaceBrokenUntil',
+      activeKey: 'carapaceActive',
+      match: atk => Boolean(atk?.kind === 'thermite' || atk?.thermite || atk?.thermiteSurge || atk?.instantSetup || atk?.ambusher)
+    },
+    'abyssal-leviathan': {
+      ordinary: 0.6,
+      broken: 1.6,
+      duration: 4.5,
+      brokenKey: 'shellBrokenUntil',
+      activeKey: 'shellActive',
+      match: atk => Boolean(atk?.lockdownVolley || atk?.clusterMortar || atk?.suppression),
+      onBreak: (a, b, t) => {
+        b.slowedUntil = Math.max(b.slowedUntil || 0, t + 4.5);
+        a.frostSlowUntil = Math.max(a.frostSlowUntil || 0, t + 4.5);
+      }
+    },
+    'spire-overmind': {
+      ordinary: 0.5,
+      broken: 1.8,
+      duration: 4.5,
+      brokenKey: 'barrierBrokenUntil',
+      activeKey: 'barrierActive',
+      match: atk => Boolean(atk?.overchargeBeam || atk?.laser)
+    },
+    'foundry-juggernaut': {
+      ordinary: 0.55,
+      broken: 1.85,
+      duration: 4.5,
+      brokenKey: 'armorBrokenUntil',
+      activeKey: 'armorActive',
+      match: atk => Boolean(atk?.siegePiercer || atk?.chainOverload || atk?.riveter || atk?.arc)
+    },
+    'dune-dreadnought': {
+      ordinary: 0.6,
+      broken: 1.75,
+      duration: 4.5,
+      brokenKey: 'armorBrokenUntil',
+      activeKey: 'armorActive',
+      match: atk => Boolean(atk?.executionMark || atk?.dualBarrage)
+    },
+    'mire-hydra': {
+      ordinary: 0.6,
+      broken: 1.7,
+      duration: 4.5,
+      brokenKey: 'membraneBrokenUntil',
+      activeKey: 'membraneActive',
+      match: atk => Boolean(atk?.weakpointTag || atk?.catalystSurge)
+    },
+    'crater-tyrant': {
+      ordinary: 0.6,
+      broken: 1.7,
+      duration: 4.5,
+      brokenKey: 'carapaceBrokenUntil',
+      activeKey: 'carapaceActive',
+      match: atk => Boolean(atk?.overclockSwarm || atk?.overboostLeap || atk?.bulwarkStance)
+    },
+    'ash-warden': {
+      ordinary: 0.55,
+      broken: 1.75,
+      duration: 4.5,
+      brokenKey: 'carapaceBrokenUntil',
+      activeKey: 'carapaceActive',
+      match: atk => Boolean(atk?.napalmSweep || atk?.incendiary || atk?.thermite || atk?.kind === 'thermite')
+    },
+    'void-hull-behemoth': {
+      ordinary: 0.55,
+      broken: 1.85,
+      duration: 4.5,
+      brokenKey: 'armorBrokenUntil',
+      activeKey: 'armorActive',
+      match: atk => Boolean(atk?.breachingCluster || atk?.hullCrackBlast || atk?.breacher || atk?.mine)
+    }
   });
 
   const is = a => Boolean(a && (a.boss || BOSS_SET.has(a.type)));
@@ -76,6 +185,26 @@ window.TriumphPlanetBosses = (() => {
       bossData.spiderlingCap = opts.spiderlingCap ?? 6;
       bossData.escortSpawned = false;
       bossData.nextSnareAt = opts.nextSnareAt ?? 2.4;
+    } else if (type === 'sky-sovereign') {
+      bossData.anchors = normalizeAnchors(x, y, opts.anchors);
+      bossData.anchorIndex = 0;
+      bossData.nextLeapAt = opts.nextLeapAt ?? 2.2;
+      bossData.leaping = false;
+      bossData.leapStart = 0;
+      bossData.leapEnd = 0;
+      bossData.landAt = 0;
+      bossData.untargetable = false;
+      bossData.targetAnchor = null;
+      bossData.groundedUntil = 0;
+      bossData.exposedUntil = 0;
+      bossData.minionCap = opts.minionCap ?? 3;
+    } else if (ARMOR_SPECS[type]) {
+      const spec = ARMOR_SPECS[type];
+      bossData[spec.activeKey] = true;
+      bossData[spec.brokenKey] = 0;
+      bossData.minionCap = opts.minionCap ?? (type === 'chitin-stalker-queen' ? 4 : type === 'dune-dreadnought' ? 2 : 3);
+      if (type === 'abyssal-leviathan') bossData.slowedUntil = 0;
+      if (type === 'mire-hydra') bossData.nextRegenAt = opts.nextRegenAt ?? 2.5;
     }
 
     return {
@@ -108,9 +237,29 @@ window.TriumphPlanetBosses = (() => {
     if (!a?.boss || !a.alive) return n;
     const b = a.boss;
     const t = s?.t || 0;
+
+    if (b.kind === 'sky-sovereign') {
+      if (attack?.siegeLock || attack?.strafeDash || attack?.overboostLeap) {
+        b.untargetable = false;
+        b.leaping = false;
+        b.groundedUntil = t + 4.5;
+        b.exposedUntil = t + 4.5;
+        if (s?.bossTelegraphs?.length) {
+          for (const tg of s.bossTelegraphs) {
+            if (tg.boss === a && tg.kind === 'aerial-dive' && !tg.resolved) {
+              tg.resolved = true;
+            }
+          }
+        }
+        return n * 1.7;
+      }
+      if (b.untargetable && !attack?.ignoreUntargetable) return 0;
+      return t < (b.exposedUntil || 0) ? n * 1.7 : n;
+    }
+
     if (b.untargetable && !attack?.ignoreUntargetable) return 0;
 
-    let dmg = n;
+    const dmg = n;
     if (b.kind === 'cryo-matriarch') {
       if (attack?.cryoRail || (attack?.pierce && attack?.cryo)) {
         b.carapaceActive = false;
@@ -128,6 +277,22 @@ window.TriumphPlanetBosses = (() => {
       if (attack?.clusterCharge || attack?.armorCrack) {
         return dmg * 2;
       }
+      return dmg;
+    }
+
+    const spec = ARMOR_SPECS[b.kind];
+    if (spec) {
+      if (spec.match(attack)) {
+        b[spec.activeKey] = false;
+        b[spec.brokenKey] = t + spec.duration;
+        spec.onBreak?.(a, b, t);
+        return dmg * spec.broken;
+      }
+      if (t < (b[spec.brokenKey] || 0)) {
+        return dmg * spec.broken;
+      }
+      b[spec.activeKey] = true;
+      return dmg * spec.ordinary;
     }
     return dmg;
   }
@@ -203,6 +368,57 @@ window.TriumphPlanetBosses = (() => {
     return null;
   }
 
+  function refreshArmorFlag(b, t) {
+    const spec = ARMOR_SPECS[b.kind];
+    if (spec && (b[spec.brokenKey] || 0) > 0 && t >= b[spec.brokenKey]) {
+      b[spec.activeKey] = true;
+    }
+  }
+
+  function spawnPhase2Minion(a, b, s, helpers, type, interval = 5.5) {
+    if (b.phase === 2 && b.minionsSpawned < (b.minionCap ?? 3) && s.t >= b.nextMinionAt) {
+      const mType = typeof type === 'function' ? type(b) : type;
+      const offsetX = b.minionsSpawned % 2 === 0 ? -28 : 28;
+      if (spawnMinion(a, mType, a.x + offsetX, a.y + 22, s, helpers)) {
+        b.minionsSpawned++;
+      }
+      b.nextMinionAt = s.t + interval;
+    }
+  }
+
+  function pushCone(a, s, kind, angle, halfArc, range, damage, delay) {
+    s.bossTelegraphs ??= [];
+    s.bossTelegraphs.push({
+      kind,
+      boss: a,
+      x: a.x,
+      y: a.y,
+      angle,
+      halfArc,
+      range,
+      damage,
+      createdAt: s.t,
+      fireAt: s.t + delay,
+      resolved: false
+    });
+  }
+
+  function pushRing(a, s, kind, x, y, radius, damage, delay, extra = {}) {
+    s.bossTelegraphs ??= [];
+    s.bossTelegraphs.push({
+      kind,
+      boss: a,
+      x,
+      y,
+      radius,
+      damage,
+      createdAt: s.t,
+      fireAt: s.t + delay,
+      resolved: false,
+      ...extra
+    });
+  }
+
   function stepCryoMatriarch(a, s, dt, helpers) {
     const b = a.boss;
     if (b.carapaceBrokenUntil > 0 && s.t >= b.carapaceBrokenUntil) {
@@ -214,22 +430,9 @@ window.TriumphPlanetBosses = (() => {
       const d = Math.hypot(target.x - a.x, target.y - a.y);
       if (d > 140) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 18 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        s.bossTelegraphs ??= [];
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          s.bossTelegraphs.push({
-            kind: 'frost-cone',
-            boss: a,
-            x: a.x,
-            y: a.y,
-            angle: ang,
-            halfArc: Math.PI / 5,
-            range: 210,
-            damage: 2,
-            createdAt: s.t,
-            fireAt: s.t + 1.1,
-            resolved: false
-          });
+          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 210, 2, 1.1);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
       }
@@ -380,32 +583,353 @@ window.TriumphPlanetBosses = (() => {
     }
   }
 
+  function stepChitinStalkerQueen(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 23 : 20) * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        s.bossTelegraphs ??= [];
+        const len = Math.min(180, Math.max(70, d));
+        const tx = Math.max(24, Math.min(1000, a.x + Math.cos(a.angle) * len));
+        const ty = Math.max(46, Math.min(744, a.y + Math.sin(a.angle) * len));
+        s.bossTelegraphs.push({
+          kind: 'dash-ambush',
+          boss: a,
+          x: a.x,
+          y: a.y,
+          tx,
+          ty,
+          angle: a.angle,
+          width: 28,
+          damage: b.phase === 2 ? 3 : 2,
+          createdAt: s.t,
+          fireAt: s.t + (b.phase === 2 ? 0.9 : 1.1),
+          resolved: false
+        });
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.2);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'tether-hunter', 5.5);
+  }
+
+  function stepAbyssalLeviathan(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const slowed = (b.slowedUntil || 0) > s.t || (a.frostSlowUntil || 0) > s.t;
+    const stopped = (a.stoppedUntil || 0) > s.t;
+    const speed = stopped ? 0 : (slowed ? 9 : 16) * (helpers.mult || 1);
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 120 && speed > 0) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, speed);
+      if (s.t >= b.nextAttackAt) {
+        const rings = b.phase === 2
+          ? [{ x: target.x, y: target.y, delay: 1.2 }, { x: Math.max(40, Math.min(984, target.x - 56)), y: target.y, delay: 1.6 }]
+          : [{ x: target.x, y: target.y, delay: 1.3 }];
+        for (const r of rings) {
+          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 60 : 55, b.phase === 2 ? 3 : 2, r.delay);
+        }
+        b.nextAttackAt = s.t + (slowed ? 4.8 : 3.8);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'siege-spitter', 6.0);
+  }
+
+  function stepSpireOvermind(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 360);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 14 * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 150 : 120, b.phase === 2 ? 3 : 2, 1.2);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 6.0);
+  }
+
+  function stepFoundryJuggernaut(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 60) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 18 : 15) * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        if (b.phase === 2) {
+          pushRing(a, s, 'molten-smash', target.x, target.y, 72, 3, 1.2);
+          pushRing(a, s, 'molten-smash', a.x, a.y, 72, 3, 1.7);
+        } else {
+          pushRing(a, s, 'molten-smash', target.x, target.y, 65, 3, 1.3);
+        }
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 6.0);
+  }
+
+  function stepDuneDreadnought(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 360);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 15 * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        const offsets = b.phase === 2 ? [-0.28, 0, 0.28] : [-0.22, 0.22];
+        for (const off of offsets) {
+          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 230, b.phase === 2 ? 3 : 2, 1.0);
+        }
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'brood-courier', 6.5);
+  }
+
+  function stepMireHydra(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    if (b.membraneActive && s.t >= (b.membraneBrokenUntil || 0) && a.hp < a.maxHp && s.t >= b.nextRegenAt) {
+      a.hp = Math.min(a.maxHp, a.hp + 1);
+      b.nextRegenAt = s.t + 3.0;
+    }
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 130) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 16 * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        pushRing(a, s, 'caustic-pool', target.x, target.y, 55, b.phase === 2 ? 3 : 2, 1.2);
+        if (b.phase === 2) {
+          pushRing(a, s, 'caustic-pool', Math.max(40, Math.min(984, target.x + 48)), target.y, 55, 2, 1.5);
+        }
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.3 : 4.1);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 5.5);
+  }
+
+  function stepCraterTyrant(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 70) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 17 * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 125 : 95, b.phase === 2 ? 3 : 2, 1.2);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 6.0);
+  }
+
+  function stepSkySovereign(a, s, dt, helpers) {
+    const b = a.boss;
+    if (b.leaping) {
+      const tg = (s.bossTelegraphs || []).find(t => t.boss === a && t.kind === 'aerial-dive' && !t.resolved);
+      if (s.t >= b.leapEnd) b.untargetable = false;
+      if (s.t >= b.landAt) {
+        if (b.targetAnchor) {
+          a.x = b.targetAnchor.x;
+          a.y = b.targetAnchor.y;
+        }
+        b.leaping = false;
+        b.untargetable = false;
+        if (tg && !tg.resolved) {
+          tg.resolved = true;
+          helpers.burst?.(a.x, a.y, 44, '#7be8ff');
+          for (const h of s.humans || []) {
+            if (h.alive && h.hp > 0 && Math.hypot(h.x - a.x, h.y - a.y) <= tg.radius) {
+              helpers.damage?.(h, tg.damage, 0, { kind: 'melee', x: a.x, y: a.y });
+            }
+          }
+        }
+        b.nextLeapAt = s.t + (b.phase === 2 ? 4.6 : 6.0);
+      }
+      return;
+    }
+
+    if (s.t >= (b.groundedUntil || 0) && s.t >= b.nextLeapAt && b.anchors.length > 1) {
+      b.anchorIndex = (b.anchorIndex + 1) % b.anchors.length;
+      const dest = b.anchors[b.anchorIndex];
+      b.leaping = true;
+      b.leapStart = s.t;
+      b.leapEnd = s.t + 0.7;
+      b.landAt = s.t + 1.1;
+      b.targetAnchor = dest;
+      b.untargetable = true;
+      pushRing(a, s, 'aerial-dive', dest.x, dest.y, 48, b.phase === 2 ? 3 : 2, 1.1);
+      return;
+    }
+
+    const target = nearestHuman(a, s, 320);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      if (s.t >= b.nextAttackAt) {
+        const angles = b.phase === 2 ? [a.angle - 0.3, a.angle + 0.3] : [a.angle];
+        for (const ang of angles) {
+          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 210, b.phase === 2 ? 3 : 2, 1.0);
+        }
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.0 : 3.8);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 5.5);
+  }
+
+  function stepAshWarden(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 80) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 16 * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 110 : 85, b.phase === 2 ? 3 : 2, 1.2);
+        if (b.phase === 2) {
+          pushRing(a, s, 'ash-nova', target.x, target.y, 70, 2, 1.6);
+        }
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 6.0);
+  }
+
+  function stepVoidHullBehemoth(a, s, dt, helpers) {
+    const b = a.boss;
+    refreshArmorFlag(b, s.t);
+    const target = nearestHuman(a, s, 340);
+    if (target) {
+      a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 15 * (helpers.mult || 1));
+      if (s.t >= b.nextAttackAt) {
+        const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
+        for (const ang of angles) {
+          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 220 : 200, b.phase === 2 ? 3 : 2, 1.1);
+        }
+        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
+      }
+    }
+    spawnPhase2Minion(a, b, s, helpers, br => (br.minionsSpawned % 2 === 0 ? 'brace-beetle' : 'brood-courier'), 6.0);
+  }
+
+  const STEPPERS = {
+    'cryo-matriarch': stepCryoMatriarch,
+    'magma-colossus': stepMagmaColossus,
+    'apex-canopy-weaver': stepApexCanopyWeaver,
+    'chitin-stalker-queen': stepChitinStalkerQueen,
+    'abyssal-leviathan': stepAbyssalLeviathan,
+    'spire-overmind': stepSpireOvermind,
+    'foundry-juggernaut': stepFoundryJuggernaut,
+    'dune-dreadnought': stepDuneDreadnought,
+    'mire-hydra': stepMireHydra,
+    'crater-tyrant': stepCraterTyrant,
+    'sky-sovereign': stepSkySovereign,
+    'ash-warden': stepAshWarden,
+    'void-hull-behemoth': stepVoidHullBehemoth
+  };
+
+  const CONE_COLORS = {
+    'frost-cone': { burst: '#96f0ff', atkKind: 'frost', cool: true },
+    'twin-salvo': { burst: '#ffb366', atkKind: 'projectile', cool: false },
+    'wind-slash': { burst: '#88f2ff', atkKind: 'wind', cool: false },
+    'shrapnel-cone': { burst: '#d4b483', atkKind: 'shrapnel', cool: false }
+  };
+
+  const RING_COLORS = {
+    'lava-slam': { burst: '#ff6a2b', atkKind: 'lava', cool: false },
+    'brine-mortar': { burst: '#42d4c8', atkKind: 'brine', cool: true },
+    'psionic-pulse': { burst: '#c87aff', atkKind: 'melee', cool: false },
+    'molten-smash': { burst: '#ff8a3d', atkKind: 'lava', cool: false },
+    'caustic-pool': { burst: '#b4f056', atkKind: 'acid', cool: false },
+    'kinetic-ring': { burst: '#d6dce6', atkKind: 'kinetic', cool: false },
+    'ash-nova': { burst: '#ff7040', atkKind: 'fire', cool: false }
+  };
+
   function resolveTelegraphs(s, helpers) {
     if (!s.bossTelegraphs?.length) return;
     for (const tg of s.bossTelegraphs) {
       if (tg.resolved) continue;
+      if (tg.kind === 'aerial-dive' && !tg.boss?.boss?.leaping) {
+        tg.resolved = true;
+        continue;
+      }
       if (tg.kind === 'lava-slam') checkCryoDomeQuench(tg, s);
       if (tg.resolved || s.t < tg.fireAt) continue;
 
       tg.resolved = true;
-      if (tg.kind === 'frost-cone') {
-        helpers.burst?.(tg.x, tg.y, 26, '#96f0ff');
+      const cone = CONE_COLORS[tg.kind];
+      if (cone) {
+        helpers.burst?.(tg.x, tg.y, 26, cone.burst);
         for (const h of s.humans || []) {
           if (!h.alive || h.hp <= 0) continue;
           const d = Math.hypot(h.x - tg.x, h.y - tg.y);
           if (d <= tg.range) {
             const ang = Math.atan2(h.y - tg.y, h.x - tg.x);
             if (Math.abs(Math.atan2(Math.sin(ang - tg.angle), Math.cos(ang - tg.angle))) <= tg.halfArc) {
-              helpers.damage?.(h, tg.damage, 0, { kind: 'frost', x: tg.x, y: tg.y });
-              h.cooledUntil = Math.max(h.cooledUntil || 0, s.t + 1.5);
+              helpers.damage?.(h, tg.damage, 0, { kind: cone.atkKind, x: tg.x, y: tg.y });
+              if (cone.cool) h.cooledUntil = Math.max(h.cooledUntil || 0, s.t + 1.5);
             }
           }
         }
-      } else if (tg.kind === 'lava-slam' && !tg.quenched) {
-        helpers.burst?.(tg.x, tg.y, tg.radius, '#ff6a2b');
+        continue;
+      }
+
+      const ring = RING_COLORS[tg.kind];
+      if (ring && !tg.quenched) {
+        helpers.burst?.(tg.x, tg.y, tg.radius, ring.burst);
         for (const h of s.humans || []) {
           if (h.alive && h.hp > 0 && Math.hypot(h.x - tg.x, h.y - tg.y) <= tg.radius) {
-            helpers.damage?.(h, tg.damage, 0, { kind: 'lava', x: tg.x, y: tg.y });
+            helpers.damage?.(h, tg.damage, 0, { kind: ring.atkKind, x: tg.x, y: tg.y });
+            if (ring.cool) h.cooledUntil = Math.max(h.cooledUntil || 0, s.t + 1.5);
+          }
+        }
+        continue;
+      }
+
+      if (tg.kind === 'dash-ambush' && tg.boss?.alive) {
+        const a = tg.boss;
+        const dx = tg.tx - a.x;
+        const dy = tg.ty - a.y;
+        const len = Math.hypot(dx, dy);
+        let landX = a.x;
+        let landY = a.y;
+        const steps = Math.ceil(len / 8);
+        for (let i = 1; i <= steps; i++) {
+          const px = a.x + (dx * i) / Math.max(1, steps);
+          const py = a.y + (dy * i) / Math.max(1, steps);
+          if (helpers.blocked?.(px, py)) break;
+          landX = px;
+          landY = py;
+        }
+        const sx = a.x;
+        const sy = a.y;
+        a.x = landX;
+        a.y = landY;
+        helpers.burst?.(landX, landY, 24, '#e07aff');
+        for (const h of s.humans || []) {
+          if (!h.alive || h.hp <= 0) continue;
+          const segLen = Math.hypot(landX - sx, landY - sy);
+          let distToDash = Math.hypot(h.x - landX, h.y - landY);
+          if (segLen > 1e-6) {
+            const proj = Math.max(0, Math.min(1, ((h.x - sx) * (landX - sx) + (h.y - sy) * (landY - sy)) / (segLen * segLen)));
+            distToDash = Math.hypot(h.x - (sx + (landX - sx) * proj), h.y - (sy + (landY - sy) * proj));
+          }
+          if (distToDash <= tg.width) {
+            helpers.damage?.(h, tg.damage, 0, { kind: 'melee', x: landX, y: landY });
           }
         }
       }
@@ -426,11 +950,12 @@ window.TriumphPlanetBosses = (() => {
       const b = a.boss;
       if (a.hp <= a.maxHp * 0.5 && b.phase === 1) {
         b.phase = 2;
+        if (!['cryo-matriarch', 'magma-colossus', 'apex-canopy-weaver'].includes(b.kind)) {
+          b.nextMinionAt = Math.min(b.nextMinionAt, s.t);
+        }
         helpers.burst?.(a.x, a.y, 32, '#ffd666');
       }
-      if (b.kind === 'cryo-matriarch') stepCryoMatriarch(a, s, dt, helpers);
-      else if (b.kind === 'magma-colossus') stepMagmaColossus(a, s, dt, helpers);
-      else if (b.kind === 'apex-canopy-weaver') stepApexCanopyWeaver(a, s, dt, helpers);
+      STEPPERS[b.kind]?.(a, s, dt, helpers);
     }
   }
 
@@ -481,10 +1006,127 @@ window.TriumphPlanetBosses = (() => {
       ctx.fillStyle = '#d4ff66';
       ctx.fillRect(8, -5, 6, 4);
       ctx.fillRect(8, 1, 6, 4);
+    } else if (b.kind === 'chitin-stalker-queen') {
+      ctx.fillStyle = '#492d59';
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 22, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = t < b.carapaceBrokenUntil ? '#ff7d5c' : '#b77aff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(10, -10);
+      ctx.lineTo(24, -14);
+      ctx.moveTo(10, 10);
+      ctx.lineTo(24, 14);
+      ctx.stroke();
+    } else if (b.kind === 'abyssal-leviathan') {
+      ctx.fillStyle = '#1f5e6e';
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 25, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = t < b.shellBrokenUntil ? '#ffb469' : '#58f0e2';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 23, -Math.PI * 0.65, Math.PI * 0.65);
+      ctx.stroke();
+      ctx.fillStyle = '#99fff3';
+      ctx.fillRect(12, -5, 10, 10);
+    } else if (b.kind === 'spire-overmind') {
+      ctx.fillStyle = '#533b7a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = t < b.barrierBrokenUntil ? '#ff6984' : '#d28aff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#ffd97a';
+      ctx.fillRect(6, -4, 8, 8);
+    } else if (b.kind === 'foundry-juggernaut') {
+      ctx.fillStyle = '#594236';
+      ctx.fillRect(-20, -18, 40, 36);
+      ctx.fillStyle = t < b.armorBrokenUntil ? '#ff6a42' : '#9aa3b2';
+      ctx.fillRect(-14, -12, 28, 24);
+      ctx.fillStyle = '#ff9d3b';
+      ctx.fillRect(10, -6, 12, 12);
+    } else if (b.kind === 'dune-dreadnought') {
+      ctx.fillStyle = '#735b38';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 23, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = t < b.armorBrokenUntil ? '#ff7c52' : '#d4b468';
+      ctx.fillRect(4, -12, 18, 6);
+      ctx.fillRect(4, 6, 18, 6);
+    } else if (b.kind === 'mire-hydra') {
+      ctx.fillStyle = '#3d6336';
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 22, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = t < b.membraneBrokenUntil ? '#ff9466' : '#a7f24b';
+      ctx.fillRect(8, -11, 12, 5);
+      ctx.fillRect(10, -2, 14, 5);
+      ctx.fillRect(8, 7, 12, 5);
+    } else if (b.kind === 'crater-tyrant') {
+      ctx.fillStyle = '#5c6370';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = t < b.carapaceBrokenUntil ? '#ff8559' : '#c7d2e6';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-14, -14, 28, 28);
+      ctx.fillStyle = '#8ef5ff';
+      ctx.fillRect(10, -4, 9, 8);
+    } else if (b.kind === 'sky-sovereign') {
+      ctx.fillStyle = '#3a6f8c';
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-14, -22);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-14, 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = t < (b.exposedUntil || 0) ? '#ffaa5c' : '#a8f8ff';
+      ctx.fillRect(4, -4, 12, 8);
+    } else if (b.kind === 'ash-warden') {
+      ctx.fillStyle = '#4a3530';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 23, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = t < b.carapaceBrokenUntil ? '#ffd366' : '#ff6a33';
+      ctx.fillRect(-9, -9, 18, 18);
+      ctx.fillStyle = '#ffb870';
+      ctx.fillRect(10, -5, 10, 10);
+    } else if (b.kind === 'void-hull-behemoth') {
+      ctx.fillStyle = '#434b5c';
+      ctx.fillRect(-22, -18, 44, 36);
+      ctx.strokeStyle = t < b.armorBrokenUntil ? '#ff7c4d' : '#a6b8d4';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(-22, -18, 44, 36);
+      ctx.fillStyle = '#e0a958';
+      ctx.fillRect(12, -7, 11, 14);
     }
 
     ctx.restore();
   }
+
+  const CONE_STYLES = {
+    'frost-cone': { fill: '#73e5ff', stroke: '#b4f6ff' },
+    'twin-salvo': { fill: '#ffb366', stroke: '#ffe0a3' },
+    'wind-slash': { fill: '#88f2ff', stroke: '#d6fcff' },
+    'shrapnel-cone': { fill: '#d4b483', stroke: '#ffe09c' }
+  };
+
+  const RING_STYLES = {
+    'lava-slam': { fill: '#ff5522', stroke: '#ffae42' },
+    'brine-mortar': { fill: '#2ac7ba', stroke: '#8efaf0' },
+    'psionic-pulse': { fill: '#b85eff', stroke: '#e3b8ff' },
+    'molten-smash': { fill: '#ff702b', stroke: '#ffc670' },
+    'caustic-pool': { fill: '#9fe03d', stroke: '#d9ff8c' },
+    'kinetic-ring': { fill: '#9eb2cc', stroke: '#e1edff' },
+    'aerial-dive': { fill: '#57d4ff', stroke: '#b8f3ff' },
+    'ash-nova': { fill: '#ff5c33', stroke: '#ffb87a' }
+  };
 
   function drawWorld(ctx, s) {
     if (!ctx || !s) return;
@@ -500,39 +1142,56 @@ window.TriumphPlanetBosses = (() => {
     for (const tg of telegraphs) {
       const total = Math.max(0.1, tg.fireAt - tg.createdAt);
       const frac = Math.max(0, Math.min(1, (s.t - tg.createdAt) / total));
-      if (tg.kind === 'frost-cone') {
-        ctx.fillStyle = '#73e5ff';
+      const cone = CONE_STYLES[tg.kind];
+      if (cone) {
+        ctx.fillStyle = cone.fill;
         ctx.globalAlpha = 0.22;
         ctx.beginPath();
-        ctx.moveTo(tg.x, tg.y);
-        ctx.arc(tg.x, tg.y, tg.range, tg.angle - tg.halfArc, tg.angle + tg.halfArc);
+        ctx.moveTo(tg.x, Math.max(38, tg.y));
+        ctx.arc(tg.x, Math.max(38, tg.y), tg.range, tg.angle - tg.halfArc, tg.angle + tg.halfArc);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#b4f6ff';
+        ctx.strokeStyle = cone.stroke;
         ctx.globalAlpha = 0.85;
         ctx.lineWidth = 2;
         ctx.stroke();
-      } else if (tg.kind === 'lava-slam') {
-        ctx.fillStyle = tg.quenched ? '#75ecff' : '#ff5522';
+        continue;
+      }
+
+      const ring = RING_STYLES[tg.kind];
+      if (ring) {
+        const cy = Math.max(38 + tg.radius, tg.y);
+        ctx.fillStyle = tg.quenched ? '#75ecff' : ring.fill;
         ctx.globalAlpha = 0.2;
         ctx.beginPath();
-        ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2);
+        ctx.arc(tg.x, cy, tg.radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = tg.quenched ? '#9ef5ff' : '#ffae42';
+        ctx.strokeStyle = tg.quenched ? '#9ef5ff' : ring.stroke;
         ctx.globalAlpha = 0.9;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(tg.x, tg.y, Math.max(6, tg.radius * frac), 0, Math.PI * 2);
+        ctx.arc(tg.x, cy, Math.max(6, tg.radius * frac), 0, Math.PI * 2);
         ctx.stroke();
-      } else if (tg.kind === 'weaver-drop') {
+        continue;
+      }
+
+      if (tg.kind === 'weaver-drop') {
         ctx.strokeStyle = tg.revealed ? '#70ffbd' : '#ffbe3d';
         ctx.globalAlpha = 0.85;
         ctx.lineWidth = 2.5;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
-        ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2);
+        ctx.arc(tg.x, Math.max(38 + tg.radius, tg.y), tg.radius, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
+      } else if (tg.kind === 'dash-ambush') {
+        ctx.strokeStyle = '#e07aff';
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = tg.width || 24;
+        ctx.beginPath();
+        ctx.moveTo(tg.x, Math.max(38, tg.y));
+        ctx.lineTo(tg.tx, Math.max(38, tg.ty));
+        ctx.stroke();
       }
     }
 

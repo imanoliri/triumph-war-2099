@@ -112,10 +112,20 @@ function stepProjectiles(dt){
  const hasUntargetableBoss=s.aliens.some(a=>a.boss?.untargetable);
  const hasBoss=s.aliens.some(a=>a.alive&&a.boss);
  const hasFrost=s.bullets.some(b=>b.frostSlow);
+ const hasSuppression=s.bullets.some(b=>b.suppression);
  const hitDamage=(a,n,owner,attack)=>{
-  if(hasFrost&&attack?.kind==='projectile'){
-   const frostBullet=s.bullets.find(b=>b.frostSlow&&Math.abs(b.dx-attack.dx)<1e-6&&Math.abs(b.dy-attack.dy)<1e-6&&dist(a,b)<26);
-   if(frostBullet)attack={...attack,frostSlow:true};
+  if((hasFrost||hasSuppression||a.boss)&&attack?.kind==='projectile'){
+   const match=s.bullets.find(b=>Math.abs(b.dx-attack.dx)<1e-6&&Math.abs(b.dy-attack.dy)<1e-6&&dist(a,b)<26&&(b.frostSlow||b.suppression||b.ambusher||b.breacher||b.riveter||b.attack));
+   if(match){
+    if(match.frostSlow&&!attack.frostSlow)attack={...attack,frostSlow:true};
+    if(match.suppression&&!attack.suppression)attack={...attack,suppression:true};
+    if(a.boss){
+     if(match.ambusher&&!attack.ambusher)attack={...attack,ambusher:true};
+     if(match.breacher&&!attack.breacher)attack={...attack,breacher:true};
+     if(match.riveter&&!attack.riveter)attack={...attack,riveter:true};
+     if(match.attack)attack={...attack,...match.attack};
+    }
+   }
   }
   return damage(a,n,owner,attack);
  };
@@ -127,7 +137,8 @@ function stepProjectiles(dt){
    if(b.team!=='human')continue;
    const boss=s.aliens.find(a=>a.alive&&a.boss&&!a.boss.untargetable&&dist(a,b)>=8&&dist(a,b)<22);
    if(boss){
-    hitDamage(boss,b.damage,b.owner,{kind:'projectile',dx:b.dx,dy:b.dy});
+    hitDamage(boss,b.damage,b.owner,{kind:'projectile',dx:b.dx,dy:b.dy,...(b.suppression?{suppression:true}:{}),...(b.ambusher?{ambusher:true}:{}),...(b.breacher?{breacher:true}:{}),...(b.riveter?{riveter:true}:{}),...(b.attack||{})});
+    if(b.suppression){window.TriumphMaritimeTroopers.suppress(boss,s.t);if(b.attack?.lockdownVolley)boss.stoppedUntil=Math.max(boss.stoppedUntil||0,s.t+1.5);}
     if(b.plasma&&!b.spark){for(let k=0;k<6;k++){const a=k*Math.PI/3;s.bullets.push({...b,dx:Math.cos(a),dy:Math.sin(a),life:.2,speed:160,damage:1,spark:true});}burst(b.x,b.y,10,'#66bbff');}
     s.bullets.splice(i,1);
    }
@@ -188,7 +199,7 @@ function emitAcousticEvent(origin,radius=window.TriumphBalance.combatAI.acoustic
  }
 }
 function kill(u,owner){if(!u.alive||(u.type==='desert-worm'&&!window.TriumphDesertWorm.exposed(u)))return;cancelSupply(u);u.alive=false;window.TriumphAirlessMoonTroopers.cleanup(u);if(u.team==='alien'){window.TriumphCustomEnemies?.onKill(u,s,{burst});window.TriumphPlanetBosses?.onKill(u,s);}sound(u.team==='alien'?(u.type==='queen'?20:5):6,.22);burst(u.x,u.y,10,u.team==='alien'?'#b57068':'#7d3f35');if(u.team==='alien'){s.kills++;if(s.waveKills)s.waveKills[u.type==='queen'?'queen':'normal']++;if(owner)s.score[owner-1]+=10;if(u.type==='queen')for(let i=0;i<4;i++){spawnGroundBug(u.x+rnd()*30-15,u.y+rnd()*30-15);}}if(u.type==='commander'){u.respawn=10;if(u.id===inputState.activeCommander)inputState.drag=null;}}
-function damage(u,n,owner,attack){if(!u.alive||u.shieldUntil>s.t||(u.type==='desert-worm'&&!window.TriumphDesertWorm.exposed(u)))return;if(u.type==='recon'&&attack?.kind==='melee')window.TriumphRecon.start(u,s.t,attack,{blocked,W,H});if(window.TriumphRecon.active(u,s.t))return;n=window.TriumphCapitalTroopers.absorb(u,n,s.t,attack);if(u.team==='human'&&n>0)n=window.TriumphCampaignSoldiers?.absorbBioShield(u,n,attack)??n;if(u.team==='alien'){if(u.customEnemy)n=window.TriumphCustomEnemies.absorbDamage(u,n,attack,s.t);if(u.boss)n=window.TriumphPlanetBosses.absorbDamage(u,n,attack,s);if(attack?.frostSlow&&u.alive)u.frostSlowUntil=Math.max(u.frostSlowUntil||0,s.t+2.5);if(n<=0)return;}u.hp-=n;if(u.team==='alien'){let threat=null;if(owner)threat=s.humans.find(h=>h.id===owner&&h.alive);if(!threat)threat=nearest(u,s.humans.filter(h=>h.alive));if(threat){u.ai=u.ai||{};u.ai.packTarget=null;u.ai.target=threat;u.ai.boredUntil=0;u.ai.hesitateUntil=0;u.ai.focusUntil=Math.max(u.ai.focusUntil||0,s.t+3);alertPack(u,threat);}}if(u.hp<=0)kill(u,owner);}
+function damage(u,n,owner,attack){if(!u.alive||u.shieldUntil>s.t||(u.type==='desert-worm'&&!window.TriumphDesertWorm.exposed(u)))return;if(u.type==='recon'&&attack?.kind==='melee')window.TriumphRecon.start(u,s.t,attack,{blocked,W,H});if(window.TriumphRecon.active(u,s.t))return;n=window.TriumphCapitalTroopers.absorb(u,n,s.t,attack);if(u.team==='human'&&n>0)n=window.TriumphCampaignSoldiers?.absorbBioShield(u,n,attack)??n;if(u.team==='alien'){if(u.customEnemy)n=window.TriumphCustomEnemies.absorbDamage(u,n,attack,s.t);if(u.boss)n=window.TriumphPlanetBosses.absorbDamage(u,n,attack,s);if(n>0&&((u.weakpointUntil||0)>s.t||(u.markedUntil||0)>s.t))n+=1;if(attack?.frostSlow&&u.alive)u.frostSlowUntil=Math.max(u.frostSlowUntil||0,s.t+2.5);if(attack?.lockdownVolley&&u.alive)u.stoppedUntil=Math.max(u.stoppedUntil||0,s.t+1.5);if(n<=0)return;}u.hp-=n;if(u.team==='alien'){let threat=null;if(owner)threat=s.humans.find(h=>h.id===owner&&h.alive);if(!threat)threat=nearest(u,s.humans.filter(h=>h.alive));if(threat){u.ai=u.ai||{};u.ai.packTarget=null;u.ai.target=threat;u.ai.boredUntil=0;u.ai.hesitateUntil=0;u.ai.focusUntil=Math.max(u.ai.focusUntil||0,s.t+3);alertPack(u,threat);}}if(u.hp<=0)kill(u,owner);}
 function destroyProp(p){if(p.destroyed)return;p.destroyed=true;burst(p.x,p.y,p.wall?20:65);sound(p.wall?41:25,.5);if(!p.wall){s.fires.push({x:p.x,y:p.y,until:s.t+4,object:274});for(const a of s.aliens)if(a.alive&&dist(a,p)<65)damage(a,8,0);for(const n of s.nests)if(n.hp>0&&dist(n,p)<75){n.hp-=12;emitAcousticEvent(n,280);}for(const q of s.props)if(q!==p&&q.hp>0&&dist(q,p)<60){q.hp=0;destroyProp(q);}}emitAcousticEvent(p,280);}
 function grenade(u){if(!u.alive||u.grenades<=0)return;u.grenades--;const x=u.x+Math.cos(u.angle)*90,y=u.y+Math.sin(u.angle)*90;burst(x,y,58);emitAcousticEvent({x,y},280);for(const a of s.aliens)if(a.alive&&dist(a,{x,y})<75)damage(a,12,u.id);for(const n of s.nests)if(n.hp>0&&dist(n,{x,y})<80){n.hp-=15;emitAcousticEvent(n,280);if(n.hp<=0)burst(n.x,n.y,32);}for(const p of s.props||[])if(p.hp>0&&dist(p,{x,y})<80){p.hp-=15;if(p.hp<=0)destroyProp(p);}sound(23,.5);if(!window.ORIGINAL_AUDIO)tone(65,.25,.06);}
 

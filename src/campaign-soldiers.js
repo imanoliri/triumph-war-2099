@@ -1,5 +1,5 @@
 'use strict';
-// 3 new campaign soldiers + M2 Veteran Mk-II auto-plus-manual special abilities.
+// 3 new campaign soldiers + all 27 Veteran Mk-II auto-plus-manual special abilities.
 window.TriumphCampaignSoldiers = (() => {
   const NEW_TYPES = Object.freeze([
     'field-medic',
@@ -24,7 +24,50 @@ window.TriumphCampaignSoldiers = (() => {
     'field-medic': { id: 'overcharge-shield', name: 'Overcharge Bio-Shield', cooldown: 8 },
     'corner-ambusher': { id: 'instant-setup', name: 'Instant Setup', cooldown: 6 },
     'flamethrower-trooper': { id: 'thermite-surge', name: 'Thermite Surge', cooldown: 7 },
-    'jetpack-infantry': { id: 'overboost-leap', name: 'Overboost Leap', cooldown: 5 }
+    'jetpack-infantry': { id: 'overboost-leap', name: 'Overboost Leap', cooldown: 5 },
+    suppressor: { id: 'lockdown-volley', name: 'Lockdown Volley', cooldown: 6 },
+    grenadier: { id: 'cluster-mortar', name: 'Cluster Mortar', cooldown: 8 },
+    'shield-trooper': { id: 'aegis-wall', name: 'Aegis Wall', cooldown: 7 },
+    'laser-cannon': { id: 'overcharge-beam', name: 'Overcharge Beam', cooldown: 8 },
+    'heavy-riveter': { id: 'siege-piercer', name: 'Siege Piercer', cooldown: 7 },
+    'arc-technician': { id: 'chain-overload', name: 'Chain Overload', cooldown: 7 },
+    'weapon-specialist': { id: 'dual-barrage', name: 'Dual Barrage', cooldown: 6 },
+    'bounty-hunter': { id: 'execution-mark', name: 'Execution Mark', cooldown: 7 },
+    tracker: { id: 'weakpoint-tag', name: 'Weakpoint Tag', cooldown: 6 },
+    'chemical-trooper': { id: 'catalyst-surge', name: 'Catalyst Surge', cooldown: 7 },
+    'heavy-trooper': { id: 'bulwark-stance', name: 'Bulwark Stance', cooldown: 7 },
+    'drone-operator': { id: 'overclock-swarm', name: 'Overclock Swarm', cooldown: 7 },
+    'mobile-skirmisher': { id: 'strafe-dash', name: 'Strafe Dash', cooldown: 5 },
+    'platform-defender': { id: 'siege-lock', name: 'Siege Lock', cooldown: 7 },
+    'incendiary-trooper': { id: 'napalm-sweep', name: 'Napalm Sweep', cooldown: 7 },
+    'recovery-trooper': { id: 'field-overhaul', name: 'Field Overhaul', cooldown: 8 },
+    'mine-layer': { id: 'breaching-cluster', name: 'Breaching Cluster', cooldown: 8 },
+    breacher: { id: 'hull-crack-blast', name: 'Hull-Crack Blast', cooldown: 6 }
+  });
+
+  const AUTO_RANGES = Object.freeze({
+    'piercing-cryo-rail': 480,
+    'frost-suppression': 280,
+    'cluster-magma': 220,
+    'thermite-surge': 180,
+    'instant-setup': 140,
+    'overboost-leap': 140,
+    'lockdown-volley': 240,
+    'cluster-mortar': 240,
+    'overcharge-beam': 260,
+    'siege-piercer': 220,
+    'chain-overload': 140,
+    'dual-barrage': 240,
+    'execution-mark': 260,
+    'weakpoint-tag': 240,
+    'catalyst-surge': 130,
+    'bulwark-stance': 90,
+    'overclock-swarm': 220,
+    'strafe-dash': 180,
+    'siege-lock': 320,
+    'napalm-sweep': 160,
+    'breaching-cluster': 160,
+    'hull-crack-blast': 110
   });
 
   const isNewType = u => Boolean(u && NEW_SET.has(u.type));
@@ -88,6 +131,7 @@ window.TriumphCampaignSoldiers = (() => {
     if (!u) return 1;
     let m = 1;
     if (u.type === 'jetpack-infantry') m *= 40 / 36;
+    if (u.type === 'combat-drone' && (u.overclockUntil || 0) > t) m *= 1.35;
     if ((u.tetheredUntil || 0) > t && (!u.tetheredBy || u.tetheredBy.alive)) m *= 0.45;
     if ((u.webbedUntil || 0) > t) m *= 0.6;
     return m;
@@ -201,6 +245,17 @@ window.TriumphCampaignSoldiers = (() => {
     };
   }
 
+  function clearDashPath(from, to, blocked) {
+    const len = Math.hypot(to.x - from.x, to.y - from.y);
+    const steps = Math.max(1, Math.ceil(len / 4));
+    for (let i = 1; i <= steps; i++) {
+      const px = from.x + ((to.x - from.x) * i) / steps;
+      const py = from.y + ((to.y - from.y) * i) / steps;
+      if (px < 12 || px > 1012 || py < 38 || py > 752 || blocked?.(px, py)) return false;
+    }
+    return true;
+  }
+
   function tryJetpackLeap(u, goal, s, helpers = {}, maxRange = 120, isOverboost = false) {
     if (!u?.alive || !u.jetpack || u.jetpack.leap) return false;
     if (!isOverboost && s.t < u.jetpack.readyAt - 1e-9) return false;
@@ -271,6 +326,73 @@ window.TriumphCampaignSoldiers = (() => {
     }
   }
 
+  function snapDiag(ang) {
+    return Math.round(ang / (Math.PI / 4)) * (Math.PI / 4);
+  }
+
+  function firePiercingBeam(u, s, helpers, target, opts) {
+    const rawAng = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+    const ang = opts.snap ? snapDiag(rawAng) : rawAng;
+    u.angle = ang;
+    const c = Math.cos(ang);
+    const sn = Math.sin(ang);
+    let maxLen = opts.maxRange;
+    for (let d = 8; d <= opts.maxRange; d += 4) {
+      if (helpers.blocked?.(u.x + c * d, u.y + sn * d)) {
+        maxLen = d - 4;
+        break;
+      }
+    }
+    const attack = { ...opts.attack, dx: c, dy: sn };
+    for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
+      if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm') continue;
+      const dx = a.x - u.x;
+      const dy = a.y - u.y;
+      const along = dx * c + dy * sn;
+      const across = Math.abs(-dx * sn + dy * c);
+      const r = s.nests?.includes(a) ? 26 : a.boss ? 22 : a.type === 'queen' ? 17 : 10;
+      if (along >= 0 && along <= maxLen && across <= r + (opts.halfWidth ?? 4)) {
+        if (s.nests?.includes(a)) {
+          a.hp -= opts.damage;
+          if (a.hp <= 0) helpers.burst?.(a.x, a.y, 40);
+        } else {
+          helpers.damage?.(a, opts.damage, u.id, attack);
+        }
+      }
+    }
+    s.railBeams ??= [];
+    s.railBeams.push({
+      x1: u.x,
+      y1: u.y,
+      x2: u.x + c * maxLen,
+      y2: u.y + sn * maxLen,
+      until: s.t + (opts.duration ?? 0.28),
+      color: opts.color || '#66f3ff'
+    });
+  }
+
+  function fortifyAllies(u, s, radius) {
+    for (const ally of s.humans || []) {
+      if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
+      if (Math.hypot(ally.x - u.x, ally.y - u.y) > radius) continue;
+      const cap = VEHICLE_HEAVY_CAPS[ally.type];
+      if (cap) ally.hp = Math.min(cap, ally.hp + 1);
+      else ally.bioShield = true;
+    }
+  }
+
+  function blastCircle(cx, cy, radius, dmg, u, s, helpers, attack) {
+    helpers.burst?.(cx, cy, radius, attack.color || '#ff8d3b');
+    for (const a of [...(s.aliens || [])]) {
+      if (a.alive && a.hp > 0 && a.type !== 'desert-worm' && Math.hypot(a.x - cx, a.y - cy) <= radius) {
+        helpers.damage?.(a, dmg, u.id, attack);
+      }
+    }
+    for (const n of s.nests || []) {
+      if (n.hp > 0 && Math.hypot(n.x - cx, n.y - cy) <= radius) n.hp -= dmg;
+    }
+  }
+
   function activateAbility(u, s, helpers = {}, explicitTarget = null) {
     if (!u?.alive || !u.veteran || !u.ability) return false;
     const ab = u.ability;
@@ -278,36 +400,13 @@ window.TriumphCampaignSoldiers = (() => {
     const target = explicitTarget || u.focusTarget || u.ai?.target || nearestHostile(u, s, 480, helpers);
 
     if (ab.id === 'piercing-cryo-rail') {
-      const ang = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
-      u.angle = ang;
-      const c = Math.cos(ang);
-      const sn = Math.sin(ang);
-      let maxLen = 480;
-      for (let d = 8; d <= 480; d += 4) {
-        if (helpers.blocked?.(u.x + c * d, u.y + sn * d)) {
-          maxLen = d - 4;
-          break;
-        }
-      }
-      const attack = { kind: 'projectile', dx: c, dy: sn, pierce: true, cryoRail: true, cryo: true };
-      for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
-        if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm') continue;
-        const dx = a.x - u.x;
-        const dy = a.y - u.y;
-        const along = dx * c + dy * sn;
-        const across = Math.abs(-dx * sn + dy * c);
-        const r = s.nests?.includes(a) ? 26 : a.boss ? 22 : a.type === 'queen' ? 17 : 10;
-        if (along >= 0 && along <= maxLen && across <= r + 4) {
-          if (s.nests?.includes(a)) {
-            a.hp -= 8;
-            if (a.hp <= 0) helpers.burst?.(a.x, a.y, 40);
-          } else {
-            helpers.damage?.(a, 8, u.id, attack);
-          }
-        }
-      }
-      s.railBeams ??= [];
-      s.railBeams.push({ x1: u.x, y1: u.y, x2: u.x + c * maxLen, y2: u.y + sn * maxLen, until: s.t + 0.28 });
+      firePiercingBeam(u, s, helpers, target, {
+        maxRange: 480,
+        damage: 8,
+        halfWidth: 4,
+        color: '#66f3ff',
+        attack: { kind: 'projectile', pierce: true, cryoRail: true, cryo: true }
+      });
     } else if (ab.id === 'frost-suppression') {
       const base = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
       u.angle = base;
@@ -335,15 +434,7 @@ window.TriumphCampaignSoldiers = (() => {
         { x: cx + 32, y: cy - 20 }
       ];
       for (const pt of points) {
-        helpers.burst?.(pt.x, pt.y, 42, '#ff8d3b');
-        for (const a of [...(s.aliens || [])]) {
-          if (a.alive && a.hp > 0 && Math.hypot(a.x - pt.x, a.y - pt.y) <= 44) {
-            helpers.damage?.(a, 3, u.id, { kind: 'cluster', clusterCharge: true, armorCrack: true, x: pt.x, y: pt.y });
-          }
-        }
-        for (const n of s.nests || []) {
-          if (n.hp > 0 && Math.hypot(n.x - pt.x, n.y - pt.y) <= 44) n.hp -= 3;
-        }
+        blastCircle(pt.x, pt.y, 44, 3, u, s, helpers, { kind: 'cluster', clusterCharge: true, armorCrack: true, x: pt.x, y: pt.y, color: '#ff8d3b' });
       }
     } else if (ab.id === 'cryo-dome') {
       const slam = (s.bossTelegraphs || []).find(tg => tg.kind === 'lava-slam' && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
@@ -361,13 +452,7 @@ window.TriumphCampaignSoldiers = (() => {
     } else if (ab.id === 'overcharge-shield') {
       s.medicPulses ??= [];
       s.medicPulses.push({ x: u.x, y: u.y, radius: 100, until: s.t + 0.55 });
-      for (const ally of s.humans || []) {
-        if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
-        if (Math.hypot(ally.x - u.x, ally.y - u.y) > 100) continue;
-        const cap = VEHICLE_HEAVY_CAPS[ally.type];
-        if (cap) ally.hp = Math.min(cap, ally.hp + 1);
-        else ally.bioShield = true;
-      }
+      fortifyAllies(u, s, 100);
     } else if (ab.id === 'instant-setup') {
       if (u.ambusher) {
         u.ambusher.prepareAt = 0;
@@ -375,7 +460,7 @@ window.TriumphCampaignSoldiers = (() => {
         u.ambusher.rounds = 0;
       }
       const ang = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
-      u.angle = Math.round(ang / (Math.PI / 4)) * (Math.PI / 4);
+      u.angle = snapDiag(ang);
       for (let i = 0; i < 4; i++) {
         const offset = (i - 1.5) * 0.03;
         const a = u.angle + offset;
@@ -389,12 +474,13 @@ window.TriumphCampaignSoldiers = (() => {
           life: 110 / 290,
           speed: 290,
           damage: 1,
-          ambusher: true
+          ambusher: true,
+          attack: { instantSetup: true, ambusher: true }
         });
       }
     } else if (ab.id === 'thermite-surge') {
       const ang = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
-      u.angle = Math.round(ang / (Math.PI / 4)) * (Math.PI / 4);
+      u.angle = snapDiag(ang);
       const halfArc = Math.PI / 6;
       for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
         if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm') continue;
@@ -402,7 +488,7 @@ window.TriumphCampaignSoldiers = (() => {
         const dAng = Math.atan2(a.y - u.y, a.x - u.x);
         if (Math.abs(Math.atan2(Math.sin(dAng - u.angle), Math.cos(dAng - u.angle))) > halfArc) continue;
         if (s.nests?.includes(a)) a.hp -= 3;
-        else helpers.damage?.(a, 3, u.id, { kind: 'thermite', x: u.x, y: u.y });
+        else helpers.damage?.(a, 3, u.id, { kind: 'thermite', thermite: true, thermiteSurge: true, x: u.x, y: u.y });
       }
       s.flameCones ??= [];
       s.flameCones.push({
@@ -420,15 +506,362 @@ window.TriumphCampaignSoldiers = (() => {
         y: u.y + Math.sin(u.angle || 0) * 140
       };
       if (!tryJetpackLeap(u, goal, s, helpers, 140, true)) {
-        // Fallback radial landing shockwave in place if completely boxed in
         helpers.burst?.(u.x, u.y, 36, '#7ce8ff');
         for (const a of [...(s.aliens || [])]) {
           if (a.alive && a.hp > 0 && Math.hypot(a.x - u.x, a.y - u.y) <= 36) {
-            helpers.damage?.(a, 2, u.id);
+            helpers.damage?.(a, 2, u.id, { kind: 'overboost-leap', overboostLeap: true, x: u.x, y: u.y });
             a.stoppedUntil = Math.max(a.stoppedUntil || 0, s.t + 1.5);
           }
         }
       }
+    } else if (ab.id === 'lockdown-volley') {
+      const base = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      u.angle = snapDiag(base);
+      for (const off of [-0.15, -0.05, 0.05, 0.15]) {
+        const ang = u.angle + off;
+        s.bullets.push({
+          x: u.x + Math.cos(ang) * 10,
+          y: u.y + Math.sin(ang) * 10,
+          dx: Math.cos(ang),
+          dy: Math.sin(ang),
+          team: 'human',
+          owner: u.id,
+          life: 240 / 290,
+          speed: 290,
+          damage: 1,
+          frostSlow: true,
+          suppression: true,
+          attack: { lockdownVolley: true, suppression: true }
+        });
+      }
+    } else if (ab.id === 'cluster-mortar') {
+      const cx = target ? target.x : u.x + Math.cos(u.angle || 0) * 140;
+      const cy = target ? target.y : u.y + Math.sin(u.angle || 0) * 140;
+      blastCircle(cx, cy, 52, 3, u, s, helpers, {
+        kind: 'cluster',
+        clusterMortar: true,
+        clusterCharge: true,
+        x: cx,
+        y: cy,
+        color: '#ff9d4f'
+      });
+      helpers.burst?.(cx - 18, cy + 14, 24, '#ffc76c');
+      helpers.burst?.(cx + 18, cy - 14, 24, '#ffc76c');
+    } else if (ab.id === 'aegis-wall') {
+      if (u.shield) {
+        u.shield.hp = Math.max(u.shield.hp, 3);
+        u.shield.brokenUntil = 0;
+        u.shield.lastHit = null;
+      }
+      for (const ally of s.humans || []) {
+        if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
+        if (Math.hypot(ally.x - u.x, ally.y - u.y) > 90) continue;
+        if (!VEHICLE_HEAVY_CAPS[ally.type]) ally.bioShield = true;
+      }
+      s.aegisPulses ??= [];
+      s.aegisPulses.push({ x: u.x, y: u.y, radius: 90, until: s.t + 0.55, color: '#52dfed' });
+    } else if (ab.id === 'overcharge-beam') {
+      firePiercingBeam(u, s, helpers, target, {
+        maxRange: 260,
+        damage: 5,
+        halfWidth: 4,
+        snap: true,
+        color: '#ef6dff',
+        attack: { kind: 'laser', overchargeBeam: true, laser: true, pierce: true }
+      });
+    } else if (ab.id === 'siege-piercer') {
+      firePiercingBeam(u, s, helpers, target, {
+        maxRange: 220,
+        damage: 4,
+        halfWidth: 4,
+        snap: true,
+        color: '#ffbe4d',
+        duration: 0.24,
+        attack: { kind: 'projectile', siegePiercer: true, riveter: true, pierce: true }
+      });
+    } else if (ab.id === 'chain-overload') {
+      const primary = target && Math.hypot(target.x - u.x, target.y - u.y) <= 140
+        ? target
+        : nearestHostile(u, s, 140, helpers);
+      if (primary) {
+        u.angle = snapDiag(Math.atan2(primary.y - u.y, primary.x - u.x));
+        const visited = new Set();
+        const pool = [...new Set([...(s.aliens || []), ...(s.nests || [])])];
+        let prev = u;
+        let curr = primary;
+        s.chainArcs ??= [];
+        for (let hop = 0; hop < 4 && curr; hop++) {
+          visited.add(curr);
+          if (s.nests?.includes(curr)) {
+            curr.hp -= 2;
+            if (curr.hp <= 0) helpers.burst?.(curr.x, curr.y, 40);
+          } else {
+            helpers.damage?.(curr, 2, u.id, { kind: 'arc', chainOverload: true, arc: true, x: prev.x, y: prev.y });
+          }
+          helpers.burst?.(curr.x, curr.y, 10, '#8ffff1');
+          s.chainArcs.push({ x1: prev.x, y1: prev.y, x2: curr.x, y2: curr.y, until: s.t + 0.28 });
+          prev = curr;
+          let nextBest = null;
+          let nextDist = 65;
+          for (const cand of pool) {
+            if (visited.has(cand) || cand.alive === false || cand.hp <= 0 || cand.type === 'desert-worm' || cand.boss?.untargetable) continue;
+            const d = Math.hypot(cand.x - curr.x, cand.y - curr.y);
+            if (d <= nextDist) {
+              nextBest = cand;
+              nextDist = d;
+            }
+          }
+          curr = nextBest;
+        }
+      } else {
+        helpers.burst?.(u.x, u.y, 18, '#8ffff1');
+      }
+    } else if (ab.id === 'dual-barrage') {
+      const base = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      u.angle = snapDiag(base);
+      for (const off of [-0.16, -0.08, 0, 0.08, 0.16]) {
+        const ang = u.angle + off;
+        s.bullets.push({
+          x: u.x + Math.cos(ang) * 10,
+          y: u.y + Math.sin(ang) * 10,
+          dx: Math.cos(ang),
+          dy: Math.sin(ang),
+          team: 'human',
+          owner: u.id,
+          life: 240 / 290,
+          speed: 290,
+          damage: 2,
+          mercenary: true,
+          attack: { dualBarrage: true }
+        });
+      }
+    } else if (ab.id === 'execution-mark') {
+      if (target && target.alive !== false && target.hp > 0) {
+        const ang = Math.atan2(target.y - u.y, target.x - u.x);
+        u.angle = snapDiag(ang);
+        target.markedUntil = s.t + 5;
+        if (clearLine(u, target, helpers.blocked, s.props)) {
+          if (s.nests?.includes(target)) target.hp -= 4;
+          else helpers.damage?.(target, 4, u.id, { kind: 'projectile', dx: Math.cos(ang), dy: Math.sin(ang), executionMark: true });
+          s.railBeams ??= [];
+          s.railBeams.push({ x1: u.x, y1: u.y, x2: target.x, y2: target.y, until: s.t + 0.22, color: '#c5bef7' });
+        } else {
+          s.bullets.push({
+            x: u.x + Math.cos(ang) * 10,
+            y: u.y + Math.sin(ang) * 10,
+            dx: Math.cos(ang),
+            dy: Math.sin(ang),
+            team: 'human',
+            owner: u.id,
+            life: 260 / 380,
+            speed: 380,
+            damage: 4,
+            mercenary: true,
+            attack: { executionMark: true }
+          });
+        }
+      } else {
+        const ang = u.angle || 0;
+        s.bullets.push({
+          x: u.x + Math.cos(ang) * 10,
+          y: u.y + Math.sin(ang) * 10,
+          dx: Math.cos(ang),
+          dy: Math.sin(ang),
+          team: 'human',
+          owner: u.id,
+          life: 260 / 380,
+          speed: 380,
+          damage: 4,
+          mercenary: true,
+          attack: { executionMark: true }
+        });
+      }
+    } else if (ab.id === 'weakpoint-tag') {
+      s.trackerMarks ??= [];
+      s.aegisPulses ??= [];
+      s.aegisPulses.push({ x: u.x, y: u.y, radius: 240, until: s.t + 0.35, color: '#a7ff75' });
+      for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
+        if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm' || a.boss?.untargetable) continue;
+        if (Math.hypot(a.x - u.x, a.y - u.y) > 240) continue;
+        if (helpers.visible && !helpers.visible(u, a)) continue;
+        a.markedUntil = s.t + 5;
+        a.weakpointUntil = s.t + 5;
+        const existing = s.trackerMarks.find(m => m.source === u && m.target === a);
+        if (existing) existing.until = s.t + 5;
+        else s.trackerMarks.push({ source: u, target: a, until: s.t + 5 });
+        if (s.nests?.includes(a)) a.hp -= 2;
+        else helpers.damage?.(a, 2, u.id, { kind: 'tag', weakpointTag: true, x: u.x, y: u.y });
+      }
+    } else if (ab.id === 'catalyst-surge') {
+      s.aegisPulses ??= [];
+      s.aegisPulses.push({ x: u.x, y: u.y, radius: 130, until: s.t + 0.4, color: '#d5e76f' });
+      for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
+        if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm' || a.boss?.untargetable) continue;
+        if (Math.hypot(a.x - u.x, a.y - u.y) > 130) continue;
+        if (s.nests?.includes(a)) {
+          a.hp -= 3;
+        } else {
+          helpers.damage?.(a, 3, u.id, { kind: 'acid', catalystSurge: true, x: u.x, y: u.y });
+          if (a.alive && a.hp > 0) a.chemicalDose = { at: s.t + 1, owner: u.id };
+        }
+      }
+    } else if (ab.id === 'bulwark-stance') {
+      const cap = VEHICLE_HEAVY_CAPS['heavy-trooper'] || 3;
+      u.hp = Math.min(cap, u.hp + 1);
+      for (const ally of s.humans || []) {
+        if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
+        if (Math.hypot(ally.x - u.x, ally.y - u.y) > 75) continue;
+        if (!VEHICLE_HEAVY_CAPS[ally.type]) ally.bioShield = true;
+      }
+      s.aegisPulses ??= [];
+      s.aegisPulses.push({ x: u.x, y: u.y, radius: 75, until: s.t + 0.45, color: '#c6f0ff' });
+      blastCircle(u.x, u.y, 50, 2, u, s, helpers, { kind: 'melee', bulwarkStance: true, x: u.x, y: u.y, color: '#c6f0ff' });
+    } else if (ab.id === 'overclock-swarm') {
+      const drone = u.drone && u.drone.alive && u.drone.hp > 0 ? u.drone : null;
+      if (drone) {
+        drone.overclockUntil = s.t + 5;
+        drone.cool = 0;
+        drone.bioShield = true;
+      }
+      const origin = drone || u;
+      const ang = target ? Math.atan2(target.y - origin.y, target.x - origin.x) : u.angle || 0;
+      origin.angle = snapDiag(ang);
+      for (const off of [-0.06, 0, 0.06]) {
+        const a = origin.angle + off;
+        s.bullets.push({
+          x: origin.x + Math.cos(a) * 10,
+          y: origin.y + Math.sin(a) * 10,
+          dx: Math.cos(a),
+          dy: Math.sin(a),
+          team: 'human',
+          owner: u.id,
+          life: 220 / 320,
+          speed: 320,
+          damage: 2,
+          moon: true,
+          attack: { overclockSwarm: true }
+        });
+      }
+    } else if (ab.id === 'strafe-dash') {
+      const baseAng = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      const candidates = [baseAng + Math.PI / 2, baseAng - Math.PI / 2, baseAng];
+      let moved = false;
+      for (const dir of candidates) {
+        if (moved) break;
+        for (const distTry of [64, 48, 32, 16]) {
+          const cand = clampPoint(u.x + Math.cos(dir) * distTry, u.y + Math.sin(dir) * distTry);
+          if (clearDashPath(u, cand, helpers.blocked)) {
+            u.x = cand.x;
+            u.y = cand.y;
+            u.movingUntil = s.t + 0.2;
+            moved = true;
+            break;
+          }
+        }
+      }
+      const shootAng = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      u.angle = snapDiag(shootAng);
+      for (const off of [-0.04, 0.04]) {
+        const a = u.angle + off;
+        s.bullets.push({
+          x: u.x + Math.cos(a) * 10,
+          y: u.y + Math.sin(a) * 10,
+          dx: Math.cos(a),
+          dy: Math.sin(a),
+          team: 'human',
+          owner: u.id,
+          life: 180 / 290,
+          speed: 290,
+          damage: 2,
+          floating: true,
+          attack: { strafeDash: true }
+        });
+      }
+    } else if (ab.id === 'siege-lock') {
+      if (u.platform) {
+        u.platform.phase = 'deployed';
+        u.platform.since = s.t;
+        u.platform.packUntil = 0;
+      }
+      const ang = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      u.angle = snapDiag(ang);
+      s.bullets.push({
+        x: u.x + Math.cos(u.angle) * 10,
+        y: u.y + Math.sin(u.angle) * 10,
+        dx: Math.cos(u.angle),
+        dy: Math.sin(u.angle),
+        team: 'human',
+        owner: u.id,
+        life: 320 / 360,
+        speed: 360,
+        damage: 4,
+        floating: true,
+        attack: { siegeLock: true }
+      });
+    } else if (ab.id === 'napalm-sweep') {
+      const ang = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      u.angle = snapDiag(ang);
+      const halfArc = Math.PI / 4;
+      for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
+        if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm' || a.boss?.untargetable) continue;
+        if (Math.hypot(a.x - u.x, a.y - u.y) > 160) continue;
+        const dAng = Math.atan2(a.y - u.y, a.x - u.x);
+        if (Math.abs(Math.atan2(Math.sin(dAng - u.angle), Math.cos(dAng - u.angle))) > halfArc) continue;
+        if (helpers.blocked && !clearLine(u, a, helpers.blocked, s.props)) continue;
+        if (s.nests?.includes(a)) a.hp -= 3;
+        else helpers.damage?.(a, 3, u.id, { kind: 'thermite', napalmSweep: true, incendiary: true, x: u.x, y: u.y });
+      }
+      s.flameCones ??= [];
+      s.flameCones.push({
+        x: u.x,
+        y: u.y,
+        angle: u.angle,
+        range: 160,
+        halfArc,
+        thermite: true,
+        until: s.t + 0.3
+      });
+    } else if (ab.id === 'field-overhaul') {
+      s.medicPulses ??= [];
+      s.medicPulses.push({ x: u.x, y: u.y, radius: 100, until: s.t + 0.55 });
+      fortifyAllies(u, s, 100);
+      s.overhaulCharges ??= [];
+      s.overhaulCharges.push({ x: u.x, y: u.y, owner: u.id, until: s.t + 0.8, fieldOverhaul: true });
+      u.cool = 0;
+    } else if (ab.id === 'breaching-cluster') {
+      let cx = target && Math.hypot(target.x - u.x, target.y - u.y) <= 160
+        ? target.x
+        : u.x + Math.cos(u.angle || 0) * 120;
+      let cy = target && Math.hypot(target.x - u.x, target.y - u.y) <= 160
+        ? target.y
+        : u.y + Math.sin(u.angle || 0) * 120;
+      const clamped = clampPoint(cx, cy);
+      cx = clamped.x;
+      cy = clamped.y;
+      blastCircle(cx, cy, 52, 3, u, s, helpers, {
+        kind: 'cluster',
+        breachingCluster: true,
+        mine: true,
+        x: cx,
+        y: cy,
+        color: '#ffae42'
+      });
+    } else if (ab.id === 'hull-crack-blast') {
+      const ang = target ? Math.atan2(target.y - u.y, target.x - u.x) : u.angle || 0;
+      u.angle = snapDiag(ang);
+      s.bullets.push({
+        x: u.x + Math.cos(u.angle) * 10,
+        y: u.y + Math.sin(u.angle) * 10,
+        dx: Math.cos(u.angle),
+        dy: Math.sin(u.angle),
+        team: 'human',
+        owner: u.id,
+        life: 110 / 290,
+        speed: 290,
+        damage: 4,
+        breacher: true,
+        attack: { hullCrackBlast: true, breacher: true }
+      });
     } else {
       helpers.burst?.(u.x, u.y, 20, '#ffd85a');
     }
@@ -447,6 +880,27 @@ window.TriumphCampaignSoldiers = (() => {
       );
       return need ? u : null;
     }
+    if (ab.id === 'aegis-wall') {
+      const needShield = u.shield && u.shield.hp < 3;
+      const needAlly = (s.humans || []).some(
+        h => h.alive && h.hp > 0 && !VEHICLE_HEAVY_CAPS[h.type] && !h.bioShield && Math.hypot(h.x - u.x, h.y - u.y) <= 90
+      );
+      const pulse = (s.bossTelegraphs || []).some(tg => tg.kind === 'psionic-pulse' && !tg.resolved);
+      return needShield || needAlly || pulse ? u : null;
+    }
+    if (ab.id === 'field-overhaul') {
+      const need = (s.humans || []).some(h => {
+        if (!h.alive || h.hp <= 0 || Math.hypot(h.x - u.x, h.y - u.y) > 100) return false;
+        const cap = VEHICLE_HEAVY_CAPS[h.type];
+        return cap ? h.hp < cap : !h.bioShield;
+      });
+      return need ? u : null;
+    }
+    if (ab.id === 'bulwark-stance') {
+      const nearFoe = nearestHostile(u, s, 90, helpers);
+      if (nearFoe) return nearFoe;
+      return u.hp < (VEHICLE_HEAVY_CAPS['heavy-trooper'] || 3) ? u : null;
+    }
     if (ab.id === 'cryo-dome') {
       const slam = (s.bossTelegraphs || []).find(tg => tg.kind === 'lava-slam' && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
       if (slam) return slam;
@@ -455,13 +909,7 @@ window.TriumphCampaignSoldiers = (() => {
       const drop = (s.bossTelegraphs || []).find(tg => tg.kind === 'weaver-drop' && !tg.resolved && Math.hypot(tg.x - u.x, tg.y - u.y) <= 260);
       if (drop) return drop;
     }
-    const maxRange = ab.id === 'piercing-cryo-rail' ? 480
-      : ab.id === 'frost-suppression' ? 280
-      : ab.id === 'cluster-magma' ? 220
-      : ab.id === 'thermite-surge' ? 180
-      : ab.id === 'instant-setup' ? 140
-      : ab.id === 'overboost-leap' ? 140
-      : 180;
+    const maxRange = AUTO_RANGES[ab.id] || 180;
     return nearestHostile(u, s, maxRange, helpers);
   }
 
@@ -484,6 +932,9 @@ window.TriumphCampaignSoldiers = (() => {
     if (s.medicPulses?.length) s.medicPulses = s.medicPulses.filter(p => p.until > s.t);
     if (s.flameCones?.length) s.flameCones = s.flameCones.filter(c => c.until > s.t);
     if (s.railBeams?.length) s.railBeams = s.railBeams.filter(b => b.until > s.t);
+    if (s.chainArcs?.length) s.chainArcs = s.chainArcs.filter(a => a.until > s.t);
+    if (s.aegisPulses?.length) s.aegisPulses = s.aegisPulses.filter(p => p.until > s.t);
+    if (s.overhaulCharges?.length) s.overhaulCharges = s.overhaulCharges.filter(c => c.until > s.t);
 
     for (const u of s.humans || []) {
       if (!u.alive || u.hp <= 0) continue;
@@ -498,6 +949,21 @@ window.TriumphCampaignSoldiers = (() => {
 
       if (u.medic) {
         runMedicAura(u, s);
+      }
+
+      if (u.drone?.alive && (u.drone.overclockUntil || 0) > s.t) {
+        u.drone.cool = Math.min(u.drone.cool || 0, 0.16);
+        if (u.drone.burst) {
+          u.drone.burst.restUntil = Math.min(u.drone.burst.restUntil || 0, s.t + 0.16);
+          u.drone.burst.readyAt = Math.min(u.drone.burst.readyAt || 0, s.t);
+        }
+      }
+      if (u.type === 'combat-drone' && (u.overclockUntil || 0) > s.t) {
+        u.cool = Math.min(u.cool || 0, 0.16);
+        if (u.burst) {
+          u.burst.restUntil = Math.min(u.burst.restUntil || 0, s.t + 0.16);
+          u.burst.readyAt = Math.min(u.burst.readyAt || 0, s.t);
+        }
       }
 
       if (u.jetpack) {
@@ -515,7 +981,7 @@ window.TriumphCampaignSoldiers = (() => {
               helpers.burst?.(u.x, u.y, 36, '#7ce8ff');
               for (const a of [...(s.aliens || [])]) {
                 if (a.alive && a.hp > 0 && Math.hypot(a.x - u.x, a.y - u.y) <= 36) {
-                  helpers.damage?.(a, 2, u.id);
+                  helpers.damage?.(a, 2, u.id, { kind: 'overboost-leap', overboostLeap: true, x: u.x, y: u.y });
                   a.stoppedUntil = Math.max(a.stoppedUntil || 0, s.t + 1.5);
                 }
               }
@@ -550,7 +1016,10 @@ window.TriumphCampaignSoldiers = (() => {
     const hasMedic = Boolean(s.medicPulses?.length);
     const hasFlames = Boolean(s.flameCones?.length);
     const hasBeams = Boolean(s.railBeams?.length);
-    if (!hasDomes && !hasFlares && !hasMedic && !hasFlames && !hasBeams) return;
+    const hasChains = Boolean(s.chainArcs?.length);
+    const hasAegis = Boolean(s.aegisPulses?.length);
+    const hasOverhaul = Boolean(s.overhaulCharges?.length);
+    if (!hasDomes && !hasFlares && !hasMedic && !hasFlames && !hasBeams && !hasChains && !hasAegis && !hasOverhaul) return;
 
     ctx.save();
     ctx.beginPath();
@@ -562,7 +1031,7 @@ window.TriumphCampaignSoldiers = (() => {
         ctx.fillStyle = '#73e5ff';
         ctx.globalAlpha = 0.16;
         ctx.beginPath();
-        ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+        ctx.arc(d.x, Math.max(38, d.y), d.radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#9cf5ff';
         ctx.globalAlpha = 0.75;
@@ -578,12 +1047,12 @@ window.TriumphCampaignSoldiers = (() => {
         ctx.lineWidth = 1.6;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.arc(f.x, Math.max(38, f.y), f.radius, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = '#d4ffb3';
         ctx.beginPath();
-        ctx.arc(f.x, f.y, 5, 0, Math.PI * 2);
+        ctx.arc(f.x, Math.max(38, f.y), 5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -594,8 +1063,32 @@ window.TriumphCampaignSoldiers = (() => {
         ctx.globalAlpha = 0.65;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.arc(p.x, Math.max(38, p.y), p.radius, 0, Math.PI * 2);
         ctx.stroke();
+      }
+    }
+
+    if (hasAegis) {
+      for (const p of s.aegisPulses) {
+        ctx.strokeStyle = p.color || '#52dfed';
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(p.x, Math.max(38, p.y), p.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    if (hasOverhaul) {
+      for (const c of s.overhaulCharges) {
+        ctx.strokeStyle = '#9eff8a';
+        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(c.x, Math.max(44, c.y), 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#d5f0d5';
+        ctx.fillRect(c.x - 3, Math.max(41, c.y - 3), 6, 6);
       }
     }
 
@@ -604,8 +1097,8 @@ window.TriumphCampaignSoldiers = (() => {
         ctx.fillStyle = c.thermite ? '#fff08a' : '#ff8a33';
         ctx.globalAlpha = 0.35;
         ctx.beginPath();
-        ctx.moveTo(c.x, c.y);
-        ctx.arc(c.x, c.y, c.range, c.angle - c.halfArc, c.angle + c.halfArc);
+        ctx.moveTo(c.x, Math.max(38, c.y));
+        ctx.arc(c.x, Math.max(38, c.y), c.range, c.angle - c.halfArc, c.angle + c.halfArc);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = c.thermite ? '#ff5e2b' : '#ffc966';
@@ -617,12 +1110,27 @@ window.TriumphCampaignSoldiers = (() => {
 
     if (hasBeams) {
       for (const b of s.railBeams) {
-        ctx.strokeStyle = '#66f3ff';
+        ctx.strokeStyle = b.color || '#66f3ff';
         ctx.globalAlpha = 0.9;
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(b.x1, Math.max(38, b.y1));
         ctx.lineTo(b.x2, Math.max(38, b.y2));
+        ctx.stroke();
+      }
+    }
+
+    if (hasChains) {
+      for (const arc of s.chainArcs) {
+        const mx = (arc.x1 + arc.x2) / 2;
+        const my = Math.max(38, (arc.y1 + arc.y2) / 2 - 8);
+        ctx.strokeStyle = '#8ffff1';
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(arc.x1, Math.max(38, arc.y1));
+        ctx.lineTo(mx, my);
+        ctx.lineTo(arc.x2, Math.max(38, arc.y2));
         ctx.stroke();
       }
     }
@@ -775,6 +1283,7 @@ window.TriumphCampaignSoldiers = (() => {
 
   return Object.freeze({
     NEW_TYPES,
+    ABILITY_SPECS,
     isNewType,
     isLeaping,
     isFireImmune,
