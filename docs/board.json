@@ -1869,10 +1869,17 @@
       "id": "TRI-109",
       "title": "Document Triumph Studio agent roles",
       "task": "docs/tasks/studio-agent-roles.md",
-      "status": "Ready",
-      "reason": "User requested documenting studio agent roles on 2026-12-12",
+      "status": "Done",
+      "reason": "Acceptance reviewed; docs/STUDIO.md and cross-links verified; dev.cjs test exit 0",
       "questions": [],
-      "approval": "User requested documenting studio agent roles on 2026-12-12"
+      "approval": "User requested documenting studio agent roles on 2026-12-12",
+      "branch": "chore/studio-agent-roles",
+      "completion": {
+        "evidence": "Acceptance reviewed; docs/STUDIO.md and cross-links verified; dev.cjs test exit 0",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "7347658c58ce63c5496298f8e6a682dcad18d6f8",
+        "squashCommit": "d74f78188faccc7042db2cf3073c5e20484861af"
+      }
     },
     {
       "id": "TRI-110",
@@ -7272,6 +7279,36 @@
       "details": [
         "Ready",
         "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:54:31.863Z",
+      "command": "dispatch",
+      "ticket": "TRI-109",
+      "details": [
+        "../triumph-war-2099-tri-109",
+        "4b782830-7b89-4a28-9769-9d598561fcdd"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:12:26.487Z",
+      "command": "move",
+      "ticket": "TRI-109",
+      "details": [
+        "Review",
+        "Worker commit 7347658; fidelity-auditor APPROVED; node tools/dev.cjs test passed exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:12:27.963Z",
+      "command": "move",
+      "ticket": "TRI-109",
+      "details": [
+        "Done",
+        "Acceptance reviewed; docs/STUDIO.md and cross-links verified; dev.cjs test exit 0",
+        "fidelity-auditor",
+        "d74f78188faccc7042db2cf3073c5e20484861af",
+        "7347658c58ce63c5496298f8e6a682dcad18d6f8"
       ]
     }
   ]
