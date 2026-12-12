@@ -240,14 +240,14 @@ window.TriumphCampaignMenu = (() => {
     }
 
     function orbCoordinates(planet) {
-      if (planet.orbitRing === 'center') return { x: 50, y: 50, size: 96 };
+      if (planet.orbitRing === 'center') return { x: 50, y: 50, size: 76 };
       const rad = (planet.angleDeg * Math.PI) / 180;
-      const rx = planet.orbitRing === 'inner' ? 27.5 : 43.0;
-      const ry = planet.orbitRing === 'inner' ? 29.0 : 42.5;
+      const rx = planet.orbitRing === 'inner' ? 23.5 : 39.5;
+      const ry = planet.orbitRing === 'inner' ? 23.5 : 37.5;
       return {
         x: 50 + Math.cos(rad) * rx,
         y: 50 + Math.sin(rad) * ry,
-        size: planet.orbitRing === 'inner' ? 54 : 48
+        size: planet.orbitRing === 'inner' ? 46 : 42
       };
     }
 
@@ -260,10 +260,11 @@ window.TriumphCampaignMenu = (() => {
       const svgNS = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('preserveAspectRatio', 'none');
       svg.setAttribute('class', 'cm-orbit-svg');
       svg.setAttribute('aria-hidden', 'true');
 
-      for (const [rx, ry] of [[27.5, 29], [43, 42.5]]) {
+      for (const [rx, ry] of [[23.5, 23.5], [39.5, 37.5]]) {
         const ring = document.createElementNS(svgNS, 'ellipse');
         ring.setAttribute('cx', '50');
         ring.setAttribute('cy', '50');

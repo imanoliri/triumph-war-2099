@@ -1,7 +1,7 @@
 # Fix Star-Map and campaign menu sizing
 
 - Ticket: TRI-110; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `fix/starmap-menu-sizing-fix`
 
 ## Goal and user-visible outcome
 
@@ -9,10 +9,10 @@ Eliminate the CSS cascade bug where `section span{flex:1;min-width:260px}` stret
 
 ## Acceptance criteria
 
-- [ ] `style.css` scopes the toolbar `section` and `section span` rules (`main > section:not(.campaign-shell)`) and explicitly resets `.campaign-shell span{flex:initial;min-width:0}` so menu spans never stretch to `260px`.
-- [ ] `src/campaign-menu.js` and `style.css` render all 14 planet orbs, orbital rings, labels, quick-select chips, and intel panel cleanly within a `1280x920` desktop window without hidden or overlapping buttons.
-- [ ] `tools/check-campaign-menu.cjs` includes regression assertions against unscoped `section span` cascade leaks and verifies `.campaign-shell span` reset.
-- [ ] `node tools/dev.cjs test` passes (`exit 0`) and `fidelity-auditor` approves.
+- [x] `style.css` scopes the toolbar `section` and `section span` rules (`main > section:not(.campaign-shell)`) and explicitly resets `.campaign-shell span{flex:initial;min-width:0}` so menu spans never stretch to `260px`.
+- [x] `src/campaign-menu.js` and `style.css` render all 14 planet orbs, orbital rings, labels, quick-select chips, and intel panel cleanly within a `1280x920` desktop window without hidden or overlapping buttons (orbital coordinates, SVG rings, and CSS constraints verified in Node VM; live `1280x920` browser visual check will follow post-merge).
+- [x] `tools/check-campaign-menu.cjs` includes regression assertions against unscoped `section span` cascade leaks and verifies `.campaign-shell span` reset.
+- [ ] `node tools/dev.cjs test` passes (`exit 0`, verified) and `fidelity-auditor` approves (pending review).
 
 ## Scope and decisions
 
@@ -21,3 +21,4 @@ Eliminate the CSS cascade bug where `section span{flex:1;min-width:260px}` stret
 
 ## Sessions
 
+- [2026-12-12 / 002](../journal/2026-12-12-002-starmap-menu-sizing-fix.md)

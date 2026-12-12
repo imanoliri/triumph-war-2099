@@ -10,8 +10,9 @@ process.chdir(root);
 const dataCode = fs.readFileSync('src/campaign-menu-data.js', 'utf8');
 const menuCode = fs.readFileSync('src/campaign-menu.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
+const css = fs.readFileSync('style.css', 'utf8');
 
-// 1. Verify index.html wiring & load order
+// 1. Verify index.html wiring, load order & CSS cascade isolation
 assert.ok(html.includes('<button id="open-menu"'), 'index.html includes #open-menu button');
 assert.ok(html.includes('<section id="campaign-shell"'), 'index.html includes #campaign-shell container');
 assert.ok(
@@ -19,6 +20,15 @@ assert.ok(
   html.indexOf('src/campaign-menu-data.js') < html.indexOf('src/campaign-menu.js'),
   'campaign-menu-data.js and campaign-menu.js load after game.js'
 );
+assert.ok(!/(?:^|\}|\s)section\s*\{/.test(css), 'style.css does not contain unscoped section{ rule');
+assert.ok(!/(?:^|\}|\s)section\s+span\s*\{/.test(css), 'style.css does not contain unscoped section span{ cascade leak');
+assert.ok(css.includes('main > section:not(.campaign-shell){'), 'style.css scopes footer toolbar section rule');
+assert.ok(css.includes('main > section:not(.campaign-shell) > span{'), 'style.css scopes footer toolbar span rule');
+assert.ok(/:where\(\.campaign-shell\s+span\)\s*\{[^}]*flex:\s*initial[^}]*min-width:\s*0/.test(css), 'style.css resets :where(.campaign-shell span) flex/min-width with zero specificity');
+assert.ok(/\.cm-orbit-ring\{[^}]*stroke-width:\s*1\.2[^}]*vector-effect:\s*non-scaling-stroke/.test(css), 'style.css sets non-scaling-stroke on .cm-orbit-ring');
+assert.ok(/\.cm-lane\{[^}]*stroke-width:\s*1\.4[^}]*vector-effect:\s*non-scaling-stroke/.test(css), 'style.css sets non-scaling-stroke on .cm-lane');
+assert.ok(/\.cm-starmap-canvas\{[^}]*min-height:\s*clamp\(440px,\s*58vh,\s*560px\)/.test(css), 'style.css sets tuned Star-Map canvas min-height');
+assert.ok(/\.cm-starmap-grid\s+\.cm-hero-frame\s+img\{[^}]*max-height:\s*190px/.test(css), 'style.css caps Star-Map hero art height for 1280x920 fit');
 
 // 2. Load real recreation fixture + campaign menu modules
 const fixturePrefix = fs.readFileSync('tools/check-recreation.cjs', 'utf8').split('const api=sandbox.window.triumph')[0];
@@ -213,6 +223,28 @@ assert.equal(shell.hidden, false, 'Star-Map is visible initially');
 
 const orbs = findAll(shell, n => n.datasetPlanetId === 'khora-prime');
 assert.equal(orbs.length, 1, 'Khora Prime orb rendered on Star-Map');
+const allOrbs = findAll(shell, n => Boolean(n.datasetPlanetId));
+assert.equal(allOrbs.length, 14, 'All 14 planet orbs rendered on Star-Map');
+for (const orb of allOrbs) {
+  const mLeft = orb.style.cssText.match(/left:([\d.]+)%/);
+  const mTop = orb.style.cssText.match(/top:([\d.]+)%/);
+  const mSize = orb.style.cssText.match(/--orb-size:(\d+)px/);
+  assert.ok(mLeft && mTop && mSize, `Orb ${orb.datasetPlanetId} has position and size styles`);
+  const x = Number(mLeft[1]);
+  const y = Number(mTop[1]);
+  const sz = Number(mSize[1]);
+  assert.ok(x >= 8 && x <= 92 && y >= 10 && y <= 90, `Orb ${orb.datasetPlanetId} stays inside safe canvas bounds (${x.toFixed(1)}%, ${y.toFixed(1)}%)`);
+  assert.ok(sz >= 42 && sz <= 76, `Orb ${orb.datasetPlanetId} size ${sz}px within tuned range`);
+}
+const orbitSvgs = findAll(shell, n => typeof n.getAttribute === 'function' && n.getAttribute('class') === 'cm-orbit-svg');
+assert.equal(orbitSvgs.length, 1, 'Star-Map renders one .cm-orbit-svg');
+assert.equal(orbitSvgs[0].getAttribute('preserveAspectRatio'), 'none', 'Star-Map SVG sets preserveAspectRatio="none" to align with % orb coordinates');
+const rings = findAll(shell, n => typeof n.getAttribute === 'function' && n.getAttribute('class') === 'cm-orbit-ring');
+assert.deepEqual(
+  rings.map(r => [r.getAttribute('rx'), r.getAttribute('ry')]),
+  [['23.5', '23.5'], ['39.5', '37.5']],
+  'Star-Map SVG orbital rings match tuned inner/outer radii'
+);
 const enterBtn = findAll(shell, n => n.datasetAction === 'enter-planet')[0];
 assert.ok(enterBtn, 'Enter planet CTA rendered');
 enterBtn.click();
