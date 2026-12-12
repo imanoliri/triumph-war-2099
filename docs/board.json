@@ -1832,6 +1832,22 @@
         "reviewedImplementationCommit": "586930f",
         "squashCommit": "df52133855ede60ba03eec2dd51c145944f6ec4e"
       }
+    },
+    {
+      "id": "TRI-107",
+      "title": "Add standalone single-file Windows executable launcher and builder",
+      "task": "docs/tasks/windows-executable.md",
+      "status": "Done",
+      "reason": "Independent fidelity-auditor APPROVED (pure stdlib icon, allowlist parity, loopback-only server) and check-windows-exe.cjs passed; interactive GUI click-through unverified",
+      "questions": [],
+      "approval": "User 2026-12-12 request for playable Windows executable via built-in .NET 4 csc.exe + Python stdlib",
+      "branch": "work/tri-107-windows-exe",
+      "completion": {
+        "evidence": "node tools/check-windows-exe.cjs (files=1323 sprites=995 maps=9 customTerrains=44 src=35, byte-exact HTTP parity & 404 allowlist), check-tooling.cjs, check-project.cjs, dev.cjs check passed; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "21e0999",
+        "squashCommit": "0d9cb26b78b0569f542f0b52e3d1fb910c4d4647"
+      }
     }
   ],
   "events": [
