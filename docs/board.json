@@ -1981,16 +1981,17 @@
       "id": "TRI-116",
       "title": "Add in-battle unit click inspector and louder music mix with Master/Music/SFX audio controls",
       "task": "docs/tasks/battle-unit-inspector-and-audio-controls.md",
-      "status": "Review",
-      "reason": "Worker commit 83d1b43; fidelity-auditor static audit clean; check-input.cjs, check-music.cjs, check-battle-inspector.cjs, check-rendering.cjs, check-campaign-menu.cjs, dev.cjs test exit 0",
+      "status": "Done",
+      "reason": "In-battle click inspector, louder music mix, Master/Music/SFX controls, check-input & dev.cjs test exit 0 verified",
       "questions": [],
       "approval": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12",
-      "worker": {
-        "id": "gameplay-engineer-tri116",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-116",
-        "branch": "feature/battle-unit-inspector-and-audio-controls"
-      },
-      "branch": "feature/battle-unit-inspector-and-audio-controls"
+      "branch": "feature/battle-unit-inspector-and-audio-controls",
+      "completion": {
+        "evidence": "In-battle click inspector, louder music mix, Master/Music/SFX controls, check-input & dev.cjs test exit 0 verified",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "83d1b43e5685bb0ab8fb398dda2cdf292f8e3dea",
+        "squashCommit": "4962eb85fec0451a7d5aca1055ca7f12e13ef320"
+      }
     }
   ],
   "events": [
@@ -7685,6 +7686,18 @@
       "details": [
         "Review",
         "Worker commit 83d1b43; fidelity-auditor static audit clean; check-input.cjs, check-music.cjs, check-battle-inspector.cjs, check-rendering.cjs, check-campaign-menu.cjs, dev.cjs test exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:32:30.916Z",
+      "command": "move",
+      "ticket": "TRI-116",
+      "details": [
+        "Done",
+        "In-battle click inspector, louder music mix, Master/Music/SFX controls, check-input & dev.cjs test exit 0 verified",
+        "fidelity-auditor",
+        "4962eb85fec0451a7d5aca1055ca7f12e13ef320",
+        "83d1b43e5685bb0ab8fb398dda2cdf292f8e3dea"
       ]
     }
   ]
