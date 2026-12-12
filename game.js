@@ -57,7 +57,7 @@ function begin(level=0,merits=0){input.reset();eagleClaims.clear();if(original)o
 const missionLedger={original:0,custom:Object.create(null)};
 function rememberMerits(){if(!s)return;if(s.customId)missionLedger.custom[s.customId]=s.merits;else missionLedger.original=s.merits;}
 function loadOriginal(level){rememberMerits();begin(level,missionLedger.original);}
-function loadCustomMission(id){const m=window.TriumphCustomMissions.resolve(id,document.querySelector('#difficulty').value);if(!m)throw Error('Unknown custom mission: '+id);rememberMerits();begin(m.fixtureMission-1,missionLedger.custom[id]||0);s.customId=id;s.customMission=m;s.profile=null;s.difficulty=sourceRules.difficulty[document.querySelector('#difficulty').value];document.querySelector('#mission').value=id;
+function loadCustomMission(id){const m=window.TriumphCustomMissions.resolve(id,document.querySelector('#difficulty').value);if(!m)throw Error('Unknown custom mission: '+id);rememberMerits();begin(m.fixtureMission-1,missionLedger.custom[id]||0);if(m.environment&&window.TriumphMusic?.select)window.TriumphMusic.select(window.TriumphMusic.getThemeTrackKey?window.TriumphMusic.getThemeTrackKey(m.environment):m.environment);s.customId=id;s.customMission=m;s.profile=null;s.difficulty=sourceRules.difficulty[document.querySelector('#difficulty').value];document.querySelector('#mission').value=id;
  s.rules={...s.rules,minimumTime:0,victoryTerminals:[]};s.wave=null;s.waveRemaining=0;s.vents=[];s.flowers=[];s.crystal=null;
  if(m.objective.rescueSoldiers)s.rescueAcquired=false;else delete s.rescueAcquired;s.customWaves=window.TriumphMissions.createWaves(m);s.customAirPending=!!m.scheduledAir;s.desertMines=[];
  // Custom scenery is independent of the recovered rules/support template.

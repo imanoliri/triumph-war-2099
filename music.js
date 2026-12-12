@@ -3,21 +3,31 @@
 (() => {
  let context,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto";
  const voices=new Set(),buffers=new Map();
- const THEME_KEYS = ['title', 'snow', 'maritime', 'capital', 'desert', 'jungle', 'volcanic', 'undercity'];
+ const THEME_KEYS = [
+  'title', 'snow', 'maritime', 'capital', 'desert', 'jungle', 'volcanic', 'undercity',
+  'industrial', 'mercenary', 'toxic-marsh', 'airless-moon', 'floating-habitats', 'abandoned', 'orbital-scrapyard'
+ ];
  const THEME_MAP = {
   'title': 'title', 'briefing': 'title', 'title/briefing': 'title',
-  'snow': 'snow', 'arctic': 'snow', 'arctic/snow': 'snow',
-  'maritime': 'maritime', 'harbor': 'maritime', 'maritime/harbor': 'maritime',
-  'capital': 'capital', 'urban': 'capital', 'capital/urban': 'capital',
-  'desert': 'desert',
-  'jungle': 'jungle',
-  'volcanic': 'volcanic',
-  'undercity': 'undercity'
+  'snow': 'snow', 'arctic': 'snow', 'arctic/snow': 'snow', 'cryon': 'snow',
+  'maritime': 'maritime', 'harbor': 'maritime', 'maritime/harbor': 'maritime', 'pelagos': 'maritime',
+  'capital': 'capital', 'urban': 'capital', 'capital/urban': 'capital', 'aurelia': 'capital',
+  'desert': 'desert', 'khora-prime': 'desert', 'khora prime': 'desert',
+  'jungle': 'jungle', 'verdantia': 'jungle',
+  'volcanic': 'volcanic', 'ignis': 'volcanic',
+  'undercity': 'undercity', 'umbra': 'undercity',
+  'industrial': 'industrial', 'ferrum': 'industrial',
+  'mercenary': 'mercenary', 'vanguard': 'mercenary', 'mercenary frontier': 'mercenary',
+  'toxic-marsh': 'toxic-marsh', 'toxic marsh': 'toxic-marsh', 'vex-mire': 'toxic-marsh',
+  'airless-moon': 'airless-moon', 'airless moon': 'airless-moon', 'luna-ix': 'airless-moon',
+  'floating-habitats': 'floating-habitats', 'floating habitats': 'floating-habitats', 'aetheris': 'floating-habitats',
+  'abandoned': 'abandoned', 'abandoned world': 'abandoned', 'ashen': 'abandoned',
+  'orbital-scrapyard': 'orbital-scrapyard', 'orbital scrapyard': 'orbital-scrapyard', 'orbital': 'orbital-scrapyard', 'station-sigma': 'orbital-scrapyard'
  };
 
  function resolveTrack(handle) {
   if (handle === undefined || handle === null) return window.ORIGINAL_MUSIC?.[0] || window.ROYALTY_FREE_MUSIC?.['title'];
-  if (typeof handle === 'number' && handle >= 14 && handle <= 21) {
+  if (typeof handle === 'number' && handle >= 14 && handle < 14 + THEME_KEYS.length) {
    const key = THEME_KEYS[handle - 14];
    return window.ROYALTY_FREE_MUSIC?.[key] || window.ORIGINAL_MUSIC?.[0];
   }

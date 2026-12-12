@@ -507,10 +507,7 @@ window.TriumphCampaignMenu = (() => {
           type: 'button',
           className: 'cm-btn',
           text: '← STAR-MAP',
-          onClick: () => {
-            state.view = 'starmap';
-            render();
-          }
+          onClick: () => openStarMap()
         })
       ]);
 
@@ -562,10 +559,7 @@ window.TriumphCampaignMenu = (() => {
           type: 'button',
           className: 'cm-btn',
           text: '← BACK TO PLANETS',
-          onClick: () => {
-            state.view = 'starmap';
-            render();
-          }
+          onClick: () => openStarMap()
         }),
         el('span', { className: 'cm-footer-note', text: `Selected: ${selectedTheme.code} · ${selectedTheme.title}` }),
         el('button', {
@@ -620,10 +614,7 @@ window.TriumphCampaignMenu = (() => {
           type: 'button',
           className: 'cm-btn',
           text: `← ${planet.name.toUpperCase()}`,
-          onClick: () => {
-            state.view = 'planet';
-            render();
-          }
+          onClick: () => openPlanet(planet.id)
         })
       ]);
 
@@ -728,19 +719,13 @@ window.TriumphCampaignMenu = (() => {
           type: 'button',
           className: 'cm-btn',
           text: `← ${planet.name.toUpperCase()} MISSIONS`,
-          onClick: () => {
-            state.view = 'planet';
-            render();
-          }
+          onClick: () => openPlanet(planet.id)
         }),
         el('button', {
           type: 'button',
           className: 'cm-btn',
           text: 'STAR-MAP',
-          onClick: () => {
-            state.view = 'starmap';
-            render();
-          }
+          onClick: () => openStarMap()
         }),
         el('button', {
           type: 'button',
@@ -772,6 +757,7 @@ window.TriumphCampaignMenu = (() => {
     function openStarMap() {
       state.view = 'starmap';
       shell.hidden = false;
+      if (!state.hasDeployed) window.TriumphMusic?.select?.('title');
       render();
     }
 
@@ -783,6 +769,8 @@ window.TriumphCampaignMenu = (() => {
       }
       state.view = 'planet';
       shell.hidden = false;
+      window.TriumphMusic?.unlock?.();
+      window.TriumphMusic?.select?.(planet.id === 'khora-prime' ? 'title' : planet.id);
       render();
     }
 
@@ -793,6 +781,12 @@ window.TriumphCampaignMenu = (() => {
       state.selectedMissionId = id;
       state.view = 'mission';
       shell.hidden = false;
+      const theme = buildThemeForMission(id);
+      window.TriumphMusic?.select?.(
+        theme.kind === 'custom'
+          ? (theme.planet.id === 'khora-prime' ? 'desert' : theme.planet.id)
+          : 'title'
+      );
       render();
     }
 
@@ -846,11 +840,9 @@ window.TriumphCampaignMenu = (() => {
       if (e.type === 'keydown' && e.code === 'Escape') {
         e.preventDefault?.();
         if (state.view === 'mission') {
-          state.view = 'planet';
-          render();
+          openPlanet(state.selectedPlanetId);
         } else if (state.view === 'planet') {
-          state.view = 'starmap';
-          render();
+          openStarMap();
         } else if (state.hasDeployed) {
           close();
         }
