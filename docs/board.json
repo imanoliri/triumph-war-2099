@@ -1997,16 +1997,17 @@
       "id": "TRI-117",
       "title": "Rebalance Abyssal Leviathan, ensure all 27 Mk-II trooper abilities auto-trigger reliably, and shorten Shield Trooper attack range to 115px",
       "task": "docs/tasks/abyssal-leviathan-auto-abilities-and-shield-range.md",
-      "status": "Review",
-      "reason": "Worker commit 45f3fcc; fidelity-auditor APPROVED; check-capital-troopers.cjs, check-campaign-menu.cjs, check-waves23-bosses-mk2.cjs, dev.cjs check exit 0",
+      "status": "Done",
+      "reason": "Abyssal Leviathan rebalance, 27/27 Mk-II auto-abilities + M2/M3 reinforcement auto-promotion, and 115px Shield Trooper front-line range verified; fidelity-auditor APPROVED",
       "questions": [],
       "approval": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12",
-      "worker": {
-        "id": "gameplay-engineer-tri117",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-117",
-        "branch": "fix/abyssal-leviathan-auto-abilities-and-shield-range"
-      },
-      "branch": "fix/abyssal-leviathan-auto-abilities-and-shield-range"
+      "branch": "fix/abyssal-leviathan-auto-abilities-and-shield-range",
+      "completion": {
+        "evidence": "Abyssal Leviathan rebalance, 27/27 Mk-II auto-abilities + M2/M3 reinforcement auto-promotion, and 115px Shield Trooper front-line range verified; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "45f3fcc8ad1af64144619498c42dce721e66a541",
+        "squashCommit": "5db508ddc21ab2831f82299aac5385ac501f526b"
+      }
     }
   ],
   "events": [
@@ -7750,6 +7751,18 @@
       "details": [
         "Review",
         "Worker commit 45f3fcc; fidelity-auditor APPROVED; check-capital-troopers.cjs, check-campaign-menu.cjs, check-waves23-bosses-mk2.cjs, dev.cjs check exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T23:06:27.124Z",
+      "command": "move",
+      "ticket": "TRI-117",
+      "details": [
+        "Done",
+        "Abyssal Leviathan rebalance, 27/27 Mk-II auto-abilities + M2/M3 reinforcement auto-promotion, and 115px Shield Trooper front-line range verified; fidelity-auditor APPROVED",
+        "fidelity-auditor",
+        "5db508ddc21ab2831f82299aac5385ac501f526b",
+        "45f3fcc8ad1af64144619498c42dce721e66a541"
       ]
     }
   ]
