@@ -1848,6 +1848,22 @@
         "reviewedImplementationCommit": "21e0999",
         "squashCommit": "0d9cb26b78b0569f542f0b52e3d1fb910c4d4647"
       }
+    },
+    {
+      "id": "TRI-108",
+      "title": "Add Orbital Star-Map landing page, Khora Prime hub, planet/boss art, and per-mission main menus",
+      "task": "docs/tasks/campaign-menus.md",
+      "status": "Done",
+      "reason": "Re-audited fidelity-auditor APPROVED (window.ORIGINAL radar/markers, capture-phase keyboard isolation, non-noop radar checks) and check-campaign-menu, check-windows-exe, check-rendering, check-input & check-support passed; live browser UI inspection unverified",
+      "questions": [],
+      "approval": "User 2026-12-12 selection of Concept A Orbital Star-Map + Khora Prime Original Campaign + bespoke 14-planet & 13-boss art",
+      "branch": "work/tri-108-campaign-menus",
+      "completion": {
+        "evidence": "node tools/check-campaign-menu.cjs (14 planets, 55/55 missions, 27 PNGs, radar pixels/markers, keyboard isolation), check-windows-exe.cjs (files=1352), check-rendering.cjs, check-input.cjs, check-support.cjs, dev.cjs check passed; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "dc5cbc6",
+        "squashCommit": "7fed13333870b35b8c5873958daeb9d5b542aa35"
+      }
     }
   ],
   "events": [
