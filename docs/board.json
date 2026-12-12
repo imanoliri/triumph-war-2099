@@ -1885,10 +1885,16 @@
       "id": "TRI-110",
       "title": "Fix Star-Map and campaign menu sizing",
       "task": "docs/tasks/starmap-menu-sizing-fix.md",
-      "status": "Ready",
-      "reason": "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12",
+      "status": "Review",
+      "reason": "Worker commit 0d6e08b; fidelity-auditor APPROVED; targeted checks passed exit 0",
       "questions": [],
-      "approval": "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12"
+      "approval": "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12",
+      "worker": {
+        "id": "304297c2-6cca-4d5c-9e7b-4cd099f49e2b",
+        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-110",
+        "branch": "fix/starmap-menu-sizing-fix"
+      },
+      "branch": "fix/starmap-menu-sizing-fix"
     },
     {
       "id": "TRI-111",
@@ -7309,6 +7315,33 @@
         "fidelity-auditor",
         "d74f78188faccc7042db2cf3073c5e20484861af",
         "7347658c58ce63c5496298f8e6a682dcad18d6f8"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:12:52.674Z",
+      "command": "dispatch",
+      "ticket": "TRI-110",
+      "details": [
+        "../triumph-war-2099-tri-110",
+        "b02bc74c-f773-44ef-8a00-387c598a076d"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:30:34.425Z",
+      "command": "dispatch",
+      "ticket": "TRI-110",
+      "details": [
+        "../triumph-war-2099-tri-110",
+        "304297c2-6cca-4d5c-9e7b-4cd099f49e2b"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:33:35.993Z",
+      "command": "move",
+      "ticket": "TRI-110",
+      "details": [
+        "Review",
+        "Worker commit 0d6e08b; fidelity-auditor APPROVED; targeted checks passed exit 0"
       ]
     }
   ]
