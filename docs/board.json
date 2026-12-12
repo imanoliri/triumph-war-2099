@@ -303,12 +303,12 @@
       "title": "Recover and recreate ceiling vent bugs",
       "task": "docs/tasks/vent-bugs.md",
       "status": "Done",
-      "reason": "Independent source/diff review and full suite passed; missions7\u20139 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
+      "reason": "Independent source/diff review and full suite passed; missions7–9 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
       "questions": [],
       "approval": "User approved original-game vent bug research/recreation and explicitly directed director delegation on 2026-10-04.",
       "branch": "feature/vent-bugs",
       "completion": {
-        "evidence": "Independent source/diff review and full suite passed; missions7\u20139 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
+        "evidence": "Independent source/diff review and full suite passed; missions7–9 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
         "reviewer": "/root",
         "reviewedImplementationCommit": "d9b35c7eee3d3fc448dc47588189c6b141f2dede",
         "squashCommit": "5672220f057bc9bdf10449a1ded352e1e8d526ca"
@@ -597,12 +597,12 @@
       "title": "Add narrow sweep bursts to plasma turrets",
       "task": "docs/tasks/plasma-turret-narrow-sweep.md",
       "status": "Done",
-      "reason": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0\u201315degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
+      "reason": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0–15degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
       "questions": [],
-      "approval": "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0\u201315degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending.",
+      "approval": "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0–15degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending.",
       "branch": "feature/plasma-turret-narrow-sweep",
       "completion": {
-        "evidence": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0\u201315degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
+        "evidence": "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0–15degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
         "reviewer": "/root",
         "reviewedImplementationCommit": "d27f702cff9f12a2ff0e4a07a4e90d3a1233697e",
         "squashCommit": "f5094a75c36edef890039df717ab8e70c5a7304f"
@@ -1864,6 +1864,42 @@
         "reviewedImplementationCommit": "dc5cbc6",
         "squashCommit": "7fed13333870b35b8c5873958daeb9d5b542aa35"
       }
+    },
+    {
+      "id": "TRI-109",
+      "title": "Document Triumph Studio agent roles",
+      "task": "docs/tasks/studio-agent-roles.md",
+      "status": "Ready",
+      "reason": "User requested documenting studio agent roles on 2026-12-12",
+      "questions": [],
+      "approval": "User requested documenting studio agent roles on 2026-12-12"
+    },
+    {
+      "id": "TRI-110",
+      "title": "Fix Star-Map and campaign menu sizing",
+      "task": "docs/tasks/starmap-menu-sizing-fix.md",
+      "status": "Ready",
+      "reason": "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12",
+      "questions": [],
+      "approval": "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12"
+    },
+    {
+      "id": "TRI-111",
+      "title": "Add boss-style trooper portraits and planet roster dossiers",
+      "task": "docs/tasks/trooper-portraits-and-roster-dossiers.md",
+      "status": "Ready",
+      "reason": "User requested boss-style trooper portraits and planet roster/trooper dossiers on 2026-12-12",
+      "questions": [],
+      "approval": "User requested boss-style trooper portraits and planet roster/trooper dossiers on 2026-12-12"
+    },
+    {
+      "id": "TRI-112",
+      "title": "Rebalance Siege Spitters, Volcanic M2, 13 bosses, and planet specialists",
+      "task": "docs/tasks/campaign-combat-rebalance.md",
+      "status": "Ready",
+      "reason": "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12",
+      "questions": [],
+      "approval": "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12"
     }
   ],
   "events": [
@@ -2375,7 +2411,7 @@
       "ticket": "TRI-017",
       "details": [
         "Done",
-        "Independent source/diff review and full suite passed; missions7\u20139 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
+        "Independent source/diff review and full suite passed; missions7–9 lifecycle, phase immunity and victory accounting accepted. Original access denied/browser unavailable; motion/contact/render conversion limitations recorded. Squash5672220.",
         "/root",
         "5672220f057bc9bdf10449a1ded352e1e8d526ca",
         "d9b35c7eee3d3fc448dc47588189c6b141f2dede"
@@ -2770,7 +2806,7 @@
       "details": [
         "plasma-turret-narrow-sweep",
         "Add narrow sweep bursts to plasma turrets",
-        "Mounted plasma turrets use tank-style sweep bursts with agreed 0\u201315-degree arc semantics while preserving operator-independent aiming and existing mounting behavior."
+        "Mounted plasma turrets use tank-style sweep bursts with agreed 0–15-degree arc semantics while preserving operator-independent aiming and existing mounting behavior."
       ]
     },
     {
@@ -2800,7 +2836,7 @@
       "ticket": "TRI-031",
       "details": [
         "Ready",
-        "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0\u201315degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending."
+        "User explicitly requested narrow turret sweep and answered yes to16visual headings plus smooth total0–15degree projectile arc; design worker finished. Independent feature implementation can proceed while map selection is pending."
       ]
     },
     {
@@ -2837,7 +2873,7 @@
       "ticket": "TRI-031",
       "details": [
         "Done",
-        "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0\u201315degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
+        "Independent full suite/final recreation checks and runtime review passed. Approved16visual/smooth0–15degree totalarc implemented; mounted live trajectories/audio/balance unverified. Squashf5094a7.",
         "/root",
         "f5094a75c36edef890039df717ab8e70c5a7304f",
         "d27f702cff9f12a2ff0e4a07a4e90d3a1233697e"
@@ -7160,6 +7196,82 @@
         "/root/director",
         "60661e184c20523b3d1ec15fb8a0cb5d0d9c9d5c",
         "bcc5980de7beb87c219da5f617326d93c2c9e444"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:02.077Z",
+      "command": "create",
+      "ticket": "TRI-109",
+      "details": [
+        "studio-agent-roles",
+        "Document Triumph Studio agent roles",
+        "Document all Triumph Studio skills, subagent definitions, tool permissions, and orchestration flow in docs/STUDIO.md with links from AGENTS.md and docs/DIRECTOR.md"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:02.216Z",
+      "command": "create",
+      "ticket": "TRI-110",
+      "details": [
+        "starmap-menu-sizing-fix",
+        "Fix Star-Map and campaign menu sizing",
+        "Fix style.css section span cascade leak and orbital layout spacing so all 14 planets, labels, and buttons render cleanly without overlap at 1280x920"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:02.344Z",
+      "command": "create",
+      "ticket": "TRI-111",
+      "details": [
+        "trooper-portraits-and-roster-dossiers",
+        "Add boss-style trooper portraits and planet roster dossiers",
+        "Generate 35 boss-style painted trooper portraits under assets/menu/troopers/ and render Planet Specialist Trooper dossiers with NEW badges, stats, and Mk-II abilities across Star-Map, Planet Hub, Mission Briefing, and Units Field Manual"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:02.464Z",
+      "command": "create",
+      "ticket": "TRI-112",
+      "details": [
+        "campaign-combat-rebalance",
+        "Rebalance Siege Spitters, Volcanic M2, 13 bosses, and planet specialists",
+        "Nerf Siege Spitters and custom enemies, fix Volcanic M2 opening spawns, reduce boss bullet-sponge/burst tuning across 13 Planet Bosses, and buff underpowered planet specialist troopers while preserving original 9 Khora Prime missions"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:21.604Z",
+      "command": "move",
+      "ticket": "TRI-109",
+      "details": [
+        "Ready",
+        "User requested documenting studio agent roles on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:21.723Z",
+      "command": "move",
+      "ticket": "TRI-110",
+      "details": [
+        "Ready",
+        "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:21.840Z",
+      "command": "move",
+      "ticket": "TRI-111",
+      "details": [
+        "Ready",
+        "User requested boss-style trooper portraits and planet roster/trooper dossiers on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T15:53:21.952Z",
+      "command": "move",
+      "ticket": "TRI-112",
+      "details": [
+        "Ready",
+        "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12"
       ]
     }
   ]
