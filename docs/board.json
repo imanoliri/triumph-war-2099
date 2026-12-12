@@ -1917,10 +1917,17 @@
       "id": "TRI-112",
       "title": "Rebalance Siege Spitters, Volcanic M2, 13 bosses, and planet specialists",
       "task": "docs/tasks/campaign-combat-rebalance.md",
-      "status": "Ready",
-      "reason": "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12",
+      "status": "Done",
+      "reason": "Acceptance reviewed; enemies, Volcanic M2, 13 bosses, 27 specialists, UI/brief parity & regression checks verified; fidelity-auditor APPROVED",
       "questions": [],
-      "approval": "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12"
+      "approval": "User requested nerfing spitters/Volcanic M2/bosses and buffing underpowered specialists on 2026-12-12",
+      "branch": "feature/campaign-combat-rebalance",
+      "completion": {
+        "evidence": "Acceptance reviewed; enemies, Volcanic M2, 13 bosses, 27 specialists, UI/brief parity & regression checks verified; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "773dd045db498b64b73019bbab3e47b0dfbef9a1",
+        "squashCommit": "172571bbd4ddc7fcac5cd2ce9617f2c9d795e428"
+      }
     }
   ],
   "events": [
@@ -7392,6 +7399,45 @@
         "fidelity-auditor",
         "98ebade02d306d914e5a6490112449d611307001",
         "1399a9c49361584e3d0c95b2202f9b29e90ec7c3"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:55:30.890Z",
+      "command": "dispatch",
+      "ticket": "TRI-112",
+      "details": [
+        "../triumph-war-2099-tri-112",
+        "60b16620-7ec4-4285-a300-3be45f478e71"
+      ]
+    },
+    {
+      "at": "2026-12-12T17:30:11.828Z",
+      "command": "dispatch",
+      "ticket": "TRI-112",
+      "details": [
+        "../triumph-war-2099-tri-112",
+        "27c2c4d8-b169-40b1-a1fc-f65946d7c78b"
+      ]
+    },
+    {
+      "at": "2026-12-12T17:33:28.046Z",
+      "command": "move",
+      "ticket": "TRI-112",
+      "details": [
+        "Review",
+        "Worker commit 773dd04; fidelity-auditor APPROVED; dev.cjs test (ff9e84c) and 11 targeted checks (773dd04) passed exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T17:33:45.163Z",
+      "command": "move",
+      "ticket": "TRI-112",
+      "details": [
+        "Done",
+        "Acceptance reviewed; enemies, Volcanic M2, 13 bosses, 27 specialists, UI/brief parity & regression checks verified; fidelity-auditor APPROVED",
+        "fidelity-auditor",
+        "172571bbd4ddc7fcac5cd2ce9617f2c9d795e428",
+        "773dd045db498b64b73019bbab3e47b0dfbef9a1"
       ]
     }
   ]
