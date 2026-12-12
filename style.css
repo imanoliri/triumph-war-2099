@@ -147,6 +147,19 @@
 .cm-core-info strong{font-size:10px;color:#dff0d4}
 .cm-core-info small{font-size:9px;color:#8cb084}
 
+.cm-enemy-card{border-color:#8a3b30;background:linear-gradient(180deg,rgba(48,17,15,.48),#0c140e)}
+.cm-enemy-badge{position:absolute;top:6px;left:6px;font-size:9px;font-weight:bold;letter-spacing:.6px;padding:2px 6px;background:rgba(48,14,12,.92);border:1px solid #db5c46;color:#ffc4b8}
+.cm-enemy-role{color:#ff9b7b}
+.cm-enemy-counterplay{margin-top:auto}
+.cm-enemy-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.cm-enemy-mini{display:flex;align-items:center;gap:8px;background:#130f10;border:1px solid #6b342b;padding:5px 8px}
+.cm-enemy-mini-art{width:76px;height:43px;aspect-ratio:16/9;object-fit:cover;border:1px solid #8a3f33;flex:0 0 76px}
+.cm-enemy-mini-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cm-enemy-mini-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cm-enemy-mini-top strong{font-size:11px;color:#fbe8de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-enemy-mini-threat{font-size:8px;font-weight:bold;padding:1px 4px;background:rgba(219,92,70,.2);border:1px solid #db5c46;color:#ffc4b8;white-space:nowrap}
+.cm-enemy-mini-info small{font-size:9px;color:#caa397;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .cm-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #2b4527}
 .cm-footer-note{font-size:11px;color:#a8c19e}
 .cm-deploy-btn{padding:10px 18px;font-size:13px}

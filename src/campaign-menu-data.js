@@ -923,6 +923,113 @@ window.TriumphCampaignMenuData = (() => {
     }
   });
 
+  const ENEMY_DOSSIERS = Object.freeze({
+    'brace-beetle': {
+      id: 'brace-beetle',
+      name: 'Brace Beetle',
+      role: 'Armored Phalanx',
+      image: 'assets/menu/enemies/brace-beetle.png',
+      hp: '8 HP',
+      range: '15 px melee (210 px aggro)',
+      damage: '1 / strike',
+      cadence: '1.6 s brace / 2.4 s recovery',
+      threat: 'HIGH',
+      summary: 'Heavy bronze-plated frontline beetle that locks an interlocking ±60° frontal shield for 1.6 s on contact, absorbing non-piercing forward fire.',
+      counterplay: 'Flank from sides or rear, strike during the 2.4 s recovery window, or pierce straight through with Cryo-Rail / Siege Piercer.'
+    },
+    'signal-moth': {
+      id: 'signal-moth',
+      name: 'Signal Moth',
+      role: 'Swarm Coordinator',
+      image: 'assets/menu/enemies/signal-moth.png',
+      hp: '5 HP',
+      range: '130 px rally pulse',
+      damage: '0 (Pack Rally)',
+      cadence: '5.5 s pulse (0.5 s telegraph)',
+      threat: 'MEDIUM',
+      summary: 'Bioluminescent emerald moth that kites at mid-range and emits a 130 px green rally wave, snapping nearby bugs onto your squad.',
+      counterplay: 'Focus it during the 0.5 s telegraph ring or break line of sight behind terrain to cancel the rally pulse.'
+    },
+    'siege-spitter': {
+      id: 'siege-spitter',
+      name: 'Siege Spitter',
+      role: 'Acid Artillery',
+      image: 'assets/menu/enemies/siege-spitter.png',
+      hp: '6 HP',
+      range: '250 px mortar',
+      damage: '1 / acid glob (26 px)',
+      cadence: '6.0 s shot / 2.0 s windup',
+      threat: 'HIGH',
+      summary: 'Swollen toxic-lime artillery bug that lobs high-arcing acid globs onto marked 28 px target circles every 6.0 s.',
+      counterplay: 'Sidestep clear of the dashed amber impact circle during the 2.0 s flight windup; airborne globs resolve even if it falls.'
+    },
+    'tether-hunter': {
+      id: 'tether-hunter',
+      name: 'Tether Hunter',
+      role: 'Snare Stalker',
+      image: 'assets/menu/enemies/tether-hunter.png',
+      hp: '5 HP',
+      range: '165 px tether',
+      damage: '0 (55% slow · 1.8 s)',
+      cadence: '1.1 s lock windup',
+      threat: 'HIGH',
+      summary: 'Dark-violet mantis-arachnid that projects a magenta bio-electric snare within 165 px, slowing locked troopers by 55% for 1.8 s.',
+      counterplay: 'Break sight during the 1.1 s dashed tether windup or focus down the hunter immediately to snap the active slow.'
+    },
+    'brood-courier': {
+      id: 'brood-courier',
+      name: 'Brood Courier',
+      role: 'Egg Carrier',
+      image: 'assets/menu/enemies/brood-courier.png',
+      hp: '9 HP',
+      range: 'Pad Patrol',
+      damage: 'Unloads 2 bugs (3 eggs max)',
+      cadence: '1.6 s unload telegraph',
+      threat: 'HIGH',
+      summary: 'Armored ochre carrier scuttling between drop pads to hatch up to 3 finite ground-bug eggs after a 1.6 s golden telegraph.',
+      counterplay: 'Intercept it between pads or during its golden egg-sac pulse; killing the courier destroys all unhatched eggs.'
+    },
+    'echo-decoy': {
+      id: 'echo-decoy',
+      name: 'Echo Decoy',
+      role: 'Holo Prism Skirmisher',
+      image: 'assets/menu/enemies/echo-decoy.png',
+      hp: '5 HP (1 HP decoys)',
+      range: '45 px projection',
+      damage: '0 (Hologram Decoy)',
+      cadence: '4.5 s split (max 2 decoys)',
+      threat: 'MEDIUM',
+      summary: 'Crystalline indigo prism bug that projects up to two translucent 1 HP hologram decoys within 45 px to draw squad fire.',
+      counterplay: 'Ignore dashed cyan ghost projections and focus the solid indigo core—destroying the core dissolves all decoys instantly.'
+    },
+    'desert-worm': {
+      id: 'desert-worm',
+      name: 'Desert Worm',
+      role: 'Subterranean Charger',
+      image: 'assets/menu/enemies/desert-worm.png',
+      hp: '16 HP',
+      range: '260 px charge (180 px trigger)',
+      damage: '2 / charge',
+      cadence: '1.2 s warning / 1.5 s recovery',
+      threat: 'EXTREME',
+      summary: 'Sand-burrowing predator that remains immune underground until aligning a cardinal lane within 180 px for a 260 px charge.',
+      counterplay: 'Sidestep perpendicular to the gold warning lane during the 1.2 s surface telegraph and focus fire during its 1.5 s recovery.'
+    },
+    redbug: {
+      id: 'redbug',
+      name: 'Red Krate Bug',
+      role: 'Elite Swarm Skirmisher',
+      image: 'assets/menu/enemies/redbug.png',
+      hp: '5 HP',
+      range: '200 px sight',
+      damage: '1 / spit or melee',
+      cadence: '2.6–4.2 s spit',
+      threat: 'MEDIUM',
+      summary: 'Red-banded Krate variant (10% spawn chance) with fixed 5 HP across difficulties and extended 200 px spotting range.',
+      counterplay: 'Prioritize red-banded bugs before they outrange standard infantry sight or evolve at alien growplants.'
+    }
+  });
+
   const CORE_TROOPER_IDS = new Set(['commander', 'soldier', 'commando', 'tank', 'robot']);
 
   const CUSTOM_TROOP_ARRAY_MAP = Object.freeze([
@@ -1191,17 +1298,60 @@ window.TriumphCampaignMenuData = (() => {
     };
   }
 
+  function getEnemy(id) {
+    return ENEMY_DOSSIERS[id] || null;
+  }
+
+  function getMissionEnemies(missionId, opts = {}) {
+    const theme = getMissionTheme(missionId, opts);
+    const ids = [];
+    const push = id => {
+      if (id && ENEMY_DOSSIERS[id] && !ids.includes(id)) ids.push(id);
+    };
+    if (theme.kind === 'original') {
+      push('redbug');
+      return ids.map(id => ENEMY_DOSSIERS[id]);
+    }
+    const custom = opts.customMission ||
+      (typeof window !== 'undefined' && window.TriumphCustomMissions?.get(theme.id)) ||
+      null;
+    for (const ce of custom?.customEnemies || []) push(ce?.type);
+    if ((custom?.worms?.length || 0) > 0 || theme.id.includes('beneath-dunes')) {
+      push('desert-worm');
+    }
+    return ids.map(id => ENEMY_DOSSIERS[id]);
+  }
+
+  function getPlanetEnemies(planetId) {
+    const planet = getPlanet(planetId);
+    const seen = new Set();
+    const out = [];
+    for (const mid of planet.missions || []) {
+      for (const enemy of getMissionEnemies(mid)) {
+        if (!seen.has(enemy.id)) {
+          seen.add(enemy.id);
+          out.push(enemy);
+        }
+      }
+    }
+    return out;
+  }
+
   return Object.freeze({
     ORIGINAL_MISSION_META,
     BOSS_DOSSIERS,
     TROOPER_DOSSIERS,
+    ENEMY_DOSSIERS,
     PLANETS,
     ABILITY_LABELS,
     getPlanet,
     getPlanetForMission,
     getMissionTheme,
     getTrooper,
+    getEnemy,
     getPlanetTroopers,
-    getMissionTroopers
+    getMissionTroopers,
+    getMissionEnemies,
+    getPlanetEnemies
   });
 })();

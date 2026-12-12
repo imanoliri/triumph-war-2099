@@ -30,12 +30,65 @@
   }
   if(u.remaining<=0){u.phase='recovery';u.phaseTime=rules.recoveryTime;u.telegraph=null;}
  }
+ const wormPalette=Object.freeze({K:'#1b120d',S:'#40271e',D:'#593626',R:'#7a4a2a',B:'#bf874c',O:'#e2b676',L:'#f5d59c',G:'#ffd98a',M:'#d99d5b',A:'#ffb830',E:'#fff0bb'});
+ const wormFrames=Object.freeze({
+  flared:[
+   '..................................',
+   '.......................KKKK.......',
+   '......KKKK.KKKK.KKKK..KMMMEK......',
+   '....KKDDDKKDDDKKDDDK.KMKKKK.......',
+   '...KDBBBOKDBBBOKDBBKKMK...........',
+   '..KDBOOOLKDBOOOLKDBORK............',
+   '.KDBBOLLGKDBBOLLGKDBORRK..........',
+   '.KDBOLGGGKDBOLGGGKDBORAAK..KKK....',
+   'KDBBOLGGGKDBOLGGGKDBORKAEEKEEEK...',
+   'KDBBOLGRRKDBOLGRRKDBORKKKKKKK.....',
+   'KDBOOLGRRKDBOOLGRRKDBORSSK........',
+   'KDBOOLGRRKDBOOLGRRKDBORSSK........',
+   'KDBBOLGRRKDBBOLGRRKDBORKKKKKKK....',
+   'KDBBOLGGGKDBOLGGGKDBORKAEEKEEEK...',
+   '.KDBOLGGGKDBOLGGGKDBORAAK..KKK....',
+   '.KDBBOLLGKDBBOLLGKDBORRK..........',
+   '..KDBOOOLKDBOOOLKDBORK............',
+   '...KDBBBOKDBBBOKDBBKKMK...........',
+   '....KKDDDKKDDDKKDDDK.KMKKKK.......',
+   '......KKKK.KKKK.KKKK..KMMMEK......',
+   '.......................KKKK.......',
+   '..................................'
+  ],
+  recovery:[
+   '..................................',
+   '..................................',
+   '......KKKK.KKKK.KKKK..............',
+   '....KKDDDKKDDDKKDDDK..KKKK........',
+   '...KDBBBOKDBBBOKDBBKKKMMMK........',
+   '..KDBOOOLKDBOOOLKDBORKKKK.........',
+   '.KDBBOLLGKDBBOLLGKDBORK...........',
+   '.KDBOLGGGKDBOLGGGKDBORAAK.........',
+   'KDBBOLGGGKDBOLGGGKDBORKAEK........',
+   'KDBBOLGRRKDBOLGRRKDBORKKK.........',
+   'KDBOOLGRRKDBOOLGRRKDBORSSK........',
+   'KDBOOLGRRKDBOOLGRRKDBORSSK........',
+   'KDBBOLGRRKDBBOLGRRKDBORKKK........',
+   'KDBBOLGGGKDBOLGGGKDBORKAEK........',
+   '.KDBOLGGGKDBOLGGGKDBORAAK.........',
+   '.KDBBOLLGKDBBOLLGKDBORK...........',
+   '..KDBOOOLKDBOOOLKDBORKKKK.........',
+   '...KDBBBOKDBBBOKDBBKKKMMMK........',
+   '....KKDDDKKDDDKKDDDK..KKKK........',
+   '......KKKK.KKKK.KKKK..............',
+   '..................................',
+   '..................................'
+  ]
+ });
+ const compileWorm=rows=>{const spans=[];for(let y=0;y<rows.length;y++){const row=rows[y];for(let x=0;x<row.length;){const ch=row[x],c=ch==='.'?null:wormPalette[ch];if(!c){x++;continue;}let end=x+1;while(end<row.length&&row[end]===ch)end++;spans.push([x-17,y-11,end-x,c]);x=end;}}return spans;};
+ const compiledWorm=Object.freeze({flared:compileWorm(wormFrames.flared),recovery:compileWorm(wormFrames.recovery)});
  function draw(ctx,u,time){
   ctx.save();
   if(u.telegraph){const t=u.telegraph;ctx.strokeStyle=u.phase==='warning'?'#ffcf68':'#da8d43';ctx.lineWidth=t.width;ctx.globalAlpha=.18;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(t.x+t.dx*t.range,t.y+t.dy*t.range);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.stroke();ctx.setLineDash([]);}
   ctx.translate(Math.round(u.x),Math.round(u.y));ctx.rotate(u.angle);
   if(u.phase==='burrow'){ctx.strokeStyle='#c59c62';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(-i*7,0,4,6+Math.sin(time*8+i),0,0,Math.PI*2);ctx.stroke();}}
-  else {ctx.fillStyle='#593626';ctx.beginPath();ctx.ellipse(-3,0,9,10,0,0,Math.PI*2);ctx.fill();for(let i=0;i<3;i++){ctx.fillStyle=i%2?'#bf874c':'#e2b676';ctx.fillRect(-11+i*5,-9,4,18);}ctx.fillStyle='#40271e';ctx.beginPath();ctx.ellipse(7,0,5,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0bb';ctx.fillRect(8,-7,3,4);ctx.fillRect(8,3,3,4);if(u.phase==='warning'){ctx.strokeStyle='#ffdd83';ctx.lineWidth=3;ctx.strokeRect(-15,-15,30,30);}}
+  else {ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(-1,2,14,11,0,0,Math.PI*2);ctx.fill();const spans=u.phase==='recovery'?compiledWorm.recovery:compiledWorm.flared;let last='';for(const [sx,sy,len,col] of spans){if(col!==last){ctx.fillStyle=col;last=col;}ctx.fillRect(sx,sy,len,1);}if(u.phase==='warning'){ctx.strokeStyle='#ffdd83';ctx.lineWidth=3;ctx.strokeRect(-15,-15,30,30);}}
   ctx.restore();
  }
  window.TriumphDesertWorm=Object.freeze({rules,isWorm,exposed,clear,create,step,draw});

@@ -215,9 +215,109 @@ const makeMarine = (b, x, y) => {
   assert(!b.s.aliens.some(a => a.isDecoy && a.alive), 'Killing real core immediately dissolves decoys');
 }
 
-// 7. Rendering parity & zero legacy pollution
+// 7. Rendering parity, multi-color pixel art across all 6 enemies + states, & zero legacy pollution
 {
+  const pixelArtSrc = fs.readFileSync('src/enemy-pixel-art.js', 'utf8');
+  assert(!pixelArtSrc.includes('document.'), 'src/enemy-pixel-art.js must contain zero document. references');
+  assert(!pixelArtSrc.includes('Math.random('), 'src/enemy-pixel-art.js must contain zero Math.random( calls');
+
   const b = setup();
+  const pa = b.w.TriumphEnemyPixelArt;
+  assert.ok(pa && typeof pa.drawEnemy === 'function', 'TriumphEnemyPixelArt exported');
+
+  function captureEnemyDraw(actor, stateObj) {
+    const calls = [];
+    const colors = new Set();
+    const ctx = new Proxy({}, {
+      get: (o, k) => (Object.hasOwn(o, k) ? o[k] : (...args) => calls.push([k, ...args])),
+      set: (o, k, v) => {
+        if (k === 'fillStyle' && typeof v === 'string' && v.startsWith('#')) colors.add(v);
+        calls.push(['set', k, v]);
+        o[k] = v;
+        return true;
+      }
+    });
+    b.ce.drawEnemy(ctx, actor, stateObj);
+    return { calls, colors };
+  }
+
+  for (const t of b.ce.TYPES) {
+    const actor = b.ce.create(t, 320, 400);
+    const { calls, colors } = captureEnemyDraw(actor, { t: 1.0 });
+    assert.ok(calls.some(c => c[0] === 'fillRect' || c[0] === 'drawImage'), `${t} draws pixel art`);
+    assert.ok(colors.size >= 4, `${t} uses >= 4 distinct palette colors (got ${colors.size})`);
+    assert.equal(calls.filter(c => c[0] === 'save').length, calls.filter(c => c[0] === 'restore').length, `${t} balances save/restore`);
+  }
+
+  // Verify distinct state visuals: braced beetle, courier telegraph, moth pulse, spitter windup, echo decoy ghost
+  {
+    const beetle = b.ce.create('brace-beetle', 320, 400);
+    const unbraced = captureEnemyDraw(beetle, { t: 1.0 });
+    beetle.customEnemy.brace.active = true;
+    beetle.customEnemy.brace.activeUntil = 2.5;
+    const braced = captureEnemyDraw(beetle, { t: 1.0 });
+    assert.notDeepEqual(braced.calls, unbraced.calls, 'brace-beetle braced state renders distinct shield arc & stance');
+  }
+  {
+    const courier = b.ce.create('brood-courier', 320, 400);
+    const patrolDraw = captureEnemyDraw(courier, { t: 1.0 });
+    courier.customEnemy.state = 'telegraph';
+    const teleDraw = captureEnemyDraw(courier, { t: 1.0 });
+    assert.notDeepEqual(teleDraw.calls, patrolDraw.calls, 'brood-courier telegraph state renders distinct egg-sac pulse');
+  }
+  {
+    const moth = b.ce.create('signal-moth', 320, 400);
+    const idleMoth = captureEnemyDraw(moth, { t: 1.0 });
+    moth.customEnemy.pulseAt = 1.4;
+    const pulsingMoth = captureEnemyDraw(moth, { t: 1.0 });
+    assert.notDeepEqual(pulsingMoth.calls, idleMoth.calls, 'signal-moth pulseAt renders rally ring');
+  }
+  {
+    const spitter = b.ce.create('siege-spitter', 320, 400, { nextShotAt: 5.0 });
+    const idleSpitter = captureEnemyDraw(spitter, { t: 1.0 });
+    spitter.customEnemy.nextShotAt = 1.2;
+    const windupSpitter = captureEnemyDraw(spitter, { t: 1.0 });
+    assert.notDeepEqual(windupSpitter.calls, idleSpitter.calls, 'siege-spitter windup renders swollen mortar frame');
+  }
+  {
+    const core = b.ce.create('echo-decoy', 320, 400);
+    const coreDraw = captureEnemyDraw(core, { t: 1.0 });
+    const ghost = { ...b.ce.create('echo-decoy', 350, 400), isDecoy: true };
+    const ghostDraw = captureEnemyDraw(ghost, { t: 1.0 });
+    assert.notDeepEqual(ghostDraw.calls, coreDraw.calls, 'echo-decoy ghost renders translucent scanline & dashed holo-ring');
+  }
+
+  // Verify OffscreenCanvas browser caching path (when OffscreenCanvas is available)
+  {
+    let created = 0;
+    const offscreenCalls = [];
+    b.sandbox.OffscreenCanvas = class OffscreenCanvas {
+      constructor(w, h) {
+        this.width = w;
+        this.height = h;
+        created++;
+      }
+      getContext() {
+        return {
+          fillStyle: '',
+          fillRect: (...args) => offscreenCalls.push(args)
+        };
+      }
+    };
+    const drawImageCalls = [];
+    const ctxWithOffscreen = new Proxy({}, {
+      get: (o, k) => (Object.hasOwn(o, k) ? o[k] : (...args) => { if (k === 'drawImage') drawImageCalls.push(args); }),
+      set: (o, k, v) => ((o[k] = v), true)
+    });
+    const beetle = b.ce.create('brace-beetle', 320, 400);
+    b.ce.drawEnemy(ctxWithOffscreen, beetle, { t: 1.0 });
+    b.ce.drawEnemy(ctxWithOffscreen, beetle, { t: 1.0 });
+    assert.equal(created, 1, 'OffscreenCanvas frame is cached across repeated draws');
+    assert.equal(drawImageCalls.length, 2, 'OffscreenCanvas path draws via ctx.drawImage');
+    assert.ok(offscreenCalls.length >= 20, 'OffscreenCanvas receives compiled RLE pixel spans');
+    delete b.sandbox.OffscreenCanvas;
+  }
+
   b.s.aliens = b.ce.TYPES.map((t, i) => b.ce.create(t, 300 + i * 80, 400));
   b.s.t = 1.0;
   b.f.drawSprites();
@@ -229,4 +329,4 @@ const makeMarine = (b, x, y) => {
   assert.equal(legacy.mothPulses, undefined);
 }
 
-console.log('Passed custom enemies checks: Brace Beetle, Signal Moth, Siege Spitter, Tether Hunter, Brood Courier, Echo Decoy, and legacy isolation.');
+console.log('Passed custom enemies checks: Brace Beetle, Signal Moth, Siege Spitter, Tether Hunter, Brood Courier, Echo Decoy, pixel-art states, and legacy isolation.');

@@ -607,6 +607,7 @@ window.TriumphCustomEnemies = (() => {
 
   function drawEnemy(ctx, a, s) {
     if (!ctx || !a) return;
+    if (window.TriumphEnemyPixelArt?.drawEnemy?.(ctx, a, s)) return;
     const t = s?.t || 0;
     ctx.save();
     ctx.translate(Math.round(a.x), Math.round(a.y));

@@ -91,6 +91,53 @@ window.TriumphCampaignMenu = (() => {
     ]);
   }
 
+  function buildEnemyCard(enemy) {
+    return el('article', {
+      className: 'cm-trooper-card cm-enemy-card',
+      'data-enemy-id': enemy.id
+    }, [
+      el('div', { className: 'cm-trooper-art-wrap' }, [
+        el('img', {
+          className: 'cm-trooper-art',
+          src: enemy.image,
+          alt: `${enemy.name} portrait`,
+          loading: 'lazy'
+        }),
+        el('span', { className: 'cm-enemy-badge', text: `THREAT · ${enemy.threat}` })
+      ]),
+      el('div', { className: 'cm-trooper-body' }, [
+        el('div', { className: 'cm-trooper-head' }, [
+          el('h4', { text: enemy.name }),
+          el('span', { className: 'cm-trooper-role cm-enemy-role', text: enemy.role })
+        ]),
+        el('div', { className: 'cm-stat-row' }, [
+          el('span', { className: 'cm-stat-pill', text: `HP ${enemy.hp}` }),
+          el('span', { className: 'cm-stat-pill', text: `RNG ${enemy.range}` }),
+          el('span', { className: 'cm-stat-pill', text: `DMG ${enemy.damage}` }),
+          el('span', { className: 'cm-stat-pill', text: `RATE ${enemy.cadence}` })
+        ]),
+        el('p', { className: 'cm-trooper-summary', text: enemy.summary }),
+        el('div', { className: 'cm-counterplay cm-enemy-counterplay', text: `COUNTERPLAY: ${enemy.counterplay}` })
+      ])
+    ]);
+  }
+
+  function buildEnemyStrip(enemies) {
+    if (!enemies?.length) return null;
+    return el('div', { className: 'cm-enemy-strip' }, enemies.map(e =>
+      el('div', { className: 'cm-enemy-mini', 'data-enemy-id': e.id }, [
+        el('img', { className: 'cm-enemy-mini-art', src: e.image, alt: `${e.name} portrait`, loading: 'lazy' }),
+        el('div', { className: 'cm-enemy-mini-info' }, [
+          el('div', { className: 'cm-enemy-mini-top' }, [
+            el('strong', { text: e.name }),
+            el('span', { className: 'cm-enemy-mini-threat', text: e.threat })
+          ]),
+          el('small', { text: `${e.role} · ${e.hp}` })
+        ])
+      ])
+    ));
+  }
+
   function buildCoreStrip(coreTroopers, labelText = 'SHARED FORCES') {
     if (!coreTroopers?.length) return null;
     return el('div', { className: 'cm-core-section' }, [
@@ -541,10 +588,22 @@ window.TriumphCampaignMenu = (() => {
         ))
       ]);
 
+      const planetEnemies = data.getPlanetEnemies(planet.id);
+      const enemySection = planetEnemies.length
+        ? el('section', { className: 'cm-dossier-section cm-enemy-strip-section', style: `--mission-accent:${planet.accent}` }, [
+          el('div', { className: 'cm-section-head' }, [
+            el('span', { className: 'cm-kv-label', text: 'HOSTILE SIGNATURES · NEW ENEMY BUGS' }),
+            el('span', { className: 'cm-muted', text: `${planetEnemies.length} hostile signature${planetEnemies.length === 1 ? '' : 's'} tracked` })
+          ]),
+          buildEnemyStrip(planetEnemies)
+        ])
+        : null;
+
       return el('div', { className: 'cm-frame' }, [
         header,
         el('div', { className: 'cm-hub-grid' }, [leftCol, rightCol]),
         specialistSection,
+        enemySection,
         footer
       ]);
     }
@@ -596,9 +655,7 @@ window.TriumphCampaignMenu = (() => {
             el('img', { src: theme.art, alt: `${theme.title} backdrop` })
           ]),
           el('h3', { text: `${planet.name.toUpperCase()} · ${theme.stageLabel}` }),
-          theme.customEnemies.length
-            ? el('div', { className: 'cm-pill-row' }, theme.customEnemies.map(ce => el('span', { className: 'cm-pill cm-pill-warn', text: CUSTOM_ENEMY_NAMES[ce] || formatUnitName(ce) })))
-            : el('p', { className: 'cm-muted', text: theme.tips })
+          el('p', { className: 'cm-muted', text: theme.tips })
         ]);
 
       const radarCanvas = el('canvas', {
@@ -633,6 +690,17 @@ window.TriumphCampaignMenu = (() => {
         el('p', { text: briefText }),
         theme.veterans.length && theme.boss ? el('p', { className: 'cm-muted', text: `Tactical Tip: ${theme.boss.counterplay}` }) : null
       ]);
+
+      const missionEnemies = data.getMissionEnemies(theme.id, { customMission: customResolved });
+      const enemyDossierSection = missionEnemies.length
+        ? el('section', { className: 'cm-dossier-section cm-enemy-dossiers' }, [
+          el('div', { className: 'cm-section-head' }, [
+            el('span', { className: 'cm-kv-label', text: 'HOSTILE BUG INTEL · NEW ENEMY TYPES' }),
+            el('span', { className: 'cm-muted', text: `${missionEnemies.length} active hostile bug signature${missionEnemies.length === 1 ? '' : 's'}` })
+          ]),
+          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, missionEnemies.map(e => buildEnemyCard(e)))
+        ])
+        : null;
 
       const missionTroopers = data.getMissionTroopers(theme.id, {
         customMission: customResolved,
@@ -688,6 +756,7 @@ window.TriumphCampaignMenu = (() => {
         banner,
         el('div', { className: 'cm-mission-grid' }, [visualCard, intelCard]),
         fullBriefBox,
+        enemyDossierSection,
         missionDossierSection,
         footer
       ]);
