@@ -1,7 +1,7 @@
 'use strict';
 // Authored Volcanic kits; all clock, movement and damage state belongs to caller.
 window.TriumphVolcanicTroopers=(()=>{
- const rules=Object.freeze({charges:3,plant:.75,arm:1,trigger:24,blast:48,damage:3,range:130,halfArc:Math.PI/8,pulse:.18,fire:1,recharge:2,slow: .75,slowDuration:1.5});
+ const rules=Object.freeze({charges:5,plant:.5,arm:.7,trigger:24,blast:48,damage:4,range:160,halfArc:Math.PI/8,pulse:.18,fire:1,recharge:1.3,slow:.65,slowDuration:2});
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function initialize(u){if(u.type==='demolition-trooper')u.demolition={remaining:rules.charges};if(u.type==='cooling-trooper')u.cooling={start:null,readyAt:0,nextPulse:0};}
  function hit(a,n,owner,s,{damage,burst,emitAcousticEvent}){if(s.nests.includes(a)){a.hp-=n;emitAcousticEvent?.(a,280);if(a.hp<=0){burst(a.x,a.y,40);if(owner)s.score[owner-1]+=100;}}else damage(a,n,owner);}

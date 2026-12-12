@@ -12,12 +12,12 @@ window.TriumphCustomEnemies = (() => {
 
   const TYPE_SET = new Set(TYPES);
   const HP_BY_TYPE = Object.freeze({
-    'brace-beetle': 10,
-    'signal-moth': 6,
-    'siege-spitter': 8,
-    'tether-hunter': 7,
-    'brood-courier': 12,
-    'echo-decoy': 7
+    'brace-beetle': 8,
+    'signal-moth': 5,
+    'siege-spitter': 6,
+    'tether-hunter': 5,
+    'brood-courier': 9,
+    'echo-decoy': 5
   });
 
   const is = a => Boolean(a && (a.customEnemy || TYPE_SET.has(a.type)));
@@ -62,28 +62,28 @@ window.TriumphCustomEnemies = (() => {
     } else if (type === 'signal-moth') {
       base.customEnemy = {
         kind: type,
-        interval: 4.5,
+        interval: 5.5,
         radius: 130,
-        nextPulseAt: opts.nextPulseAt ?? 4.5,
+        nextPulseAt: opts.nextPulseAt ?? 5.5,
         pulseAt: null,
         telegraphThreat: null
       };
     } else if (type === 'siege-spitter') {
       base.customEnemy = {
         kind: type,
-        interval: 4.2,
-        windup: 1.3,
-        markRadius: 36,
-        impactRadius: 34,
-        damage: 2,
-        nextShotAt: opts.nextShotAt ?? 0.4
+        interval: 6.0,
+        windup: 2.0,
+        markRadius: 28,
+        impactRadius: 26,
+        damage: 1,
+        nextShotAt: opts.nextShotAt ?? 2.2
       };
     } else if (type === 'tether-hunter') {
       base.customEnemy = {
         kind: type,
-        range: 190,
+        range: 165,
         windup: 1.1,
-        slowDuration: 2.5,
+        slowDuration: 1.8,
         nextTetherAt: opts.nextTetherAt ?? 0,
         tether: null
       };
@@ -95,7 +95,7 @@ window.TriumphCustomEnemies = (() => {
         state: 'patrol',
         telegraphUntil: 0,
         nextUnloadAt: opts.nextUnloadAt ?? 0,
-        eggsRemaining: opts.eggsRemaining ?? 4
+        eggsRemaining: opts.eggsRemaining ?? 3
       };
     } else if (type === 'echo-decoy') {
       base.customEnemy = {
@@ -136,7 +136,7 @@ window.TriumphCustomEnemies = (() => {
     if (b.active && t < b.activeUntil) return 0;
     if (!b.active && t >= b.recoverUntil) {
       b.active = true;
-      b.activeUntil = t + 2.2;
+      b.activeUntil = t + 1.6;
       b.recoverUntil = t + 4.0;
     }
     return n;
@@ -229,7 +229,7 @@ window.TriumphCustomEnemies = (() => {
     if (target) {
       if (!b.active && s.t >= b.recoverUntil) {
         b.active = true;
-        b.activeUntil = s.t + 2.2;
+        b.activeUntil = s.t + 1.6;
         b.recoverUntil = s.t + 4.0;
       }
       const d = Math.hypot(target.x - a.x, target.y - a.y);
@@ -309,11 +309,11 @@ window.TriumphCustomEnemies = (() => {
 
   function stepSiegeSpitter(a, s, dt, helpers) {
     const ce = a.customEnemy;
-    const target = nearestVisibleHuman(a, s, 320, helpers.visible);
+    const target = nearestVisibleHuman(a, s, 250, helpers.visible);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 260) {
+      if (d > 215) {
         helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 18 * (helpers.mult || 1));
       }
       if (s.t >= ce.nextShotAt) {

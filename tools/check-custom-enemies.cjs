@@ -45,7 +45,7 @@ const makeMarine = (b, x, y) => {
 {
   const b = setup();
   const beetle = b.ce.create('brace-beetle', 500, 400, { angle: Math.PI });
-  assert.equal(beetle.hp, 10);
+  assert.equal(beetle.hp, 8);
   b.s.aliens = [beetle];
   makeMarine(b, 50, 700);
 
@@ -54,7 +54,7 @@ const makeMarine = (b, x, y) => {
   assert.equal(beetle.customEnemy.brace.active, true, 'Frontal hit raises brace shield');
   const hpAfterTrigger = beetle.hp;
 
-  // Subsequent frontal hits within +-60 deg during 2.2s are absorbed
+  // Subsequent frontal hits within +-60 deg during 1.6s are absorbed
   b.s.t = 0.5;
   b.f.damage(beetle, 3, 0, { kind: 'projectile', dx: 1, dy: 0 });
   assert.equal(beetle.hp, hpAfterTrigger, 'Frontal shot absorbed while braced');
@@ -67,25 +67,25 @@ const makeMarine = (b, x, y) => {
   b.f.damage(beetle, 2, 0, { kind: 'projectile', dx: 0, dy: 1 });
   assert.equal(beetle.hp, hpAfterTrigger - 4, 'Side flanking shot deals full damage');
 
-  // After 2.2s, enters 1.8s recovery window where frontal shots deal full damage
-  b.s.t = 2.3;
+  // After 1.6s, enters 2.4s recovery window where frontal shots deal full damage
+  b.s.t = 1.7;
   b.f.damage(beetle, 2, 0, { kind: 'projectile', dx: 1, dy: 0 });
-  assert.equal(beetle.customEnemy.brace.active, false, 'Shield drops after 2.2s');
-  assert.equal(beetle.hp, hpAfterTrigger - 6, 'Frontal shot deals full damage during 1.8s recovery');
+  assert.equal(beetle.customEnemy.brace.active, false, 'Shield drops after 1.6s');
+  assert.equal(beetle.hp, hpAfterTrigger - 6, 'Frontal shot deals full damage during 2.4s recovery');
 }
 
-// 2. Signal Moth: 6 HP, 130px green pulse every 4.5s rallying bugs; breaking sight or killing cancels pulse
+// 2. Signal Moth: 5 HP, 130px green pulse every 5.5s rallying bugs; breaking sight or killing cancels pulse
 {
   const b = setup();
-  const moth = b.ce.create('signal-moth', 400, 400, { nextPulseAt: 4.5 });
-  assert.equal(moth.hp, 6);
+  const moth = b.ce.create('signal-moth', 400, 400, { nextPulseAt: 5.5 });
+  assert.equal(moth.hp, 5);
   const grunt = b.f.spawnGroundBug(470, 400);
   const farGrunt = b.f.spawnGroundBug(600, 400);
   b.s.aliens = [moth, grunt, farGrunt];
   const marine = makeMarine(b, 300, 400);
 
-  // Step through 4.5s with clear LOS
-  for (let i = 0; i < 95; i++) b.f.update(0.05);
+  // Step through 5.5s with clear LOS
+  for (let i = 0; i < 120; i++) b.f.update(0.05);
   assert(b.s.mothPulses?.length > 0 || (grunt.rallyBoostUntil || 0) > b.s.t, 'Signal Moth emitted rally pulse');
   assert.equal(grunt.ai?.target, marine, 'Nearby bug within 130px rallied to threat');
   assert.notEqual(farGrunt.ai?.target, marine, 'Bug beyond 130px not rallied by moth pulse');
@@ -114,21 +114,21 @@ const makeMarine = (b, x, y) => {
   assert.equal(bug3.rallyBoostUntil, undefined, 'Killing moth cancels pending pulse');
 }
 
-// 3. Siege Spitter: 8 HP, 1.3s 36px circle telegraph before 2 dmg in 34px radius; sidestep avoids
+// 3. Siege Spitter: 6 HP, 2.0s 28px circle telegraph before 1 dmg in 26px radius; sidestep avoids
 {
   const b = setup();
   const spitter = b.ce.create('siege-spitter', 600, 400, { nextShotAt: 0.1 });
-  assert.equal(spitter.hp, 8);
+  assert.equal(spitter.hp, 6);
   b.s.aliens = [spitter];
   const stationary = makeMarine(b, 400, 400);
 
   b.f.update(0.2);
-  assert.equal(b.s.siegeGlobs?.length, 1, 'Marks 36px acid glob circle');
-  assert.equal(b.s.siegeGlobs[0].radius, 36);
-  assert.equal(stationary.hp, 20, 'No instant damage during 1.3s wind-up');
+  assert.equal(b.s.siegeGlobs?.length, 1, 'Marks 28px acid glob circle');
+  assert.equal(b.s.siegeGlobs[0].radius, 28);
+  assert.equal(stationary.hp, 20, 'No instant damage during 2.0s wind-up');
 
-  for (let i = 0; i < 30; i++) b.f.update(0.05);
-  assert.equal(stationary.hp, 18, 'Stationary target takes 2 acid damage after 1.3s');
+  for (let i = 0; i < 44; i++) b.f.update(0.05);
+  assert.equal(stationary.hp, 19, 'Stationary target takes 1 acid damage after 2.0s');
 
   // Sidestepping avoids impact
   const b2 = setup();
@@ -136,16 +136,16 @@ const makeMarine = (b, x, y) => {
   b2.s.aliens = [spitter2];
   const dodger = makeMarine(b2, 400, 400);
   b2.f.update(0.2);
-  dodger.x = 450; // sidestepped 50px (>34px)
-  for (let i = 0; i < 30; i++) b2.f.update(0.05);
-  assert.equal(dodger.hp, 20, 'Sidestepping beyond 34px avoids impact completely');
+  dodger.x = 450; // sidestepped 50px (>26px)
+  for (let i = 0; i < 44; i++) b2.f.update(0.05);
+  assert.equal(dodger.hp, 20, 'Sidestepping beyond 26px avoids impact completely');
 }
 
-// 4. Tether Hunter: 7 HP, 1.1s wind-up within 190px, LOS cancel, 55% slow (tetheredUntil = s.t + 2.5), death ends slow
+// 4. Tether Hunter: 5 HP, 1.1s wind-up within 165px, LOS cancel, 55% slow (tetheredUntil = s.t + 1.8), death ends slow
 {
   const b = setup();
   const hunter = b.ce.create('tether-hunter', 500, 400, { nextTetherAt: 0 });
-  assert.equal(hunter.hp, 7);
+  assert.equal(hunter.hp, 5);
   b.s.aliens = [hunter];
   const marine = makeMarine(b, 350, 400); // 150px <= 190px
 
@@ -172,19 +172,19 @@ const makeMarine = (b, x, y) => {
   assert(!marine.tetheredUntil || marine.tetheredUntil <= b.s.t, 'Killing Tether Hunter immediately ends slow');
 }
 
-// 5. Brood Courier: 12 HP, patrols pads, 1.6s yellow sack telegraph, unloads 2 bugs (finite 4), kill destroys eggs
+// 5. Brood Courier: 9 HP, patrols pads, 1.6s yellow sack telegraph, unloads 2 bugs (finite 3), kill destroys eggs
 {
   const b = setup();
-  const courier = b.ce.create('brood-courier', 400, 400, { pads: [[400, 400], [520, 400]], eggsRemaining: 4 });
-  assert.equal(courier.hp, 12);
+  const courier = b.ce.create('brood-courier', 400, 400, { pads: [[400, 400], [520, 400]], eggsRemaining: 3 });
+  assert.equal(courier.hp, 9);
   b.s.aliens = [courier];
   makeMarine(b, 50, 700);
 
-  // Starts at first pad -> enters 1.6s telegraph -> unloads 2 bugs -> 2 eggs left
+  // Starts at first pad -> enters 1.6s telegraph -> unloads 2 bugs -> 1 egg left
   b.f.update(0.1);
   assert.equal(courier.customEnemy.state, 'telegraph', 'Courier pauses with yellow sack telegraph');
   for (let i = 0; i < 34; i++) b.f.update(0.05);
-  assert.equal(courier.customEnemy.eggsRemaining, 2, 'Unloaded 2 ground bugs from finite budget');
+  assert.equal(courier.customEnemy.eggsRemaining, 1, 'Unloaded 2 ground bugs from finite budget');
   assert.equal(b.s.aliens.length, 3, '2 ground bugs spawned alongside courier');
 
   // Intercept and kill courier before second unload -> destroys remaining eggs
@@ -196,11 +196,11 @@ const makeMarine = (b, x, y) => {
   assert.equal(b.s.aliens.length, countAfterKill, 'Dead courier spawns no further eggs');
 }
 
-// 6. Echo Decoy: 7 HP core projects 1-2 translucent 1-HP decoys within 45px; killing core dissolves decoys
+// 6. Echo Decoy: 5 HP core projects 1-2 translucent 1-HP decoys within 45px; killing core dissolves decoys
 {
   const b = setup();
   const core = b.ce.create('echo-decoy', 450, 400, { nextDecoyAt: 0.1 });
-  assert.equal(core.hp, 7);
+  assert.equal(core.hp, 5);
   b.s.aliens = [core];
   makeMarine(b, 50, 700);
 

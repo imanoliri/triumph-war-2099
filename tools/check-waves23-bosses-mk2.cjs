@@ -44,8 +44,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'chitin-stalker-queen',
     label: 'CHITIN STALKER QUEEN',
-    hp: 115,
-    ordinaryMult: 0.55,
+    hp: 78,
+    ordinaryMult: 0.7,
     brokenMult: 1.65,
     counters: [{ thermite: true }, { thermiteSurge: true }, { instantSetup: true }, { ambusher: true }],
     telegraph: 'dash-ambush',
@@ -54,8 +54,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'abyssal-leviathan',
     label: 'ABYSSAL LEVIATHAN',
-    hp: 125,
-    ordinaryMult: 0.6,
+    hp: 84,
+    ordinaryMult: 0.75,
     brokenMult: 1.6,
     counters: [{ lockdownVolley: true }, { clusterMortar: true }, { suppression: true }],
     telegraph: 'brine-mortar',
@@ -64,8 +64,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'spire-overmind',
     label: 'SPIRE OVERMIND',
-    hp: 115,
-    ordinaryMult: 0.5,
+    hp: 78,
+    ordinaryMult: 0.7,
     brokenMult: 1.8,
     counters: [{ overchargeBeam: true }, { laser: true }],
     telegraph: 'psionic-pulse',
@@ -74,8 +74,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'foundry-juggernaut',
     label: 'FOUNDRY JUGGERNAUT',
-    hp: 135,
-    ordinaryMult: 0.55,
+    hp: 90,
+    ordinaryMult: 0.7,
     brokenMult: 1.85,
     counters: [{ siegePiercer: true }, { chainOverload: true }, { riveter: true }, { arc: true }],
     telegraph: 'molten-smash',
@@ -84,8 +84,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'dune-dreadnought',
     label: 'DUNE DREADNOUGHT',
-    hp: 125,
-    ordinaryMult: 0.6,
+    hp: 84,
+    ordinaryMult: 0.75,
     brokenMult: 1.75,
     counters: [{ executionMark: true }, { dualBarrage: true }],
     telegraph: 'twin-salvo',
@@ -94,8 +94,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'mire-hydra',
     label: 'MIRE HYDRA',
-    hp: 120,
-    ordinaryMult: 0.6,
+    hp: 80,
+    ordinaryMult: 0.75,
     brokenMult: 1.7,
     counters: [{ weakpointTag: true }, { catalystSurge: true }],
     telegraph: 'caustic-pool',
@@ -104,8 +104,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'crater-tyrant',
     label: 'CRATER TYRANT',
-    hp: 130,
-    ordinaryMult: 0.6,
+    hp: 88,
+    ordinaryMult: 0.75,
     brokenMult: 1.7,
     counters: [{ overclockSwarm: true }, { overboostLeap: true }, { bulwarkStance: true }],
     telegraph: 'kinetic-ring',
@@ -114,7 +114,7 @@ const NEW_BOSS_SPECS = [
   {
     type: 'sky-sovereign',
     label: 'SKY SOVEREIGN',
-    hp: 110,
+    hp: 74,
     ordinaryMult: 1.0,
     brokenMult: 1.7,
     counters: [{ siegeLock: true }, { strafeDash: true }, { overboostLeap: true }],
@@ -124,8 +124,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'ash-warden',
     label: 'ASH WARDEN',
-    hp: 125,
-    ordinaryMult: 0.55,
+    hp: 84,
+    ordinaryMult: 0.7,
     brokenMult: 1.75,
     counters: [{ napalmSweep: true }, { incendiary: true }, { thermite: true }],
     telegraph: 'ash-nova',
@@ -134,8 +134,8 @@ const NEW_BOSS_SPECS = [
   {
     type: 'void-hull-behemoth',
     label: 'VOID HULL BEHEMOTH',
-    hp: 130,
-    ordinaryMult: 0.55,
+    hp: 88,
+    ordinaryMult: 0.7,
     brokenMult: 1.85,
     counters: [{ breachingCluster: true }, { hullCrackBlast: true }, { breacher: true }, { mine: true }],
     telegraph: 'shrapnel-cone',
@@ -273,10 +273,10 @@ for (const spec of NEW_BOSS_SPECS) {
   // Mire Hydra regenerates when unexposed, paused when exposed
   const b = setup();
   const hydra = b.pb.create('mire-hydra', 600, 400, { nextRegenAt: 0.1, nextAttackAt: 10 });
-  hydra.hp = 100;
+  hydra.hp = 60;
   b.s.aliens = [hydra];
   b.f.update(0.2);
-  assert.equal(hydra.hp, 101, 'Mire Hydra regenerates when membrane intact');
+  assert.equal(hydra.hp, 61, 'Mire Hydra regenerates when membrane intact');
   b.f.damage(hydra, 5, 1, { weakpointTag: true });
   const hpExposed = hydra.hp;
   hydra.boss.nextRegenAt = b.s.t;
@@ -331,31 +331,31 @@ const ALL_27_SPECIALISTS = [
 }
 
 const NEW_18_SPECS = [
-  { type: 'suppressor', id: 'lockdown-volley', cooldown: 6, boss: 'abyssal-leviathan' },
-  { type: 'grenadier', id: 'cluster-mortar', cooldown: 8, boss: 'abyssal-leviathan' },
-  { type: 'shield-trooper', id: 'aegis-wall', cooldown: 7 },
-  { type: 'laser-cannon', id: 'overcharge-beam', cooldown: 8, boss: 'spire-overmind' },
-  { type: 'heavy-riveter', id: 'siege-piercer', cooldown: 7, boss: 'foundry-juggernaut' },
-  { type: 'arc-technician', id: 'chain-overload', cooldown: 7, boss: 'foundry-juggernaut' },
-  { type: 'weapon-specialist', id: 'dual-barrage', cooldown: 6, boss: 'dune-dreadnought' },
-  { type: 'bounty-hunter', id: 'execution-mark', cooldown: 7, boss: 'dune-dreadnought' },
-  { type: 'tracker', id: 'weakpoint-tag', cooldown: 6, boss: 'mire-hydra' },
-  { type: 'chemical-trooper', id: 'catalyst-surge', cooldown: 7, boss: 'mire-hydra' },
-  { type: 'heavy-trooper', id: 'bulwark-stance', cooldown: 7, boss: 'crater-tyrant' },
-  { type: 'drone-operator', id: 'overclock-swarm', cooldown: 7, boss: 'crater-tyrant' },
-  { type: 'mobile-skirmisher', id: 'strafe-dash', cooldown: 5, boss: 'sky-sovereign' },
-  { type: 'platform-defender', id: 'siege-lock', cooldown: 7, boss: 'sky-sovereign' },
-  { type: 'incendiary-trooper', id: 'napalm-sweep', cooldown: 7, boss: 'ash-warden' },
-  { type: 'recovery-trooper', id: 'field-overhaul', cooldown: 8 },
-  { type: 'mine-layer', id: 'breaching-cluster', cooldown: 8, boss: 'void-hull-behemoth' },
-  { type: 'breacher', id: 'hull-crack-blast', cooldown: 6, boss: 'void-hull-behemoth' }
+  { type: 'suppressor', id: 'lockdown-volley', cooldown: 5, boss: 'abyssal-leviathan' },
+  { type: 'grenadier', id: 'cluster-mortar', cooldown: 7, boss: 'abyssal-leviathan' },
+  { type: 'shield-trooper', id: 'aegis-wall', cooldown: 6 },
+  { type: 'laser-cannon', id: 'overcharge-beam', cooldown: 7, boss: 'spire-overmind' },
+  { type: 'heavy-riveter', id: 'siege-piercer', cooldown: 6, boss: 'foundry-juggernaut' },
+  { type: 'arc-technician', id: 'chain-overload', cooldown: 6, boss: 'foundry-juggernaut' },
+  { type: 'weapon-specialist', id: 'dual-barrage', cooldown: 5, boss: 'dune-dreadnought' },
+  { type: 'bounty-hunter', id: 'execution-mark', cooldown: 6, boss: 'dune-dreadnought' },
+  { type: 'tracker', id: 'weakpoint-tag', cooldown: 5, boss: 'mire-hydra' },
+  { type: 'chemical-trooper', id: 'catalyst-surge', cooldown: 6, boss: 'mire-hydra' },
+  { type: 'heavy-trooper', id: 'bulwark-stance', cooldown: 6, boss: 'crater-tyrant' },
+  { type: 'drone-operator', id: 'overclock-swarm', cooldown: 6, boss: 'crater-tyrant' },
+  { type: 'mobile-skirmisher', id: 'strafe-dash', cooldown: 4, boss: 'sky-sovereign' },
+  { type: 'platform-defender', id: 'siege-lock', cooldown: 6, boss: 'sky-sovereign' },
+  { type: 'incendiary-trooper', id: 'napalm-sweep', cooldown: 6, boss: 'ash-warden' },
+  { type: 'recovery-trooper', id: 'field-overhaul', cooldown: 7 },
+  { type: 'mine-layer', id: 'breaching-cluster', cooldown: 7, boss: 'void-hull-behemoth' },
+  { type: 'breacher', id: 'hull-crack-blast', cooldown: 5, boss: 'void-hull-behemoth' }
 ];
 
 for (const spec of NEW_18_SPECS) {
   const b = setup();
   const u = b.f.addTroop(52, 300, 400, spec.type);
   u.cool = 100;
-  u.hp = spec.type === 'heavy-trooper' ? 2 : 1;
+  u.hp = spec.type === 'heavy-trooper' ? 3 : 1;
   b.cs.promoteVeteran(u, b.s);
   assert.equal(u.ability.id, spec.id);
   assert.equal(u.ability.cooldown, spec.cooldown);
@@ -410,15 +410,15 @@ for (const spec of NEW_18_SPECS) {
     assert(enemy.frostSlowUntil > b.s.t, 'lockdown-volley applies frostSlow');
     assert(enemy.boss.shellBrokenUntil > b.s.t, 'lockdown-volley cracks Abyssal Leviathan shell via projectile tag propagation');
   } else if (spec.type === 'shield-trooper') {
-    assert.equal(u.shield.hp, 3, 'aegis-wall restores shield.hp to 3');
+    assert.equal(u.shield.hp, 4, 'aegis-wall restores shield.hp to 4');
     assert.equal(ally.bioShield, true, 'aegis-wall grants bioShield within 90px');
   } else if (spec.type === 'recovery-trooper') {
     assert.equal(tank.hp, 6, 'field-overhaul heals tank up to cap');
     assert.equal(ally.bioShield, true, 'field-overhaul grants bioShield');
   } else if (spec.type === 'heavy-trooper') {
-    assert.equal(u.hp, 3, 'bulwark-stance heals heavy-trooper +1 up to cap 3');
+    assert.equal(u.hp, 4, 'bulwark-stance heals heavy-trooper +1 up to cap 4');
     assert.equal(ally.bioShield, true, 'bulwark-stance fortifies allies within 75px');
-    assert(enemy.hp < 130, 'bulwark-stance kinetic bash damages & cracks Crater Tyrant');
+    assert(enemy.hp < 88, 'bulwark-stance kinetic bash damages & cracks Crater Tyrant');
   } else if (spec.type === 'arc-technician') {
     assert(chain2.hp < 20 && chain3.hp < 20 && chain4.hp < 20, 'chain-overload jumps across 4 targets within 65px');
   } else if (spec.type === 'bounty-hunter') {

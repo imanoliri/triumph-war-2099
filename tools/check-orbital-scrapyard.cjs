@@ -17,7 +17,7 @@ function walk(b,u,point){u.attackMove={x:point[0],y:point[1],force:true};for(let
 for(const [i,d] of profiles.entries()){
  let b=fresh(d),{f,s,w}=b;
  assert.equal(s.customMission.soldiers.length,[6,6,6,5,4][i]);assert.equal(s.customWaves.arrivals.length,0);assert.equal(s.nests.length,4);assert.match(f.missionProgress().label,/Relays 0\/2 · nests 4 · births \d+ · bugs 6/);assert(s.nests.every(n=>n.birthsRemaining===[2,3,4,5,6][i]));
- assert.equal(s.humans.filter(u=>u.mineKit).length,1);assert.equal(s.humans.find(u=>u.mineKit).mineKit.remaining,4);assert.equal(s.humans.filter(u=>u.type==='breacher').length,1);
+ assert.equal(s.humans.filter(u=>u.mineKit).length,1);assert.equal(s.humans.find(u=>u.mineKit).mineKit.remaining,6);assert.equal(s.humans.filter(u=>u.type==='breacher').length,1);
  const all=[...s.humans,...s.nests,...s.aliens,...s.terminals,...s.pickups];
  for(const p of all){for(const [dx,dy] of [[0,0],[17,0],[-17,0],[0,17],[0,-17]])assert(!f.blocked(p.x+dx,p.y+dy),d+' static envelope');assert(w.TriumphNavigation.reachable(s.humans[0],p,f.blocked),'Connected actor');}
  for(const n of s.nests){for(let dx=-25;dx<=25;dx+=1)for(const dy of [3,20,37])assert(!f.blocked(n.x+dx,n.y+dy),'Birth envelope');assert(firing(b,n),'Nest reachable eight-direction firing position');}
@@ -26,7 +26,7 @@ for(const [i,d] of profiles.entries()){
  const enemy={...s.humans.find(u=>u.type==='soldier'),team:'alien',type:'soldier'};for(const p of s.customMission.route)walk(b,enemy,p);
  // Both relays operated through production interact after actual travel; gate remains until second.
  const u=s.humans[0];assert(!f.missionProgress().ready);for(const t of s.terminals){walk(b,u,[t.x,t.y]);f.interact(u,t);assert(t.active);}assert(f.missionProgress().ready);resume(b);f.update(.02);assert.equal(s.mode,'victory');
- b.elements['#reset'].onclick();s=b.w.__fixture().state;assert.equal(s.t,0);assert(s.terminals.every(t=>!t.active));assert.equal(s.humans.find(u=>u.mineKit).mineKit.remaining,4);assert(s.nests.every(n=>n.birthsRemaining===[2,3,4,5,6][i]));
+ b.elements['#reset'].onclick();s=b.w.__fixture().state;assert.equal(s.t,0);assert(s.terminals.every(t=>!t.active));assert.equal(s.humans.find(u=>u.mineKit).mineKit.remaining,6);assert(s.nests.every(n=>n.birthsRemaining===[2,3,4,5,6][i]));
  // Real finite births: freeze friendlies and give enemies long fire clocks; no collision/cap overrides.
  b=fresh(d);({f,s,w}=b);resume(b);s.humans=s.humans.filter(u=>u.type==='commander');s.humans.forEach(u=>{u.external={until:1e8};u.cool=Infinity;u.shieldUntil=Infinity;u.order=3;u.anchor={x:u.x,y:u.y};});s.aliens=[];
  let emitted=0;for(let tick=0;tick<3000&&s.nests.some(n=>n.birthsRemaining);tick++){s.aliens.forEach(a=>a.external={until:1e8});f.update(.02);for(const a of s.aliens){assert(!f.blocked(a.x,a.y));assert(firing(b,a),'Moving birth has reachable eight-direction firing access');}emitted=s.birthAudit?.length||0;}
@@ -35,16 +35,16 @@ for(const [i,d] of profiles.entries()){
  b=fresh(d);({f,s,w}=b);clear(b);s.mode='playing';b.elements['#reinforcements'].onclick();const html=b.elements['#reinforcement-slots'].innerHTML;
  const payload=['mine-layer','breacher','commando','soldier','mine-layer'];assert(html.includes('value="mine-layer"'));assert(html.includes('value="breacher"'));assert(!html.includes('value="recovery-trooper"'));
  for(const kind of ['troops','air'])for(let j=0;j<5;j++)b.elements['#reinforcement-'+kind+'-'+j]={value:payload[j]};b.elements['#reinforcement-save'].onclick();const before=s.humans.length,eagle=s.pickups.find(p=>p.type==='troops'),c=s.humans[0];walk(b,c,[eagle.x,eagle.y]);c.x=eagle.x;c.y=eagle.y;c.external={until:1e8};f.update(.02);assert(!s.pickups.includes(eagle));assert.equal(s.reinforcements.length,1);assert.deepEqual(Array.from(s.reinforcements[0].payload),payload);
- for(let tick=0;tick<3000;tick++){s.t+=.02;f.updateSupport(.02);}const delivered=s.humans.slice(before);assert.deepEqual(Array.from(delivered,u=>u.type),payload);assert.equal(s.reinforcements.length+s.drops.length,0);for(const a of delivered){assert(!f.blocked(a.x,a.y),'Delivery collision');assert(w.TriumphNavigation.reachable(c,a,f.blocked),'Delivery connected');}assert.equal(delivered[0].mineKit.remaining,4);assert(!s.pickups.some(p=>p.type==='troops'));
+ for(let tick=0;tick<3000;tick++){s.t+=.02;f.updateSupport(.02);}const delivered=s.humans.slice(before);assert.deepEqual(Array.from(delivered,u=>u.type),payload);assert.equal(s.reinforcements.length+s.drops.length,0);for(const a of delivered){assert(!f.blocked(a.x,a.y),'Delivery collision');assert(w.TriumphNavigation.reachable(c,a,f.blocked),'Delivery connected');}assert.equal(delivered[0].mineKit.remaining,6);assert(!s.pickups.some(p=>p.type==='troops'));
  // Specialist uses on actual clear hull terrain, unchanged rules.
  const layer=s.humans.find(u=>u.mineKit),breach=s.humans.find(u=>u.type==='breacher');
  walk(b,layer,[440,620]);const point={x:470,y:620};assert(w.TriumphOrbitalTroopers.place(layer,point,s,{navigation:w.TriumphNavigation,blocked:f.blocked,revision:s.t}));
- for(let tick=0;tick<500&&layer.placeCharge;tick++)w.TriumphOrbitalTroopers.planting(layer,s,.04,{navigate:f.navigate,blocked:f.blocked});assert.equal(layer.mineKit.remaining,3);assert.equal(s.orbitalMines.length,1);
+ for(let tick=0;tick<500&&layer.placeCharge;tick++)w.TriumphOrbitalTroopers.planting(layer,s,.04,{navigate:f.navigate,blocked:f.blocked});assert.equal(layer.mineKit.remaining,5);assert.equal(s.orbitalMines.length,1);
  const mineEnemy={x:490,y:620,type:'soldier',team:'alien',hp:10,alive:true};const friendly={x:490,y:620,type:'soldier',team:'human',hp:10,alive:true};s.aliens=[mineEnemy];s.humans.push(friendly);
- const svc={blocked:f.blocked,visible:f.visible,damage:f.damage,burst:()=>{}};w.TriumphOrbitalTroopers.step(s,.999,svc);assert.equal(mineEnemy.hp,10);w.TriumphOrbitalTroopers.step(s,.001,svc);assert.equal(mineEnemy.hp,8);assert.equal(friendly.hp,10);assert.equal(s.orbitalMines.length,0);
+ const svc={blocked:f.blocked,visible:f.visible,damage:f.damage,burst:()=>{}};w.TriumphOrbitalTroopers.step(s,.999,svc);assert.equal(mineEnemy.hp,10);w.TriumphOrbitalTroopers.step(s,.001,svc);assert.equal(mineEnemy.hp,7);assert.equal(friendly.hp,10);assert.equal(s.orbitalMines.length,0);
  walk(b,breach,[440,390]);breach.x=440;breach.y=390;breach.angle=0;breach.cool=0;s.aliens=[{x:500,y:390,type:'soldier',team:'alien',hp:10,alive:true}];assert(f.visible(breach,s.aliens[0]));f.fire(breach);
  const projectileSvc={W:1024,H:768,blocked:f.blocked,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),damage:f.damage,destroyProp:()=>{throw Error('Hull demolition');},wormExposed:()=>true,sound:()=>{},tone:()=>{},burst:()=>{}};
- w.TriumphProjectiles.step(s,1,projectileSvc);assert.equal(s.aliens[0].hp,7);assert.equal(breach.cool,2);
+ w.TriumphProjectiles.step(s,1,projectileSvc);assert.equal(s.aliens[0].hp,6);assert.equal(breach.cool,1.4);
  // A production hull boundary absorbs a shot; projectile removed before lifetime expires, without a fictitious enemy inside solid terrain.
  breach.x=150;breach.y=300;breach.angle=0;breach.cool=0;assert(f.blocked(230,300));s.aliens=[];assert(!f.blocked(breach.x,breach.y));s.bullets=[];f.fire(breach);assert.equal(s.bullets.length,1);w.TriumphProjectiles.step(s,.24,projectileSvc);assert.equal(s.bullets.length,0,'Hull absorbs before natural80px lifetime');
  // Full cap retains physical eagle, reservation also retains, retry delivers one free slot.

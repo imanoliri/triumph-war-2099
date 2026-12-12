@@ -1,7 +1,7 @@
 'use strict';
 // Authored Maritime kits. Mutable weapon/stop state belongs to actors and mission.
 window.TriumphMaritimeTroopers=(()=>{
- const rules=Object.freeze({suppressorRange:200,rounds:4,interval:.38,reload:1.5,stop:1,grenadierRange:240,blast:40,damage:2,grenadierReload:3,projectileSpeed:220});
+ const rules=Object.freeze({suppressorRange:200,rounds:4,interval:.38,reload:1.1,stop:1,grenadierRange:240,blast:40,damage:3,grenadierReload:2.2,projectileSpeed:220});
  const isMaritime=u=>['suppressor','grenadier'].includes(u?.type);
  function initialize(u){if(u.type==='suppressor')u.suppressor={rounds:0,readyAt:0};if(u.type==='grenadier')u.grenadier={readyAt:0,target:null};}
  function suppress(u,time){if(u.team==='alien'&&u.alive&&u.hp>0&&u.type!=='desert-worm')u.stoppedUntil=time+rules.stop;}

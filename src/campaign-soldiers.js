@@ -8,41 +8,74 @@ window.TriumphCampaignSoldiers = (() => {
   ]);
   const NEW_SET = new Set(NEW_TYPES);
 
+  const SPECIALIST_HP = Object.freeze({
+    'heavy-trooper': 4,
+    'heavy-riveter': 3,
+    breacher: 3,
+    'shield-trooper': 2,
+    'snow-sniper': 2,
+    'winter-gunner': 2,
+    'demolition-trooper': 2,
+    'cooling-trooper': 2,
+    recon: 2,
+    'field-medic': 2,
+    'laser-cannon': 2,
+    suppressor: 2,
+    grenadier: 2,
+    'corner-ambusher': 2,
+    'flamethrower-trooper': 2,
+    'arc-technician': 2,
+    'weapon-specialist': 2,
+    'bounty-hunter': 2,
+    tracker: 2,
+    'chemical-trooper': 2,
+    'drone-operator': 2,
+    'jetpack-infantry': 2,
+    'mobile-skirmisher': 2,
+    'platform-defender': 2,
+    'incendiary-trooper': 2,
+    'recovery-trooper': 2,
+    'mine-layer': 2
+  });
+  const specialistMaxHp = type => SPECIALIST_HP[type] || 1;
+  const VEHICLE_TYPES = new Set(['tank', 'robot', 'convoy-crawler']);
+
   const VEHICLE_HEAVY_CAPS = Object.freeze({
     tank: 8,
     robot: 7,
     'convoy-crawler': 6,
-    'heavy-trooper': 3
+    'combat-drone': 2,
+    ...SPECIALIST_HP
   });
 
   const ABILITY_SPECS = Object.freeze({
-    'snow-sniper': { id: 'piercing-cryo-rail', name: 'Piercing Cryo-Rail', cooldown: 7 },
-    'winter-gunner': { id: 'frost-suppression', name: 'Frost Suppression', cooldown: 6 },
-    'demolition-trooper': { id: 'cluster-magma', name: 'Cluster Magma', cooldown: 8 },
-    'cooling-trooper': { id: 'cryo-dome', name: 'Cryo-Dome', cooldown: 8 },
-    recon: { id: 'flare-decoy', name: 'Flare & Decoy', cooldown: 7 },
-    'field-medic': { id: 'overcharge-shield', name: 'Overcharge Bio-Shield', cooldown: 8 },
-    'corner-ambusher': { id: 'instant-setup', name: 'Instant Setup', cooldown: 6 },
-    'flamethrower-trooper': { id: 'thermite-surge', name: 'Thermite Surge', cooldown: 7 },
-    'jetpack-infantry': { id: 'overboost-leap', name: 'Overboost Leap', cooldown: 5 },
-    suppressor: { id: 'lockdown-volley', name: 'Lockdown Volley', cooldown: 6 },
-    grenadier: { id: 'cluster-mortar', name: 'Cluster Mortar', cooldown: 8 },
-    'shield-trooper': { id: 'aegis-wall', name: 'Aegis Wall', cooldown: 7 },
-    'laser-cannon': { id: 'overcharge-beam', name: 'Overcharge Beam', cooldown: 8 },
-    'heavy-riveter': { id: 'siege-piercer', name: 'Siege Piercer', cooldown: 7 },
-    'arc-technician': { id: 'chain-overload', name: 'Chain Overload', cooldown: 7 },
-    'weapon-specialist': { id: 'dual-barrage', name: 'Dual Barrage', cooldown: 6 },
-    'bounty-hunter': { id: 'execution-mark', name: 'Execution Mark', cooldown: 7 },
-    tracker: { id: 'weakpoint-tag', name: 'Weakpoint Tag', cooldown: 6 },
-    'chemical-trooper': { id: 'catalyst-surge', name: 'Catalyst Surge', cooldown: 7 },
-    'heavy-trooper': { id: 'bulwark-stance', name: 'Bulwark Stance', cooldown: 7 },
-    'drone-operator': { id: 'overclock-swarm', name: 'Overclock Swarm', cooldown: 7 },
-    'mobile-skirmisher': { id: 'strafe-dash', name: 'Strafe Dash', cooldown: 5 },
-    'platform-defender': { id: 'siege-lock', name: 'Siege Lock', cooldown: 7 },
-    'incendiary-trooper': { id: 'napalm-sweep', name: 'Napalm Sweep', cooldown: 7 },
-    'recovery-trooper': { id: 'field-overhaul', name: 'Field Overhaul', cooldown: 8 },
-    'mine-layer': { id: 'breaching-cluster', name: 'Breaching Cluster', cooldown: 8 },
-    breacher: { id: 'hull-crack-blast', name: 'Hull-Crack Blast', cooldown: 6 }
+    'snow-sniper': { id: 'piercing-cryo-rail', name: 'Piercing Cryo-Rail', cooldown: 6 },
+    'winter-gunner': { id: 'frost-suppression', name: 'Frost Suppression', cooldown: 5 },
+    'demolition-trooper': { id: 'cluster-magma', name: 'Cluster Magma', cooldown: 7 },
+    'cooling-trooper': { id: 'cryo-dome', name: 'Cryo-Dome', cooldown: 7 },
+    recon: { id: 'flare-decoy', name: 'Flare & Decoy', cooldown: 6 },
+    'field-medic': { id: 'overcharge-shield', name: 'Overcharge Bio-Shield', cooldown: 7 },
+    'corner-ambusher': { id: 'instant-setup', name: 'Instant Setup', cooldown: 5 },
+    'flamethrower-trooper': { id: 'thermite-surge', name: 'Thermite Surge', cooldown: 6 },
+    'jetpack-infantry': { id: 'overboost-leap', name: 'Overboost Leap', cooldown: 4 },
+    suppressor: { id: 'lockdown-volley', name: 'Lockdown Volley', cooldown: 5 },
+    grenadier: { id: 'cluster-mortar', name: 'Cluster Mortar', cooldown: 7 },
+    'shield-trooper': { id: 'aegis-wall', name: 'Aegis Wall', cooldown: 6 },
+    'laser-cannon': { id: 'overcharge-beam', name: 'Overcharge Beam', cooldown: 7 },
+    'heavy-riveter': { id: 'siege-piercer', name: 'Siege Piercer', cooldown: 6 },
+    'arc-technician': { id: 'chain-overload', name: 'Chain Overload', cooldown: 6 },
+    'weapon-specialist': { id: 'dual-barrage', name: 'Dual Barrage', cooldown: 5 },
+    'bounty-hunter': { id: 'execution-mark', name: 'Execution Mark', cooldown: 6 },
+    tracker: { id: 'weakpoint-tag', name: 'Weakpoint Tag', cooldown: 5 },
+    'chemical-trooper': { id: 'catalyst-surge', name: 'Catalyst Surge', cooldown: 6 },
+    'heavy-trooper': { id: 'bulwark-stance', name: 'Bulwark Stance', cooldown: 6 },
+    'drone-operator': { id: 'overclock-swarm', name: 'Overclock Swarm', cooldown: 6 },
+    'mobile-skirmisher': { id: 'strafe-dash', name: 'Strafe Dash', cooldown: 4 },
+    'platform-defender': { id: 'siege-lock', name: 'Siege Lock', cooldown: 6 },
+    'incendiary-trooper': { id: 'napalm-sweep', name: 'Napalm Sweep', cooldown: 6 },
+    'recovery-trooper': { id: 'field-overhaul', name: 'Field Overhaul', cooldown: 7 },
+    'mine-layer': { id: 'breaching-cluster', name: 'Breaching Cluster', cooldown: 7 },
+    breacher: { id: 'hull-crack-blast', name: 'Hull-Crack Blast', cooldown: 5 }
   });
 
   const AUTO_RANGES = Object.freeze({
@@ -75,28 +108,30 @@ window.TriumphCampaignSoldiers = (() => {
   const isFireImmune = u => u?.type === 'flamethrower-trooper';
 
   function initialize(u) {
-    if (!u || !NEW_SET.has(u.type)) return;
+    if (!u) return;
+    if (SPECIALIST_HP[u.type]) {
+      u.hp = SPECIALIST_HP[u.type];
+      u.maxHp = SPECIALIST_HP[u.type];
+    }
+    if (!NEW_SET.has(u.type)) return;
     if (u.type === 'field-medic') {
-      u.hp = 1;
-      u.medic = { radius: 60, interval: 4.0, nextPulseAt: 0 };
+      u.medic = { radius: 85, interval: 2.8, nextPulseAt: 0 };
     } else if (u.type === 'flamethrower-trooper') {
-      u.hp = 1;
       u.flamer = {
         start: null,
         readyAt: 0,
         nextPulse: 0,
-        range: 145,
+        range: 165,
         halfArc: Math.PI / 8,
         fire: 1.2,
-        cool: 1.8,
-        pulse: 0.35
+        cool: 1.2,
+        pulse: 0.25
       };
     } else if (u.type === 'jetpack-infantry') {
-      u.hp = 1;
       u.jetpack = {
-        range: 160,
+        range: 185,
         leapRange: 120,
-        cooldown: 4.0,
+        cooldown: 2.8,
         readyAt: 0,
         leap: null
       };
@@ -227,7 +262,7 @@ window.TriumphCampaignSoldiers = (() => {
         dy: Math.sin(ang),
         team: 'human',
         owner: u.id,
-        life: 150 / 290,
+        life: 175 / 290,
         speed: 290,
         damage: 1,
         plasma: false
@@ -318,9 +353,9 @@ window.TriumphCampaignSoldiers = (() => {
       if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
       if (Math.hypot(ally.x - u.x, ally.y - u.y) > m.radius) continue;
       const cap = VEHICLE_HEAVY_CAPS[ally.type];
-      if (cap) {
-        if (ally.hp < cap) ally.hp = Math.min(cap, ally.hp + 1);
-      } else {
+      if (cap && ally.hp < cap) {
+        ally.hp = Math.min(cap, ally.hp + 1);
+      } else if (!VEHICLE_TYPES.has(ally.type)) {
         ally.bioShield = true;
       }
     }
@@ -376,8 +411,8 @@ window.TriumphCampaignSoldiers = (() => {
       if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
       if (Math.hypot(ally.x - u.x, ally.y - u.y) > radius) continue;
       const cap = VEHICLE_HEAVY_CAPS[ally.type];
-      if (cap) ally.hp = Math.min(cap, ally.hp + 1);
-      else ally.bioShield = true;
+      if (cap && ally.hp < cap) ally.hp = Math.min(cap, ally.hp + 1);
+      else if (!VEHICLE_TYPES.has(ally.type)) ally.bioShield = true;
     }
   }
 
@@ -549,14 +584,14 @@ window.TriumphCampaignSoldiers = (() => {
       helpers.burst?.(cx + 18, cy - 14, 24, '#ffc76c');
     } else if (ab.id === 'aegis-wall') {
       if (u.shield) {
-        u.shield.hp = Math.max(u.shield.hp, 3);
+        u.shield.hp = Math.max(u.shield.hp, 4);
         u.shield.brokenUntil = 0;
         u.shield.lastHit = null;
       }
       for (const ally of s.humans || []) {
         if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
         if (Math.hypot(ally.x - u.x, ally.y - u.y) > 90) continue;
-        if (!VEHICLE_HEAVY_CAPS[ally.type]) ally.bioShield = true;
+        if (!VEHICLE_TYPES.has(ally.type)) ally.bioShield = true;
       }
       s.aegisPulses ??= [];
       s.aegisPulses.push({ x: u.x, y: u.y, radius: 90, until: s.t + 0.55, color: '#52dfed' });
@@ -706,12 +741,12 @@ window.TriumphCampaignSoldiers = (() => {
         }
       }
     } else if (ab.id === 'bulwark-stance') {
-      const cap = VEHICLE_HEAVY_CAPS['heavy-trooper'] || 3;
+      const cap = VEHICLE_HEAVY_CAPS['heavy-trooper'] || 4;
       u.hp = Math.min(cap, u.hp + 1);
       for (const ally of s.humans || []) {
         if (!ally.alive || ally.hp <= 0 || ally.team !== 'human') continue;
         if (Math.hypot(ally.x - u.x, ally.y - u.y) > 75) continue;
-        if (!VEHICLE_HEAVY_CAPS[ally.type]) ally.bioShield = true;
+        if (!VEHICLE_TYPES.has(ally.type)) ally.bioShield = true;
       }
       s.aegisPulses ??= [];
       s.aegisPulses.push({ x: u.x, y: u.y, radius: 75, until: s.t + 0.45, color: '#c6f0ff' });
@@ -875,15 +910,17 @@ window.TriumphCampaignSoldiers = (() => {
     const ab = u.ability;
     if (!ab || s.t < ab.readyAt - 1e-9) return null;
     if (ab.id === 'overcharge-shield') {
-      const need = (s.humans || []).some(
-        h => h.alive && h.hp > 0 && !VEHICLE_HEAVY_CAPS[h.type] && !h.bioShield && Math.hypot(h.x - u.x, h.y - u.y) <= 100
-      );
+      const need = (s.humans || []).some(h => {
+        if (!h.alive || h.hp <= 0 || Math.hypot(h.x - u.x, h.y - u.y) > 100) return false;
+        const cap = VEHICLE_HEAVY_CAPS[h.type];
+        return cap ? h.hp < cap || (!VEHICLE_TYPES.has(h.type) && !h.bioShield) : !h.bioShield;
+      });
       return need ? u : null;
     }
     if (ab.id === 'aegis-wall') {
-      const needShield = u.shield && u.shield.hp < 3;
+      const needShield = u.shield && u.shield.hp < 4;
       const needAlly = (s.humans || []).some(
-        h => h.alive && h.hp > 0 && !VEHICLE_HEAVY_CAPS[h.type] && !h.bioShield && Math.hypot(h.x - u.x, h.y - u.y) <= 90
+        h => h.alive && h.hp > 0 && !VEHICLE_TYPES.has(h.type) && !h.bioShield && Math.hypot(h.x - u.x, h.y - u.y) <= 90
       );
       const pulse = (s.bossTelegraphs || []).some(tg => tg.kind === 'psionic-pulse' && !tg.resolved);
       return needShield || needAlly || pulse ? u : null;
@@ -892,14 +929,14 @@ window.TriumphCampaignSoldiers = (() => {
       const need = (s.humans || []).some(h => {
         if (!h.alive || h.hp <= 0 || Math.hypot(h.x - u.x, h.y - u.y) > 100) return false;
         const cap = VEHICLE_HEAVY_CAPS[h.type];
-        return cap ? h.hp < cap : !h.bioShield;
+        return cap ? h.hp < cap || (!VEHICLE_TYPES.has(h.type) && !h.bioShield) : !h.bioShield;
       });
       return need ? u : null;
     }
     if (ab.id === 'bulwark-stance') {
       const nearFoe = nearestHostile(u, s, 90, helpers);
       if (nearFoe) return nearFoe;
-      return u.hp < (VEHICLE_HEAVY_CAPS['heavy-trooper'] || 3) ? u : null;
+      return u.hp < (VEHICLE_HEAVY_CAPS['heavy-trooper'] || 4) ? u : null;
     }
     if (ab.id === 'cryo-dome') {
       const slam = (s.bossTelegraphs || []).find(tg => tg.kind === 'lava-slam' && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
@@ -1141,8 +1178,8 @@ window.TriumphCampaignSoldiers = (() => {
   function range(u) {
     if (!u) return 245;
     if (u.type === 'field-medic') return 175;
-    if (u.type === 'flamethrower-trooper') return 145;
-    if (u.type === 'jetpack-infantry') return 160;
+    if (u.type === 'flamethrower-trooper') return 165;
+    if (u.type === 'jetpack-infantry') return 185;
     return 245;
   }
 
@@ -1284,6 +1321,8 @@ window.TriumphCampaignSoldiers = (() => {
   return Object.freeze({
     NEW_TYPES,
     ABILITY_SPECS,
+    SPECIALIST_HP,
+    specialistMaxHp,
     isNewType,
     isLeaping,
     isFireImmune,

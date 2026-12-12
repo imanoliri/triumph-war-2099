@@ -1,9 +1,9 @@
 'use strict';
 // Authored Abandoned kits; mission clocks, movement and damage belong to caller.
 window.TriumphAbandonedTroopers=(()=>{
- const rules=Object.freeze({range:120,halfArc:Math.PI/8,pulse:.18,fire:1,cooling:2,kits:2,treatment:1,nearby:40});
+ const rules=Object.freeze({range:155,halfArc:Math.PI/8,pulse:.18,fire:1,cooling:1.3,kits:4,treatment:.6,nearby:65});
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const caps=Object.freeze({tank:8,robot:7,'convoy-crawler':6,'heavy-trooper':3});
+ const caps=Object.freeze({tank:8,robot:7,'convoy-crawler':6,'heavy-trooper':4,'heavy-riveter':3,breacher:3,'snow-sniper':2,'winter-gunner':2,'demolition-trooper':2,'cooling-trooper':2,recon:2,'field-medic':2,'shield-trooper':2,'laser-cannon':2,suppressor:2,grenadier:2,'corner-ambusher':2,'flamethrower-trooper':2,'arc-technician':2,'weapon-specialist':2,'bounty-hunter':2,tracker:2,'chemical-trooper':2,'drone-operator':2,'combat-drone':2,'jetpack-infantry':2,'mobile-skirmisher':2,'platform-defender':2,'incendiary-trooper':2,'recovery-trooper':2,'mine-layer':2});
  function initialize(u){if(u.type==='incendiary-trooper')u.incendiary={start:null,readyAt:0,nextPulse:0};if(u.type==='recovery-trooper'){u.recovery={remaining:rules.kits,progress:0,x:u.x,y:u.y};Object.defineProperty(u.recovery,'target',{value:null,writable:true});}}
  function advance(s){for(const u of s.humans||[]){const q=u.incendiary;if(q&&q.start!==null&&s.t>=q.start+rules.fire-1e-9){q.readyAt=q.start+rules.fire+rules.cooling;q.start=null;}}if(s.incendiaryPulses)s.incendiaryPulses=s.incendiaryPulses.filter(p=>p.until>s.t);}
  function spray(u,s,services){const q=u.incendiary;if(!q)return false;advance(s);if(s.t<q.readyAt-1e-9||s.t<q.nextPulse-1e-9)return false;if(q.start===null)q.start=s.t;q.nextPulse=s.t+rules.pulse;

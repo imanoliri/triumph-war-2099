@@ -1,7 +1,7 @@
 'use strict';
 // Authored Jungle defense. Actors, clock and collision services belong to caller.
 window.TriumphRecon=(()=>{
- const rules=Object.freeze({lookahead:.15,duration:.25,distance:48,cooldown:3,radius:8});
+ const rules=Object.freeze({lookahead:.15,duration:.25,distance:48,cooldown:2,radius:8});
  function initialize(u){if(u.type==='recon')u.recon={readyAt:0,until:0,last:null,dash:null};}
  const active=(u,t)=>u.type==='recon'&&!!u.recon?.dash&&t<u.recon.until;
  function clear(x,y,{blocked,W,H}){return x>=12&&x<=W-12&&y>=38&&y<=H-16&&!blocked(x,y);}

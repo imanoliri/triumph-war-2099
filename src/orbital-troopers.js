@@ -1,7 +1,7 @@
 'use strict';
 // Authored Orbital kits; shared crawler mine damage conventions remain unchanged.
 window.TriumphOrbitalTroopers=(()=>{
- const rules=Object.freeze({mines:4,mineArm:1,mineLife:Infinity,mineTrigger:20,mineBlast:32,mineDamage:2,range:90,reload:2});
+ const rules=Object.freeze({mines:6,mineArm:1,mineLife:Infinity,mineTrigger:20,mineBlast:32,mineDamage:3,range:130,reload:1.4});
  function initialize(u){if(u.type==='mine-layer')u.mineKit={remaining:rules.mines};}
  function clear(p,blocked){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=12&&p.x<=1012&&p.y>=42&&p.y<=752&&window.TriumphDesertRiders.clear(p.x,p.y,4,blocked);}
  function place(u,point,s,{navigation,blocked,revision}){if(!u.alive||!u.mineKit?.remaining||!clear(point,blocked)||!Number.isFinite(navigation.routeDistance(u,point,blocked,revision)))return false;u.placeCharge={x:point.x,y:point.y};u.useOrder=null;u.focusTarget=null;u.attackMove=null;u.patrol=null;u.order=2;return true;}

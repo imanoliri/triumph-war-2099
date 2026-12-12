@@ -1,7 +1,7 @@
 'use strict';
 // Authored Capital kits. Simulation clock, terrain and damage are explicit inputs.
 window.TriumphCapitalTroopers=(()=>{
- const rules=Object.freeze({shieldHP:3,shieldArc:Math.PI/3,shieldRecharge:6,shieldMovement:.75,laserRange:220,laserWidth:8,laserDamage:3,laserReload:4,laserPulse:.15});
+ const rules=Object.freeze({shieldHP:4,shieldArc:Math.PI/3,shieldRecharge:4.5,shieldMovement:.75,laserRange:220,laserWidth:8,laserDamage:4,laserReload:2.8,laserPulse:.15});
  const isCapital=u=>['shield-trooper','laser-cannon'].includes(u?.type);
  function initialize(u){if(u.type==='shield-trooper')u.shield={hp:rules.shieldHP,lastHit:null,brokenUntil:0};if(u.type==='laser-cannon')u.laser={readyAt:0};}
  function recharge(u,time){const q=u.shield;if(q&&q.lastHit!==null&&time-q.lastHit>=rules.shieldRecharge-1e-9){q.hp=rules.shieldHP;q.lastHit=null;}}

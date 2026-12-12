@@ -1,7 +1,7 @@
 'use strict';
 // Authored Industrial kit. The caller owns actors, simulation clock and damage.
 window.TriumphIndustrialTroopers=(()=>{
- const rules=Object.freeze({riveterRange:180,riveterSpeed:90,riveterDamage:2,riveterInterval:1.2,riveterMovement:.75,arcRange:110,arcJump:40,arcDamage:1,arcRecharge:1.5});
+ const rules=Object.freeze({riveterRange:210,riveterSpeed:150,riveterDamage:2,riveterInterval:.95,riveterMovement:.85,arcRange:150,arcJump:65,arcDamage:2,arcRecharge:1});
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function clear(a,b,{blocked,props=[]}){const d=distance(a,b),steps=Math.ceil(d);for(let i=0;i<=steps;i++){const f=steps?i/steps:0,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;if(blocked(x,y)||props.some(p=>p.hp>0&&x>=p.left&&x<p.left+p.w&&y>=p.top&&y<p.top+p.h))return false;}return true;}
  function fireArc(u,s,{blocked,visible,damage,burst,emitAcousticEvent,lane}){

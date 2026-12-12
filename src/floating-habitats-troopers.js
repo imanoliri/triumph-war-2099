@@ -2,13 +2,13 @@
 // Authored fixed ground kits. Order travel and weapon heading are independent.
 window.TriumphFloatingHabitatsTroopers=(()=>{
  const is=u=>['mobile-skirmisher','platform-defender'].includes(u?.type);
- const range=u=>u.type==='platform-defender'?300:160;
+ const range=u=>u.type==='platform-defender'?300:185;
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function initialize(u,time=0){if(u.type==='platform-defender')u.platform={phase:'setup',since:time,packUntil:0};}
  function request(u,moving,time){const q=u.platform;if(!q)return true;
   if(q.phase==='packing'){if(time+1e-9<q.packUntil)return false;q.phase='setup';q.since=null;}
-  if(moving){if(q.phase==='deployed'){q.phase='packing';q.packUntil=time+.5;q.since=null;return false;}q.since=null;return true;}
-  q.since??=time;if(q.phase==='setup'&&time-q.since>=1-1e-9)q.phase='deployed';return false;
+  if(moving){if(q.phase==='deployed'){q.phase='packing';q.packUntil=time+.3;q.since=null;return false;}q.since=null;return true;}
+  q.since??=time;if(q.phase==='setup'&&time-q.since>=.6-1e-9)q.phase='deployed';return false;
  }
  function ready(u){return !u.platform||u.platform.phase==='deployed';}
  function step(u,s,dt,{navigate,perceive,aimHuman,useOrderStep,useSight,patrol,visible,lane}){

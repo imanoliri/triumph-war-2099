@@ -79,7 +79,7 @@ assert.equal(JSON.stringify(s), frozen, 'Tactical startup freeze');
 fresh();
 const heavy = s.humans.find(u => u.type === 'heavy-trooper');
 assert(heavy, 'Heavy Trooper specialist present in starting forces');
-assert.equal(heavy.hp, 3, 'Heavy Trooper initializes with 3 HP');
+assert.equal(heavy.hp, 4, 'Heavy Trooper initializes with 4 HP');
 
 const operator = s.humans.find(u => u.type === 'drone-operator');
 assert(operator, 'Drone Operator specialist present in starting forces');

@@ -19,19 +19,19 @@ window.TriumphPlanetBosses = (() => {
   const BOSS_SET = new Set(BOSS_TYPES);
 
   const BASE_HP = Object.freeze({
-    'cryo-matriarch': 110,
-    'magma-colossus': 130,
-    'apex-canopy-weaver': 100,
-    'chitin-stalker-queen': 115,
-    'abyssal-leviathan': 125,
-    'spire-overmind': 115,
-    'foundry-juggernaut': 135,
-    'dune-dreadnought': 125,
-    'mire-hydra': 120,
-    'crater-tyrant': 130,
-    'sky-sovereign': 110,
-    'ash-warden': 125,
-    'void-hull-behemoth': 130
+    'cryo-matriarch': 75,
+    'magma-colossus': 88,
+    'apex-canopy-weaver': 68,
+    'chitin-stalker-queen': 78,
+    'abyssal-leviathan': 84,
+    'spire-overmind': 78,
+    'foundry-juggernaut': 90,
+    'dune-dreadnought': 84,
+    'mire-hydra': 80,
+    'crater-tyrant': 88,
+    'sky-sovereign': 74,
+    'ash-warden': 84,
+    'void-hull-behemoth': 88
   });
 
   const LABELS = Object.freeze({
@@ -60,7 +60,7 @@ window.TriumphPlanetBosses = (() => {
 
   const ARMOR_SPECS = Object.freeze({
     'chitin-stalker-queen': {
-      ordinary: 0.55,
+      ordinary: 0.7,
       broken: 1.65,
       duration: 4.5,
       brokenKey: 'carapaceBrokenUntil',
@@ -68,7 +68,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.kind === 'thermite' || atk?.thermite || atk?.thermiteSurge || atk?.instantSetup || atk?.ambusher)
     },
     'abyssal-leviathan': {
-      ordinary: 0.6,
+      ordinary: 0.75,
       broken: 1.6,
       duration: 4.5,
       brokenKey: 'shellBrokenUntil',
@@ -80,7 +80,7 @@ window.TriumphPlanetBosses = (() => {
       }
     },
     'spire-overmind': {
-      ordinary: 0.5,
+      ordinary: 0.7,
       broken: 1.8,
       duration: 4.5,
       brokenKey: 'barrierBrokenUntil',
@@ -88,7 +88,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.overchargeBeam || atk?.laser)
     },
     'foundry-juggernaut': {
-      ordinary: 0.55,
+      ordinary: 0.7,
       broken: 1.85,
       duration: 4.5,
       brokenKey: 'armorBrokenUntil',
@@ -96,7 +96,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.siegePiercer || atk?.chainOverload || atk?.riveter || atk?.arc)
     },
     'dune-dreadnought': {
-      ordinary: 0.6,
+      ordinary: 0.75,
       broken: 1.75,
       duration: 4.5,
       brokenKey: 'armorBrokenUntil',
@@ -104,7 +104,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.executionMark || atk?.dualBarrage)
     },
     'mire-hydra': {
-      ordinary: 0.6,
+      ordinary: 0.75,
       broken: 1.7,
       duration: 4.5,
       brokenKey: 'membraneBrokenUntil',
@@ -112,7 +112,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.weakpointTag || atk?.catalystSurge)
     },
     'crater-tyrant': {
-      ordinary: 0.6,
+      ordinary: 0.75,
       broken: 1.7,
       duration: 4.5,
       brokenKey: 'carapaceBrokenUntil',
@@ -120,7 +120,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.overclockSwarm || atk?.overboostLeap || atk?.bulwarkStance)
     },
     'ash-warden': {
-      ordinary: 0.55,
+      ordinary: 0.7,
       broken: 1.75,
       duration: 4.5,
       brokenKey: 'carapaceBrokenUntil',
@@ -128,7 +128,7 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.napalmSweep || atk?.incendiary || atk?.thermite || atk?.kind === 'thermite')
     },
     'void-hull-behemoth': {
-      ordinary: 0.55,
+      ordinary: 0.7,
       broken: 1.85,
       duration: 4.5,
       brokenKey: 'armorBrokenUntil',
@@ -167,9 +167,9 @@ window.TriumphPlanetBosses = (() => {
       bossData.carapaceBrokenUntil = 0;
       bossData.broodCap = opts.broodCap ?? 6;
     } else if (type === 'magma-colossus') {
-      bossData.slamRadius = 65;
-      bossData.slamDamage = 3;
-      bossData.escortCap = opts.escortCap ?? 2;
+      bossData.slamRadius = 52;
+      bossData.slamDamage = 2;
+      bossData.escortCap = opts.escortCap ?? 1;
       bossData.chilledUntil = 0;
     } else if (type === 'apex-canopy-weaver') {
       bossData.anchors = normalizeAnchors(x, y, opts.anchors);
@@ -202,7 +202,7 @@ window.TriumphPlanetBosses = (() => {
       const spec = ARMOR_SPECS[type];
       bossData[spec.activeKey] = true;
       bossData[spec.brokenKey] = 0;
-      bossData.minionCap = opts.minionCap ?? (type === 'chitin-stalker-queen' ? 4 : type === 'dune-dreadnought' ? 2 : 3);
+      bossData.minionCap = opts.minionCap ?? (type === 'chitin-stalker-queen' ? 4 : (type === 'dune-dreadnought' || type === 'abyssal-leviathan') ? 2 : 3);
       if (type === 'abyssal-leviathan') bossData.slowedUntil = 0;
       if (type === 'mire-hydra') bossData.nextRegenAt = opts.nextRegenAt ?? 2.5;
     }
@@ -270,7 +270,7 @@ window.TriumphPlanetBosses = (() => {
         return dmg * 1.5;
       }
       b.carapaceActive = true;
-      return dmg * 0.5;
+      return dmg * 0.7;
     }
 
     if (b.kind === 'magma-colossus') {
@@ -432,7 +432,7 @@ window.TriumphPlanetBosses = (() => {
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 210, 2, 1.1);
+          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 210, b.phase === 2 ? 2 : 1, 1.4);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
       }
@@ -443,7 +443,7 @@ window.TriumphPlanetBosses = (() => {
           b.minionsSpawned++;
         }
       }
-      b.nextMinionAt = s.t + 5.5;
+      b.nextMinionAt = s.t + 7.0;
     }
   }
 
@@ -466,8 +466,8 @@ window.TriumphPlanetBosses = (() => {
       if (s.t >= b.nextAttackAt) {
         s.bossTelegraphs ??= [];
         const slams = b.phase === 2
-          ? [{ x: target.x, y: target.y, delay: 1.4 }, { x: a.x, y: a.y, delay: 1.9 }]
-          : [{ x: target.x, y: target.y, delay: 1.4 }];
+          ? [{ x: target.x, y: target.y, delay: 1.8 }, { x: a.x, y: a.y, delay: 2.3 }]
+          : [{ x: target.x, y: target.y, delay: 1.8 }];
         for (const sl of slams) {
           const tg = {
             kind: 'lava-slam',
@@ -491,7 +491,7 @@ window.TriumphPlanetBosses = (() => {
       if (spawnMinion(a, 'brace-beetle', a.x - 32, a.y + 24, s, helpers)) {
         b.minionsSpawned++;
       }
-      b.nextMinionAt = s.t + 6.0;
+      b.nextMinionAt = s.t + 7.5;
     }
   }
 
@@ -575,7 +575,7 @@ window.TriumphPlanetBosses = (() => {
       if (spawnMinion(a, 'soldier', a.x + 20, a.y + 18, s, helpers)) {
         b.minionsSpawned++;
       }
-      b.nextMinionAt = s.t + 5.0;
+      b.nextMinionAt = s.t + 6.5;
     }
     if (b.phase === 2 && !b.escortSpawned) {
       b.escortSpawned = true;
@@ -605,15 +605,15 @@ window.TriumphPlanetBosses = (() => {
           ty,
           angle: a.angle,
           width: 28,
-          damage: b.phase === 2 ? 3 : 2,
+          damage: b.phase === 2 ? 2 : 1,
           createdAt: s.t,
-          fireAt: s.t + (b.phase === 2 ? 0.9 : 1.1),
+          fireAt: s.t + (b.phase === 2 ? 1.25 : 1.45),
           resolved: false
         });
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.2);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'tether-hunter', 5.5);
+    spawnPhase2Minion(a, b, s, helpers, 'tether-hunter', 7.0);
   }
 
   function stepAbyssalLeviathan(a, s, dt, helpers) {
@@ -629,15 +629,15 @@ window.TriumphPlanetBosses = (() => {
       if (d > 120 && speed > 0) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, speed);
       if (s.t >= b.nextAttackAt) {
         const rings = b.phase === 2
-          ? [{ x: target.x, y: target.y, delay: 1.2 }, { x: Math.max(40, Math.min(984, target.x - 56)), y: target.y, delay: 1.6 }]
-          : [{ x: target.x, y: target.y, delay: 1.3 }];
+          ? [{ x: target.x, y: target.y, delay: 1.55 }, { x: Math.max(40, Math.min(984, target.x - 56)), y: target.y, delay: 1.95 }]
+          : [{ x: target.x, y: target.y, delay: 1.65 }];
         for (const r of rings) {
-          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 60 : 55, b.phase === 2 ? 3 : 2, r.delay);
+          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 60 : 55, b.phase === 2 ? 2 : 1, r.delay);
         }
         b.nextAttackAt = s.t + (slowed ? 4.8 : 3.8);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'siege-spitter', 6.0);
+    spawnPhase2Minion(a, b, s, helpers, 'siege-spitter', 9.0);
   }
 
   function stepSpireOvermind(a, s, dt, helpers) {
@@ -649,11 +649,11 @@ window.TriumphPlanetBosses = (() => {
       const d = Math.hypot(target.x - a.x, target.y - a.y);
       if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 14 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 150 : 120, b.phase === 2 ? 3 : 2, 1.2);
+        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 150 : 120, b.phase === 2 ? 2 : 1, 1.55);
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 6.0);
+    spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 7.5);
   }
 
   function stepFoundryJuggernaut(a, s, dt, helpers) {
@@ -666,15 +666,15 @@ window.TriumphPlanetBosses = (() => {
       if (d > 60) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 18 : 15) * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         if (b.phase === 2) {
-          pushRing(a, s, 'molten-smash', target.x, target.y, 72, 3, 1.2);
-          pushRing(a, s, 'molten-smash', a.x, a.y, 72, 3, 1.7);
+          pushRing(a, s, 'molten-smash', target.x, target.y, 72, 2, 1.55);
+          pushRing(a, s, 'molten-smash', a.x, a.y, 72, 2, 2.05);
         } else {
-          pushRing(a, s, 'molten-smash', target.x, target.y, 65, 3, 1.3);
+          pushRing(a, s, 'molten-smash', target.x, target.y, 65, 1, 1.65);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 6.0);
+    spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 7.5);
   }
 
   function stepDuneDreadnought(a, s, dt, helpers) {
@@ -688,12 +688,12 @@ window.TriumphPlanetBosses = (() => {
       if (s.t >= b.nextAttackAt) {
         const offsets = b.phase === 2 ? [-0.28, 0, 0.28] : [-0.22, 0.22];
         for (const off of offsets) {
-          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 230, b.phase === 2 ? 3 : 2, 1.0);
+          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 230, b.phase === 2 ? 2 : 1, 1.35);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'brood-courier', 6.5);
+    spawnPhase2Minion(a, b, s, helpers, 'brood-courier', 8.2);
   }
 
   function stepMireHydra(a, s, dt, helpers) {
@@ -709,14 +709,14 @@ window.TriumphPlanetBosses = (() => {
       const d = Math.hypot(target.x - a.x, target.y - a.y);
       if (d > 130) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 16 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'caustic-pool', target.x, target.y, 55, b.phase === 2 ? 3 : 2, 1.2);
+        pushRing(a, s, 'caustic-pool', target.x, target.y, 55, b.phase === 2 ? 2 : 1, 1.55);
         if (b.phase === 2) {
-          pushRing(a, s, 'caustic-pool', Math.max(40, Math.min(984, target.x + 48)), target.y, 55, 2, 1.5);
+          pushRing(a, s, 'caustic-pool', Math.max(40, Math.min(984, target.x + 48)), target.y, 55, 2, 1.85);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.3 : 4.1);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 5.5);
+    spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 7.0);
   }
 
   function stepCraterTyrant(a, s, dt, helpers) {
@@ -728,11 +728,11 @@ window.TriumphPlanetBosses = (() => {
       const d = Math.hypot(target.x - a.x, target.y - a.y);
       if (d > 70) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 17 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 125 : 95, b.phase === 2 ? 3 : 2, 1.2);
+        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 125 : 95, b.phase === 2 ? 2 : 1, 1.55);
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 6.0);
+    spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 7.5);
   }
 
   function stepSkySovereign(a, s, dt, helpers) {
@@ -767,10 +767,10 @@ window.TriumphPlanetBosses = (() => {
       b.leaping = true;
       b.leapStart = s.t;
       b.leapEnd = s.t + 0.7;
-      b.landAt = s.t + 1.1;
+      b.landAt = s.t + 1.45;
       b.targetAnchor = dest;
       b.untargetable = true;
-      pushRing(a, s, 'aerial-dive', dest.x, dest.y, 48, b.phase === 2 ? 3 : 2, 1.1);
+      pushRing(a, s, 'aerial-dive', dest.x, dest.y, 48, b.phase === 2 ? 2 : 1, 1.45);
       return;
     }
 
@@ -780,12 +780,12 @@ window.TriumphPlanetBosses = (() => {
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.3, a.angle + 0.3] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 210, b.phase === 2 ? 3 : 2, 1.0);
+          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 210, b.phase === 2 ? 2 : 1, 1.35);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.0 : 3.8);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 5.5);
+    spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 7.0);
   }
 
   function stepAshWarden(a, s, dt, helpers) {
@@ -797,14 +797,14 @@ window.TriumphPlanetBosses = (() => {
       const d = Math.hypot(target.x - a.x, target.y - a.y);
       if (d > 80) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 16 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 110 : 85, b.phase === 2 ? 3 : 2, 1.2);
+        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 110 : 85, b.phase === 2 ? 2 : 1, 1.55);
         if (b.phase === 2) {
-          pushRing(a, s, 'ash-nova', target.x, target.y, 70, 2, 1.6);
+          pushRing(a, s, 'ash-nova', target.x, target.y, 70, 2, 1.95);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 6.0);
+    spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 7.5);
   }
 
   function stepVoidHullBehemoth(a, s, dt, helpers) {
@@ -818,12 +818,12 @@ window.TriumphPlanetBosses = (() => {
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 220 : 200, b.phase === 2 ? 3 : 2, 1.1);
+          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 220 : 200, b.phase === 2 ? 2 : 1, 1.45);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, br => (br.minionsSpawned % 2 === 0 ? 'brace-beetle' : 'brood-courier'), 6.0);
+    spawnPhase2Minion(a, b, s, helpers, br => (br.minionsSpawned % 2 === 0 ? 'brace-beetle' : 'brood-courier'), 7.5);
   }
 
   const STEPPERS = {

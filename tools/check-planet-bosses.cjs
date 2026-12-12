@@ -41,11 +41,11 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   const easyColossus = b.pb.create('magma-colossus', 600, 400, { difficulty: 'veryeasy' });
   const normColossus = b.pb.create('magma-colossus', 600, 400, { difficulty: 'normal' });
   const normWeaver = b.pb.create('apex-canopy-weaver', 600, 400, { difficulty: 'normal' });
-  assert.equal(normCryo.hp, 110);
+  assert.equal(normCryo.hp, 75);
   assert(hardCryo.hp > normCryo.hp);
-  assert.equal(normColossus.hp, 130);
+  assert.equal(normColossus.hp, 88);
   assert(easyColossus.hp < normColossus.hp);
-  assert.equal(normWeaver.hp, 100);
+  assert.equal(normWeaver.hp, 68);
 }
 
 // 2. Cryo Matriarch: carapace 50% DR, Cryo-Rail shatter + 4.5s +50% vuln, frost cone telegraph, Phase 1->2
@@ -59,9 +59,9 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   b.s.humans = [sniper];
   b.s.aliens = [boss];
 
-  // Carapace reduces ordinary damage by 50%
+  // Carapace reduces ordinary damage by 30% (0.7x)
   b.f.damage(boss, 10, 1, { kind: 'projectile', dx: 1, dy: 0 });
-  assert.equal(boss.hp, 105, 'Glacial carapace reduces ordinary 10 dmg to 5');
+  assert.equal(boss.hp, 68, 'Glacial carapace reduces ordinary 10 dmg to 7');
 
   // Telegraphs 1.1s frost-shard cone
   b.f.update(0.3);
@@ -78,7 +78,7 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert.equal(boss.hp, hpAfterRail - 15, 'Shattered carapace opens +50% vulnerability window');
 
   // Drop below 50% HP -> Phase 2 double frost cones + capped broodlings
-  b.f.damage(boss, 30, 1, { kind: 'projectile', dx: 1, dy: 0 });
+  b.f.damage(boss, 15, 1, { kind: 'projectile', dx: 1, dy: 0 });
   assert(boss.alive && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5, 'Boss alive and <= 50% HP');
   boss.boss.nextAttackAt = b.s.t;
   boss.boss.nextMinionAt = b.s.t;
@@ -92,7 +92,7 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
 // 3. Magma Colossus: 1.4s lava slam (3 dmg), Cryo-Dome quench & chill, Cluster Charge 2x, Phase 2
 {
   const b = setup('custom-volcanic-forge-strike');
-  const boss = b.pb.create('magma-colossus', 600, 400, { nextAttackAt: 0.1, escortCap: 2 });
+  const boss = b.pb.create('magma-colossus', 600, 400, { nextAttackAt: 0.1, escortCap: 1 });
   const cooler = b.f.addTroop(52, 420, 400, 'cooling-trooper');
   const demo = b.f.addTroop(52, 380, 400, 'demolition-trooper');
   cooler.hp = 20;
@@ -112,7 +112,7 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   cooler.ability.readyAt = 0;
   assert(b.cs.triggerManual([cooler], b.s, { visible: b.f.visible, blocked: b.f.blocked, damage: b.f.damage, burst: b.f.burst }));
   assert(b.s.cryoDomes?.length > 0, 'Cryo-Dome deployed');
-  for (let i = 0; i < 32; i++) b.f.update(0.05);
+  for (let i = 0; i < 42; i++) b.f.update(0.05);
   assert.equal(cooler.hp, 20, 'Quenched lava slam deals 0 damage');
 
   // Demolition Mk-II Cluster Magma deals 2x armor-crack damage
@@ -122,7 +122,7 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert(beforeCluster - boss.hp >= 6, 'Cluster Charges deal 2x armor-crack damage to Magma Colossus');
 
   // Phase 2 transition spawns double slams and capped Brace Beetle escort
-  boss.hp = 60;
+  boss.hp = 40;
   boss.boss.nextAttackAt = b.s.t;
   boss.boss.nextMinionAt = b.s.t;
   b.s.cryoDomes = [];
@@ -164,7 +164,7 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert.equal(boss.boss.ambushProtected, false, 'Flare strips leap ambush protection');
 
   // Phase 2 transition spawns Signal Moth escort and faster 4.8s leap cadence
-  boss.hp = 40;
+  boss.hp = 30;
   for (let i = 0; i < 25; i++) b.f.update(0.05);
   assert.equal(boss.boss.phase, 2);
   assert(b.s.aliens.some(a => a.type === 'signal-moth'), 'Phase 2 spawns Signal Moth escort');

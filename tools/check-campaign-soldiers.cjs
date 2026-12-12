@@ -38,7 +38,7 @@ function setup(missionId = 'custom-jungle-canopy-recon') {
   const ally = b.f.addTroop(52, 440, 400, 'soldier');
   const tank = { x: 430, y: 420, type: 'tank', team: 'human', alive: true, hp: 5, cool: 100, order: 3 };
   b.s.humans = [medic, ally, tank];
-  assert.equal(medic.hp, 1);
+  assert.equal(medic.hp, 2);
   assert.equal(ally.hp, 1);
   assert(b.f.selectable(medic), 'Field Medic is selectable');
 
@@ -63,13 +63,13 @@ function setup(missionId = 'custom-jungle-canopy-recon') {
   assert(Math.abs(b.s.bullets[0].life - 165 / 290) < 1e-6);
 }
 
-// 2. Flamethrower Trooper: 1 HP, 145px piercing 45-deg flame cone (1.2s burn / 1.8s cool, 0.35s pulse) & fire immunity
+// 2. Flamethrower Trooper: 2 HP, 165px piercing 45-deg flame cone (1.2s burn / 1.2s cool, 0.25s pulse) & fire immunity
 {
   const b = setup('custom-undercity-tunnels-breach');
   const flamer = b.f.addTroop(52, 400, 400, 'flamethrower-trooper');
   flamer.cool = 0;
   b.s.humans = [flamer];
-  assert.equal(flamer.hp, 1);
+  assert.equal(flamer.hp, 2);
   assert(b.cs.isFireImmune(flamer), 'Flamethrower Trooper is fire immune');
 
   const bugA = { x: 470, y: 400, hp: 10, alive: true, type: 'soldier', team: 'alien', cool: 100, angle: Math.PI };
@@ -79,13 +79,13 @@ function setup(missionId = 'custom-jungle-canopy-recon') {
   assert.equal(bugA.hp, 9, 'Piercing flame cone hits front bug');
   assert.equal(bugB.hp, 9, 'Piercing flame cone hits behind-line bug in 45-deg arc');
 
-  // Verify 1.2s burn then 1.8s cooling cycle
-  for (let i = 0; i < 4; i++) {
-    b.s.t += 0.35;
+  // Verify 1.2s burn then 1.2s cooling cycle
+  for (let i = 0; i < 5; i++) {
+    b.s.t += 0.25;
     b.f.aimHuman(flamer, bugA, 0);
   }
-  assert.equal(flamer.flamer.start, null, 'Enters 1.8s cool cycle after 1.2s burn');
-  assert(flamer.flamer.readyAt > b.s.t + 1.5);
+  assert.equal(flamer.flamer.start, null, 'Enters 1.2s cool cycle after 1.2s burn');
+  assert(flamer.flamer.readyAt > b.s.t + 1.0);
 
   // Barrel explosion / s.fires immunity
   b.s.fires = [{ x: flamer.x, y: flamer.y, until: b.s.t + 4 }];
@@ -93,12 +93,12 @@ function setup(missionId = 'custom-jungle-canopy-recon') {
   assert.equal(flamer.alive, true, 'Immune to barrel fire');
 }
 
-// 3. Jetpack Infantry: 1 HP, 40 px/s, 160px dual SMG burst, 120px obstacle leap within y>=38, extraRoster opt-in
+// 3. Jetpack Infantry: 2 HP, 40 px/s, 185px dual SMG burst, 120px obstacle leap within y>=38, extraRoster opt-in
 {
   const b = setup('custom-snow-whiteout-signal');
   const jet = b.f.addTroop(52, 300, 400, 'jetpack-infantry');
   b.s.humans = [jet];
-  assert.equal(jet.hp, 1);
+  assert.equal(jet.hp, 2);
 
   // 40 px/s speed check
   b.f.move(jet, 1, 0, 1.0, 36);

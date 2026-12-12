@@ -256,4 +256,26 @@ for (const m1Id of ['custom-snow-whiteout-signal', 'custom-volcanic-forge-strike
   assert(!s.humans.some(u => u.veteran), `${m1Id}: M1 units not promoted`);
 }
 
-console.log('Passed Wave-1 campaign checks: all 6 M2/M3 missions x 5 difficulties, terrain passability/reachability, Mk-II veterans, custom enemies, Planet Bosses, objective/victory gates, restart resets, and M1 isolation.');
+// 4. Volcanic M2 opening-survivability regression check (TRI-112)
+{
+  b.doc.querySelector('#difficulty').value = 'normal';
+  api.loadCustomMission('custom-volcanic-fissure-bridges-m2');
+  const f = b.w.__fixture();
+  const s = f.state;
+  const startHumans = [...s.humans];
+  assert(startHumans.length > 0, 'Volcanic M2 spawns starting squad');
+  s.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  for (let i = 0; i < 40; i++) {
+    f.update(0.05);
+    const globs = s.siegeGlobs || [];
+    for (const g of globs) {
+      for (const u of startHumans) {
+        assert(Math.hypot(g.x - u.x, g.y - u.y) > (g.impactRadius || 26), 'No siegeGlob targets/impacts starting squad in first 2.0s');
+      }
+    }
+  }
+  assert(startHumans.every(u => u.alive && u.hp > 0), 'All Volcanic M2 starting squad members survive first 2.0s without player input');
+}
+
+console.log('Passed Wave-1 campaign checks: all 6 M2/M3 missions x 5 difficulties, terrain passability/reachability, Mk-II veterans, custom enemies, Planet Bosses, objective/victory gates, restart resets, M1 isolation, and Volcanic M2 opening survivability.');
