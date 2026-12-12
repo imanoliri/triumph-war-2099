@@ -1,0 +1,260 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const root = path.resolve(__dirname, '..');
+process.chdir(root);
+
+const dataCode = fs.readFileSync('src/campaign-menu-data.js', 'utf8');
+const menuCode = fs.readFileSync('src/campaign-menu.js', 'utf8');
+const html = fs.readFileSync('index.html', 'utf8');
+
+// 1. Verify index.html wiring & load order
+assert.ok(html.includes('<button id="open-menu"'), 'index.html includes #open-menu button');
+assert.ok(html.includes('<section id="campaign-shell"'), 'index.html includes #campaign-shell container');
+assert.ok(
+  html.indexOf('game.js') < html.indexOf('src/campaign-menu-data.js') &&
+  html.indexOf('src/campaign-menu-data.js') < html.indexOf('src/campaign-menu.js'),
+  'campaign-menu-data.js and campaign-menu.js load after game.js'
+);
+
+// 2. Load real recreation fixture + campaign menu modules
+const fixturePrefix = fs.readFileSync('tools/check-recreation.cjs', 'utf8').split('const api=sandbox.window.triumph')[0];
+const box = new Function('require', 'module', '__dirname', fixturePrefix + '\nreturn sandbox;')(require, {}, __dirname);
+
+function makeElement(tag, initial = {}) {
+  const listeners = new Map();
+  const attrs = new Map();
+  const children = [];
+  let _innerHTML = '';
+  return {
+    tagName: String(tag || 'DIV').toUpperCase(),
+    className: initial.className || '',
+    textContent: '',
+    hidden: false,
+    style: { cssText: '' },
+    value: initial.value || '',
+    disabled: false,
+    width: 256,
+    height: 192,
+    children,
+    set innerHTML(v) {
+      _innerHTML = String(v);
+      children.length = 0;
+    },
+    get innerHTML() {
+      return _innerHTML;
+    },
+    setAttribute(k, v) {
+      attrs.set(k, String(v));
+      if (k === 'data-planet-id') this.datasetPlanetId = String(v);
+      if (k === 'data-mission-id') this.datasetMissionId = String(v);
+      if (k === 'data-action') this.datasetAction = String(v);
+    },
+    getAttribute(k) {
+      return attrs.get(k) ?? null;
+    },
+    appendChild(c) {
+      children.push(c);
+      return c;
+    },
+    addEventListener(type, fn) {
+      const list = listeners.get(type) || [];
+      list.push(fn);
+      listeners.set(type, list);
+    },
+    click() {
+      this.onclick?.();
+      for (const fn of listeners.get('click') || []) fn({ target: this, preventDefault() {} });
+    },
+    getContext() {
+      const stats = { maskPixels: 0, arcs: [], strokes: 0 };
+      const state = {
+        fillStyle: '',
+        strokeStyle: '',
+        lineWidth: 1,
+        __radarStats: stats,
+        fillRect(x, y, w, h) {
+          if (w === 1 && h === 1) stats.maskPixels++;
+        },
+        strokeRect() {
+          stats.strokes++;
+        },
+        beginPath() {},
+        moveTo() {},
+        lineTo() {},
+        arc(x, y, r) {
+          stats.arcs.push({ x, y, r, color: state.fillStyle });
+        },
+        fill() {},
+        stroke() {}
+      };
+      return new Proxy(state, {
+        get: (o, k) => (k in o ? o[k] : () => {}),
+        set: (o, k, v) => ((o[k] = v), true)
+      });
+    }
+  };
+}
+
+const shell = makeElement('section', { hidden: true });
+shell.hidden = true;
+const openMenuBtn = makeElement('button');
+const origQuerySelector = box.document.querySelector;
+box.document.querySelector = id => (id === '#campaign-shell' ? shell : id === '#open-menu' ? openMenuBtn : origQuerySelector(id));
+box.document.createElement = tag => makeElement(tag);
+box.document.createElementNS = (ns, tag) => makeElement(tag);
+box.document.createTextNode = txt => ({ nodeType: 3, textContent: String(txt) });
+box.document.readyState = 'complete';
+box.window.__TRIUMPH_NO_AUTO_MENU = true;
+box.window.triumph = box.window.triumph;
+const captureListeners = new Map();
+const origWinAdd = box.window.addEventListener;
+box.window.addEventListener = (type, fn, useCapture) => {
+  if (useCapture) {
+    const arr = captureListeners.get(type) || [];
+    arr.push(fn);
+    captureListeners.set(type, arr);
+    return;
+  }
+  return origWinAdd?.(type, fn, useCapture);
+};
+
+vm.runInContext(dataCode, box);
+vm.runInContext(menuCode, box);
+
+const menuData = box.window.TriumphCampaignMenuData;
+const menuApi = box.window.TriumphCampaignMenu;
+const customList = box.window.TriumphCustomMissions.list;
+
+// 3. Verify 14 planets, zero orphan missions, zero duplicates, all artwork PNGs valid
+assert.equal(menuData.PLANETS.length, 14, 'Exactly 14 planets defined');
+assert.equal(menuData.PLANETS[0].id, 'khora-prime');
+assert.equal(menuData.PLANETS[0].name, 'Khora Prime');
+
+const expectedIds = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', ...customList.map(m => m.id)]);
+const mappedIds = [];
+for (const p of menuData.PLANETS) {
+  assert.ok(fs.existsSync(p.art), `Missing planet art PNG: ${p.art}`);
+  const hdr = fs.readFileSync(p.art).subarray(0, 8);
+  assert.ok(hdr.equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), `Valid PNG signature for ${p.art}`);
+  assert.ok(/^assets\/[\w./-]+\.png$/.test(p.art), `Allowlisted serve path for ${p.art}`);
+  assert.ok(p.missions.length >= 3, `${p.name} has at least 3 missions`);
+  for (const mid of p.missions) mappedIds.push(mid);
+}
+
+assert.equal(mappedIds.length, expectedIds.size, 'No duplicate mission mappings');
+for (const id of expectedIds) {
+  assert.ok(mappedIds.includes(id), `Mission mapped to a planet: ${id}`);
+}
+
+const bossIds = Object.keys(menuData.BOSS_DOSSIERS);
+assert.equal(bossIds.length, 13, 'All 13 Planet Bug Boss dossiers present');
+for (const bid of bossIds) {
+  const b = menuData.BOSS_DOSSIERS[bid];
+  assert.ok(fs.existsSync(b.image), `Missing boss portrait PNG: ${b.image}`);
+  const hdr = fs.readFileSync(b.image).subarray(0, 8);
+  assert.ok(hdr.equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), `Valid PNG signature for ${b.image}`);
+  assert.ok(/^assets\/[\w./-]+\.png$/.test(b.image), `Allowlisted serve path for ${b.image}`);
+  assert.ok(b.counterplay && b.counterplay.length > 10, `Counterplay tip present for ${bid}`);
+}
+
+// 4. Verify per-mission theme generation across all 55 missions
+const origThemes = Array.from({ length: 9 }, (_, i) => menuData.getMissionTheme(String(i)));
+assert.notEqual(origThemes[0].accent, origThemes[4].accent, 'Original Act I vs Act II distinct accent');
+assert.notEqual(origThemes[4].accent, origThemes[8].accent, 'Original Act II vs Act III distinct accent');
+assert.equal(origThemes[8].planet.id, 'khora-prime');
+
+for (const m of customList) {
+  const th = menuData.getMissionTheme(m.id);
+  assert.ok(th.title && th.accent && th.stageLabel && th.art, `Valid theme for ${m.id}`);
+  if (m.boss) {
+    assert.ok(th.boss && th.boss.image, `Boss theme resolves image for ${m.id}`);
+  }
+  if (/-m2$/.test(m.id)) {
+    assert.ok(th.veterans.length >= 2, `M2 mission lists Mk-II veteran abilities: ${m.id}`);
+  }
+}
+
+// 4b. Verify non-noop terrain radar mask pixel & objective marker drawing across original, terrainId & baseMapIndex missions
+for (const radarSpec of [
+  { id: '0', minPixels: 400, minArcs: 3 },
+  { id: '8', minPixels: 400, minArcs: 5 },
+  { id: 'custom-snow-ice-teeth-m3', minPixels: 400, minArcs: 4, expectBossColor: '#ff4d4d' },
+  { id: 'custom-base-last-convoy', minPixels: 400, minArcs: 3 },
+  { id: 'custom-flash-silent-return', minPixels: 400, minArcs: 4 }
+]) {
+  const radarCanvas = makeElement('canvas');
+  const ctx = radarCanvas.getContext('2d');
+  radarCanvas.getContext = () => ctx;
+  const isOrig = /^\d+$/.test(radarSpec.id);
+  const th = menuData.getMissionTheme(radarSpec.id, isOrig ? { baseMapIndex: box.window.ORIGINAL.maps[Number(radarSpec.id)].index } : {});
+  menuApi.renderRadarCanvas(radarCanvas, th);
+  assert.ok(ctx.__radarStats.maskPixels >= radarSpec.minPixels, `Expected >= ${radarSpec.minPixels} mask pixels on ${radarSpec.id}, got ${ctx.__radarStats.maskPixels}`);
+  assert.ok(ctx.__radarStats.arcs.length >= radarSpec.minArcs, `Expected >= ${radarSpec.minArcs} objective/unit markers on ${radarSpec.id}, got ${ctx.__radarStats.arcs.length}`);
+  if (radarSpec.expectBossColor) {
+    assert.ok(ctx.__radarStats.arcs.some(a => a.color === radarSpec.expectBossColor), `Boss marker plotted on ${radarSpec.id}`);
+  }
+}
+
+// 5. Exercise Concept A UI navigation + capture-phase keyboard isolation -> Khora Prime -> M9 Deploy + Snow -> M3 Boss Deploy + #open-menu toggle
+function findAll(node, pred, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (pred(node)) out.push(node);
+  for (const ch of node.children || []) findAll(ch, pred, out);
+  return out;
+}
+
+const ctrl = menuApi.init({ disablePolling: true });
+assert.equal(ctrl.getState().view, 'starmap', 'Starts on Concept A Star-Map landing view');
+assert.equal(shell.hidden, false, 'Star-Map is visible initially');
+
+const orbs = findAll(shell, n => n.datasetPlanetId === 'khora-prime');
+assert.equal(orbs.length, 1, 'Khora Prime orb rendered on Star-Map');
+const enterBtn = findAll(shell, n => n.datasetAction === 'enter-planet')[0];
+assert.ok(enterBtn, 'Enter planet CTA rendered');
+enterBtn.click();
+assert.equal(ctrl.getState().view, 'planet', 'Navigates to Khora Prime campaign hub');
+
+const m9Row = findAll(shell, n => n.datasetMissionId === '8')[0];
+assert.ok(m9Row, 'Crystal Chamber row present inside Khora Prime hub');
+m9Row.click();
+assert.equal(ctrl.getState().selectedMissionId, '8');
+const openBriefBtn = findAll(shell, n => n.datasetAction === 'open-briefing')[0];
+openBriefBtn.click();
+assert.equal(ctrl.getState().view, 'mission', 'Opens M9 bespoke main menu');
+const keyHandlers = captureListeners.get('keydown') || [];
+assert.ok(keyHandlers.length >= 1, 'Registers capture-phase keydown handler');
+let stopped = false;
+keyHandlers.forEach(fn => fn({ type: 'keydown', code: 'Enter', stopImmediatePropagation() { stopped = true; }, stopPropagation() {}, preventDefault() {} }));
+assert.equal(stopped, true, 'Capture keydown blocks bleed-through while #campaign-shell is visible');
+let escStopped = false;
+keyHandlers.forEach(fn => fn({ type: 'keydown', code: 'Escape', stopImmediatePropagation() { escStopped = true; }, stopPropagation() {}, preventDefault() {} }));
+assert.equal(escStopped, true, 'Escape captured while overlay open');
+assert.equal(ctrl.getState().view, 'planet', 'Escape navigates Mission -> Planet Hub');
+openBriefBtn.click();
+assert.equal(ctrl.getState().view, 'mission');
+const deployBtn = findAll(shell, n => n.datasetAction === 'deploy-mission')[0];
+deployBtn.click();
+assert.equal(shell.hidden, true, 'Deploying hides #campaign-shell');
+let postDeployStopped = false;
+keyHandlers.forEach(fn => fn({ type: 'keydown', code: 'KeyW', stopImmediatePropagation() { postDeployStopped = true; }, stopPropagation() {}, preventDefault() {} }));
+assert.equal(postDeployStopped, false, 'Capture guard passes keys through cleanly after deploy hides #campaign-shell');
+assert.equal(box.window.triumph.state().mission, 9, 'Deploys Mission 9 Crystal Chamber');
+assert.equal(box.window.triumph.state().mode, 'playing', 'Enters tactical playing mode on deploy');
+
+// Reopen via #open-menu button, enter Cryon (Snow) M3 Boss, deploy
+openMenuBtn.click();
+assert.equal(shell.hidden, false);
+assert.equal(ctrl.getState().view, 'starmap');
+ctrl.openMissionMenu('custom-snow-ice-teeth-m3');
+assert.equal(ctrl.getState().view, 'mission');
+const deployBossBtn = findAll(shell, n => n.datasetAction === 'deploy-mission')[0];
+deployBossBtn.click();
+assert.equal(shell.hidden, true);
+assert.equal(box.window.triumph.state().customId, 'custom-snow-ice-teeth-m3');
+assert.equal(box.window.triumph.state().mode, 'playing');
+
+console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss PNGs, 55/55 per-mission themes, live radar & deployment transitions.');

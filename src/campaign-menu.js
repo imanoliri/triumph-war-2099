@@ -1,0 +1,729 @@
+'use strict';
+// Concept A Orbital Sector Star-Map Landing Page, Planet Hubs & Per-Mission Main Menus.
+window.TriumphCampaignMenu = (() => {
+  const STORAGE_KEY = 'triumph_completed_missions_v1';
+  const CUSTOM_ENEMY_NAMES = Object.freeze({
+    'brace-beetle': 'Brace Beetle (Frontal Shield)',
+    'signal-moth': 'Signal Moth (Pack Coordinator)',
+    'siege-spitter': 'Siege Spitter (Artillery Glob)',
+    'tether-hunter': 'Tether Hunter (Snare Lash)',
+    'brood-courier': 'Brood Courier (Pad Runner)',
+    'echo-decoy': 'Echo Decoy (Hologram Split)'
+  });
+
+  function loadCompleted() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveCompleted(set) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+      }
+    } catch {
+      // Ignore storage failures under restrictive privacy settings.
+    }
+  }
+
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'className') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k === 'html') node.innerHTML = v;
+      else if (k === 'style') node.style.cssText = v;
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const child of children) {
+      if (child !== null && child !== undefined) node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+    }
+    return node;
+  }
+
+  function threatMeter(level) {
+    const boxes = [];
+    for (let i = 1; i <= 5; i++) {
+      boxes.push(el('span', { className: i <= level ? 'cm-pip cm-pip-on' : 'cm-pip' }));
+    }
+    return el('div', { className: 'cm-threat', 'aria-label': `Threat ${level} of 5` }, boxes);
+  }
+
+  function formatUnitName(type) {
+    return String(type).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function triggerControl(node) {
+    if (!node) return;
+    if (typeof node.click === 'function') node.click();
+    else if (typeof node.onclick === 'function') node.onclick();
+  }
+
+  function renderRadarCanvas(canvas, theme) {
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = 256;
+    const H = 192;
+    ctx.fillStyle = '#09100b';
+    ctx.fillRect(0, 0, W, H);
+
+    let maskB64 = null;
+    let custom = null;
+    const origMaps = window.ORIGINAL?.maps || [];
+    if (theme.kind === 'custom') {
+      custom = window.TriumphCustomMissions?.get(theme.id) || null;
+      if (custom?.terrainId && window.TriumphTerrains?.[custom.terrainId]?.mask) {
+        maskB64 = window.TriumphTerrains[custom.terrainId].mask;
+      } else if (typeof custom?.baseMapIndex === 'number') {
+        const mapped = origMaps.find(m => m && m.index === custom.baseMapIndex);
+        if (mapped?.mask) maskB64 = mapped.mask;
+      }
+    } else {
+      const m = origMaps[theme.level];
+      if (m?.mask) maskB64 = m.mask;
+    }
+
+    if (maskB64 && typeof atob === 'function') {
+      try {
+        const raw = atob(maskB64);
+        const step = 4;
+        ctx.fillStyle = theme.accentSoft || 'rgba(118,214,102,0.22)';
+        for (let py = 32; py < 768; py += step) {
+          for (let px = 0; px < 1024; px += step) {
+            const idx = py * 1024 + px;
+            const blocked = (raw.charCodeAt(idx >> 3) >> (idx & 7)) & 1;
+            if (!blocked) {
+              ctx.fillRect(Math.floor(px / 4), Math.floor(py / 4), 1, 1);
+            }
+          }
+        }
+      } catch {
+        // Fallback grid below if decode fails.
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(130, 175, 115, 0.16)';
+    ctx.lineWidth = 1;
+    for (let x = 32; x < W; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 24; y < H; y += 24) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    const plot = (pt, color, r = 3) => {
+      if (!pt) return;
+      const x = Array.isArray(pt) ? pt[0] : pt.x;
+      const y = Array.isArray(pt) ? pt[1] : pt.y;
+      if (typeof x !== 'number' || typeof y !== 'number') return;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x / 4, y / 4, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    if (custom) {
+      for (const n of custom.nests || []) plot(n, '#f5a641', 2.8);
+      for (const t of custom.terminals || []) plot(t, '#59e5ff', 3);
+      for (const h of custom.commanders || []) plot(h, '#7ef569', 2.4);
+      if (custom.objective?.rescueCrawlers) plot(custom.objective.rescueCrawlers, '#59e5ff', 4);
+      if (custom.objective?.rescueSoldiers?.extraction) plot(custom.objective.rescueSoldiers.extraction, '#59e5ff', 4);
+      if (custom.objective?.extractLivingGroundHumans) plot(custom.objective.extractLivingGroundHumans, '#59e5ff', 4);
+      if (custom.boss) plot(custom.boss, '#ff4d4d', 4.5);
+    } else if (origMaps[theme.level]?.instances) {
+      for (const inst of origMaps[theme.level].instances) {
+        if (!(inst.x > 10 && inst.x < 1015 && inst.y > 35 && inst.y < 756)) continue;
+        if (inst.object === 74) plot(inst, '#f5a641', 2.6);
+        else if ([257, 253, 436, 543, 544, 549, 550].includes(inst.object)) plot(inst, '#59e5ff', 2.8);
+        else if (inst.object === 99) plot(inst, '#cf7dff', 4);
+        else if ([51, 91, 100, 101, 52, 460, 532].includes(inst.object)) plot(inst, '#7ef569', 2.2);
+      }
+    }
+
+    ctx.strokeStyle = theme.accent || '#75d24c';
+    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+  }
+
+  function init(options = {}) {
+    const data = window.TriumphCampaignMenuData;
+    const shell = document.querySelector('#campaign-shell');
+    if (!data || !shell) return null;
+
+    const missionSelect = document.querySelector('#mission');
+    const difficultySelect = document.querySelector('#difficulty');
+    const startBtn = document.querySelector('#start');
+    const unitsBtn = document.querySelector('#units');
+    const optionsBtn = document.querySelector('#options');
+    const openMenuBtn = document.querySelector('#open-menu');
+    const gameCanvas = document.querySelector('#game');
+
+    const completed = loadCompleted();
+    const state = {
+      view: 'starmap',
+      selectedPlanetId: 'khora-prime',
+      selectedMissionId: '0',
+      hasDeployed: false
+    };
+
+    function markVictory(missionId) {
+      if (!missionId && missionId !== 0) return;
+      completed.add(String(missionId));
+      saveCompleted(completed);
+    }
+
+    function currentDiffValue() {
+      return difficultySelect?.value || 'normal';
+    }
+
+    function setDiffValue(val) {
+      if (!difficultySelect || difficultySelect.value === val) return;
+      difficultySelect.value = val;
+      difficultySelect.onchange?.({ target: difficultySelect });
+    }
+
+    function getOriginalBrief(level) {
+      const m = window.ORIGINAL?.maps?.[level];
+      if (!m?.briefing) return window.triumph?.missions?.[level]?.brief || '';
+      return m.briefing.filter(t => !t.startsWith('GOOD')).join(' ');
+    }
+
+    function planetCompletedCount(planet) {
+      return planet.missions.filter(id => completed.has(String(id))).length;
+    }
+
+    function buildHeader(subtitleText, rightControls = []) {
+      const diffSelect = el('select', { className: 'cm-select', 'aria-label': 'Campaign difficulty' }, [
+        ['veryeasy', 'Very easy'],
+        ['easy', 'Easy'],
+        ['normal', 'Normal'],
+        ['hard', 'Hard'],
+        ['veryhard', 'Very hard']
+      ].map(([v, label]) => el('option', { value: v, text: label, selected: currentDiffValue() === v })));
+      diffSelect.addEventListener('change', () => {
+        setDiffValue(diffSelect.value);
+        render();
+      });
+
+      const controls = [
+        el('label', { className: 'cm-inline-label' }, [
+          el('span', { text: 'DIFFICULTY' }),
+          diffSelect
+        ]),
+        el('button', { type: 'button', className: 'cm-btn', text: 'UNITS', onClick: () => triggerControl(unitsBtn) }),
+        el('button', { type: 'button', className: 'cm-btn', text: 'CONTROLS / AUDIO', onClick: () => triggerControl(optionsBtn) }),
+        ...rightControls
+      ];
+
+      if (state.hasDeployed) {
+        controls.push(el('button', {
+          type: 'button',
+          className: 'cm-btn cm-btn-ghost',
+          text: 'RETURN TO BATTLE',
+          onClick: () => close()
+        }));
+      }
+
+      return el('header', { className: 'cm-topbar' }, [
+        el('div', { className: 'cm-brand' }, [
+          el('h1', { className: 'cm-title', text: 'TRIUMPH! WAR 2099' }),
+          el('p', { className: 'cm-subtitle', text: subtitleText })
+        ]),
+        el('div', { className: 'cm-top-actions' }, controls)
+      ]);
+    }
+
+    function orbCoordinates(planet) {
+      if (planet.orbitRing === 'center') return { x: 50, y: 50, size: 96 };
+      const rad = (planet.angleDeg * Math.PI) / 180;
+      const rx = planet.orbitRing === 'inner' ? 27.5 : 43.0;
+      const ry = planet.orbitRing === 'inner' ? 29.0 : 42.5;
+      return {
+        x: 50 + Math.cos(rad) * rx,
+        y: 50 + Math.sin(rad) * ry,
+        size: planet.orbitRing === 'inner' ? 54 : 48
+      };
+    }
+
+    function renderStarMap() {
+      const planet = data.getPlanet(state.selectedPlanetId);
+      const done = planetCompletedCount(planet);
+      const header = buildHeader('PLANETARY COMMAND ATLAS · SELECT THEATER OF OPERATIONS');
+
+      const mapBox = el('div', { className: 'cm-starmap-canvas' });
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('class', 'cm-orbit-svg');
+      svg.setAttribute('aria-hidden', 'true');
+
+      for (const [rx, ry] of [[27.5, 29], [43, 42.5]]) {
+        const ring = document.createElementNS(svgNS, 'ellipse');
+        ring.setAttribute('cx', '50');
+        ring.setAttribute('cy', '50');
+        ring.setAttribute('rx', String(rx));
+        ring.setAttribute('ry', String(ry));
+        ring.setAttribute('class', 'cm-orbit-ring');
+        svg.appendChild(ring);
+      }
+
+      for (const p of data.PLANETS) {
+        if (p.id === 'khora-prime') continue;
+        const pt = orbCoordinates(p);
+        const line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', '50');
+        line.setAttribute('y1', '50');
+        line.setAttribute('x2', String(pt.x));
+        line.setAttribute('y2', String(pt.y));
+        line.setAttribute('class', p.id === planet.id ? 'cm-lane cm-lane-active' : 'cm-lane');
+        svg.appendChild(line);
+      }
+      mapBox.appendChild(svg);
+
+      for (const p of data.PLANETS) {
+        const pt = orbCoordinates(p);
+        const active = p.id === planet.id;
+        const pDone = planetCompletedCount(p);
+        const btn = el('button', {
+          type: 'button',
+          className: `cm-orb ${p.orbitRing === 'center' ? 'cm-orb-center' : ''} ${active ? 'cm-orb-selected' : ''}`,
+          style: `left:${pt.x}%;top:${pt.y}%;--orb-accent:${p.accent};--orb-size:${pt.size}px`,
+          'data-planet-id': p.id,
+          title: `${p.name} · ${p.biomeLabel}`,
+          onClick: () => {
+            if (state.selectedPlanetId === p.id && p.orbitRing !== 'center') {
+              openPlanet(p.id);
+              return;
+            }
+            state.selectedPlanetId = p.id;
+            render();
+          },
+          onDblClick: () => openPlanet(p.id)
+        }, [
+          el('span', {
+            className: 'cm-orb-sphere',
+            style: `background-image:url('${p.art}')`
+          }),
+          el('span', { className: 'cm-orb-label' }, [
+            el('strong', { text: p.name.toUpperCase() }),
+            el('small', { text: p.id === 'khora-prime' ? `ORIGINAL · 9 + 2 (${pDone}/${p.missions.length})` : `${p.biomeLabel} (${pDone}/${p.missions.length})` })
+          ])
+        ]);
+        mapBox.appendChild(btn);
+      }
+
+      const quickStrip = el('div', { className: 'cm-quick-strip', role: 'list' }, data.PLANETS.map(p =>
+        el('button', {
+          type: 'button',
+          className: p.id === planet.id ? 'cm-chip cm-chip-active' : 'cm-chip',
+          style: `--chip-accent:${p.accent}`,
+          onClick: () => {
+            state.selectedPlanetId = p.id;
+            render();
+          }
+        }, [el('span', { text: p.name })])
+      ));
+
+      const intelPanel = el('aside', {
+        className: 'cm-intel-panel',
+        style: `--mission-accent:${planet.accent}`
+      }, [
+        el('div', { className: 'cm-intel-head' }, [
+          el('div', {}, [
+            el('span', { className: 'cm-eyebrow', text: planet.classification }),
+            el('h2', { text: planet.name.toUpperCase() }),
+            el('p', { className: 'cm-muted', text: `${planet.biomeLabel} · ${planet.subtitle}` })
+          ]),
+          el('span', { className: 'cm-badge', text: `${done}/${planet.missions.length} CLEAR` })
+        ]),
+        el('div', { className: 'cm-hero-frame' }, [
+          el('img', { src: planet.art, alt: `${planet.name} key art` })
+        ]),
+        el('p', { className: 'cm-desc', text: planet.description }),
+        el('div', { className: 'cm-kv' }, [
+          el('span', { text: 'THREAT RATING' }),
+          threatMeter(planet.threat)
+        ]),
+        el('div', { className: 'cm-kv-col' }, [
+          el('span', { className: 'cm-kv-label', text: 'AUTHORIZED SQUAD ROSTER' }),
+          el('div', { className: 'cm-pill-row' }, planet.roster.map(r => el('span', { className: 'cm-pill', text: formatUnitName(r) })))
+        ]),
+        el('div', { className: 'cm-intel-actions' }, [
+          el('button', {
+            type: 'button',
+            className: 'cm-btn cm-btn-primary',
+            'data-action': 'enter-planet',
+            text: `ENTER ${planet.name.toUpperCase()} (${planet.missions.length} MISSIONS) →`,
+            onClick: () => openPlanet(planet.id)
+          })
+        ])
+      ]);
+
+      return el('div', { className: 'cm-frame' }, [
+        header,
+        el('div', { className: 'cm-starmap-grid' }, [
+          el('div', { className: 'cm-starmap-left' }, [mapBox, quickStrip]),
+          intelPanel
+        ])
+      ]);
+    }
+
+    function buildThemeForMission(id) {
+      const mNum = Number(id);
+      const isOrig = Number.isInteger(mNum) && String(mNum) === String(id);
+      return data.getMissionTheme(id, isOrig
+        ? { originalBrief: getOriginalBrief(mNum), baseMapIndex: window.ORIGINAL?.maps?.[mNum]?.index }
+        : {});
+    }
+
+    function renderPlanetHub() {
+      const planet = data.getPlanet(state.selectedPlanetId);
+      if (!planet.missions.includes(state.selectedMissionId)) {
+        state.selectedMissionId = planet.missions[0];
+      }
+      const done = planetCompletedCount(planet);
+      const header = buildHeader(`${planet.name.toUpperCase()} // ${planet.biomeLabel.toUpperCase()} CAMPAIGN HUB`, [
+        el('button', {
+          type: 'button',
+          className: 'cm-btn',
+          text: '← STAR-MAP',
+          onClick: () => {
+            state.view = 'starmap';
+            render();
+          }
+        })
+      ]);
+
+      const leftCol = el('div', { className: 'cm-hub-hero', style: `--mission-accent:${planet.accent}` }, [
+        el('div', { className: 'cm-hero-frame cm-hero-tall' }, [
+          el('img', { src: planet.art, alt: `${planet.name} key art` }),
+          el('div', { className: 'cm-hero-caption' }, [
+            el('span', { className: 'cm-eyebrow', text: planet.classification }),
+            el('h2', { text: planet.name.toUpperCase() }),
+            el('span', { className: 'cm-badge', text: `${planet.missions.length} OPERATIONS · ${done} CLEARED` })
+          ])
+        ]),
+        el('p', { className: 'cm-desc', text: planet.description }),
+        el('div', { className: 'cm-pill-row' }, planet.roster.map(r => el('span', { className: 'cm-pill', text: formatUnitName(r) })))
+      ]);
+
+      const missionCards = planet.missions.map(mid => {
+        const theme = buildThemeForMission(mid);
+        const isSel = String(mid) === String(state.selectedMissionId);
+        const isClear = completed.has(String(mid));
+        return el('button', {
+          type: 'button',
+          className: `cm-mission-row ${isSel ? 'cm-mission-row-active' : ''}`,
+          style: `--mission-accent:${theme.accent}`,
+          'data-mission-id': String(mid),
+          onClick: () => {
+            state.selectedMissionId = String(mid);
+            render();
+          },
+          onDblClick: () => openMissionMenu(String(mid))
+        }, [
+          el('span', { className: 'cm-mission-code', text: theme.code }),
+          el('span', { className: 'cm-mission-main' }, [
+            el('strong', { text: theme.title }),
+            el('small', { text: theme.stageLabel })
+          ]),
+          el('span', { className: isClear ? 'cm-status cm-status-done' : 'cm-status', text: isClear ? 'COMPLETED ✓' : theme.boss ? 'BOSS ☠' : 'READY' })
+        ]);
+      });
+
+      const rightCol = el('div', { className: 'cm-hub-track' }, [
+        el('div', { className: 'cm-track-list' }, missionCards)
+      ]);
+
+      const selectedTheme = buildThemeForMission(state.selectedMissionId);
+      const footer = el('footer', { className: 'cm-footer' }, [
+        el('button', {
+          type: 'button',
+          className: 'cm-btn',
+          text: '← BACK TO PLANETS',
+          onClick: () => {
+            state.view = 'starmap';
+            render();
+          }
+        }),
+        el('span', { className: 'cm-footer-note', text: `Selected: ${selectedTheme.code} · ${selectedTheme.title}` }),
+        el('button', {
+          type: 'button',
+          className: 'cm-btn cm-btn-primary',
+          'data-action': 'open-briefing',
+          text: 'OPEN MISSION BRIEFING →',
+          onClick: () => openMissionMenu(state.selectedMissionId)
+        })
+      ]);
+
+      return el('div', { className: 'cm-frame' }, [
+        header,
+        el('div', { className: 'cm-hub-grid' }, [leftCol, rightCol]),
+        footer
+      ]);
+    }
+
+    function renderMissionMenu() {
+      const theme = buildThemeForMission(state.selectedMissionId);
+      const planet = theme.planet;
+      const diff = currentDiffValue();
+      const customResolved = theme.kind === 'custom' ? window.TriumphCustomMissions?.resolve(theme.id, diff) : null;
+      const briefText = customResolved?.brief || theme.brief;
+
+      const header = buildHeader(`${planet.name.toUpperCase()} // ${theme.stageLabel}`, [
+        el('button', {
+          type: 'button',
+          className: 'cm-btn',
+          text: `← ${planet.name.toUpperCase()}`,
+          onClick: () => {
+            state.view = 'planet';
+            render();
+          }
+        })
+      ]);
+
+      const banner = el('div', { className: 'cm-mission-banner', style: `--mission-accent:${theme.accent}` }, [
+        el('div', {}, [
+          el('span', { className: 'cm-eyebrow', text: `${theme.sector} · MISSION ${theme.code}` }),
+          el('h2', { text: theme.title }),
+          el('div', { className: 'cm-pill-row' }, theme.badges.map(b => el('span', { className: 'cm-pill cm-pill-accent', text: b })))
+        ]),
+        el('div', { className: 'cm-banner-meta' }, [
+          el('span', { className: 'cm-stage-pill', text: theme.stageLabel }),
+          threatMeter(theme.threat)
+        ])
+      ]);
+
+      const visualCard = theme.boss
+        ? el('div', { className: 'cm-dossier cm-dossier-boss' }, [
+          el('div', { className: 'cm-dossier-tag', text: `⚠ BOSS WARNING · THREAT: ${theme.boss.threat}` }),
+          el('div', { className: 'cm-hero-frame' }, [
+            el('img', { src: theme.boss.image, alt: `${theme.boss.name} boss portrait` })
+          ]),
+          el('h3', { text: theme.boss.name.toUpperCase() }),
+          el('p', { className: 'cm-muted', text: theme.boss.traits }),
+          el('p', { className: 'cm-counterplay', text: `COUNTERPLAY: ${theme.boss.counterplay}` })
+        ])
+        : el('div', { className: 'cm-dossier' }, [
+          el('div', { className: 'cm-dossier-tag', text: `THEATER VISUAL // ${planet.biomeLabel.toUpperCase()}` }),
+          el('div', { className: 'cm-hero-frame' }, [
+            el('img', { src: theme.art, alt: `${theme.title} backdrop` })
+          ]),
+          el('h3', { text: `${planet.name.toUpperCase()} · ${theme.stageLabel}` }),
+          theme.customEnemies.length
+            ? el('div', { className: 'cm-pill-row' }, theme.customEnemies.map(ce => el('span', { className: 'cm-pill cm-pill-warn', text: CUSTOM_ENEMY_NAMES[ce] || formatUnitName(ce) })))
+            : el('p', { className: 'cm-muted', text: theme.tips })
+        ]);
+
+      const radarCanvas = el('canvas', {
+        className: 'cm-radar-canvas',
+        width: '256',
+        height: '192',
+        'aria-label': 'Mission tactical radar preview'
+      });
+      renderRadarCanvas(radarCanvas, theme);
+
+      const intelCard = el('div', { className: 'cm-dossier' }, [
+        el('div', { className: 'cm-dossier-tag', text: 'LIVE TERRAIN RADAR · OBJECTIVES' }),
+        radarCanvas,
+        el('div', { className: 'cm-radar-legend' }, [
+          el('span', { className: 'cm-leg-human', text: '● SQUAD' }),
+          el('span', { className: 'cm-leg-term', text: '● RELAY/EXIT' }),
+          el('span', { className: 'cm-leg-nest', text: '● NEST' }),
+          theme.boss ? el('span', { className: 'cm-leg-boss', text: '● BOSS' }) : null
+        ]),
+        theme.veterans.length
+          ? el('div', { className: 'cm-kv-col' }, [
+            el('span', { className: 'cm-kv-label', text: 'MK-II VETERAN ABILITIES (KEY Q / SPECIAL)' }),
+            el('div', { className: 'cm-pill-row' }, theme.veterans.map(v => el('span', { className: 'cm-pill cm-pill-gold', text: v.label })))
+          ])
+          : el('div', { className: 'cm-kv-col' }, [
+            el('span', { className: 'cm-kv-label', text: 'COMMAND BRIEFING' }),
+            el('p', { className: 'cm-desc', text: briefText })
+          ])
+      ]);
+
+      const fullBriefBox = el('div', { className: 'cm-brief-strip' }, [
+        el('p', { text: briefText }),
+        theme.veterans.length && theme.boss ? el('p', { className: 'cm-muted', text: `Tactical Tip: ${theme.boss.counterplay}` }) : null
+      ]);
+
+      const footer = el('footer', { className: 'cm-footer' }, [
+        el('button', {
+          type: 'button',
+          className: 'cm-btn',
+          text: `← ${planet.name.toUpperCase()} MISSIONS`,
+          onClick: () => {
+            state.view = 'planet';
+            render();
+          }
+        }),
+        el('button', {
+          type: 'button',
+          className: 'cm-btn',
+          text: 'STAR-MAP',
+          onClick: () => {
+            state.view = 'starmap';
+            render();
+          }
+        }),
+        el('button', {
+          type: 'button',
+          className: 'cm-btn cm-btn-primary cm-deploy-btn',
+          'data-action': 'deploy-mission',
+          text: 'DEPLOY IN TACTICAL MODE ▶',
+          onClick: () => deploySelected()
+        })
+      ]);
+
+      return el('div', { className: 'cm-frame', style: `--mission-accent:${theme.accent};--mission-soft:${theme.accentSoft}` }, [
+        header,
+        banner,
+        el('div', { className: 'cm-mission-grid' }, [visualCard, intelCard]),
+        fullBriefBox,
+        footer
+      ]);
+    }
+
+    function render() {
+      shell.innerHTML = '';
+      if (state.view === 'starmap') shell.appendChild(renderStarMap());
+      else if (state.view === 'planet') shell.appendChild(renderPlanetHub());
+      else shell.appendChild(renderMissionMenu());
+    }
+
+    function openStarMap() {
+      state.view = 'starmap';
+      shell.hidden = false;
+      render();
+    }
+
+    function openPlanet(planetId) {
+      const planet = data.getPlanet(planetId);
+      state.selectedPlanetId = planet.id;
+      if (!planet.missions.includes(state.selectedMissionId)) {
+        state.selectedMissionId = planet.missions[0];
+      }
+      state.view = 'planet';
+      shell.hidden = false;
+      render();
+    }
+
+    function openMissionMenu(missionId) {
+      const id = String(missionId ?? state.selectedMissionId);
+      const planet = data.getPlanetForMission(id);
+      state.selectedPlanetId = planet.id;
+      state.selectedMissionId = id;
+      state.view = 'mission';
+      shell.hidden = false;
+      render();
+    }
+
+    function deploySelected() {
+      const id = String(state.selectedMissionId);
+      if (missionSelect) missionSelect.value = id;
+      if (window.TriumphCustomMissions?.get(id)) {
+        window.triumph?.loadCustomMission(id);
+      } else {
+        window.triumph?.loadMission(Number(id) + 1);
+      }
+      state.hasDeployed = true;
+      close();
+      if (window.triumph?.state?.().mode === 'briefing') {
+        triggerControl(startBtn);
+      }
+      gameCanvas?.focus?.();
+    }
+
+    function close() {
+      shell.hidden = true;
+    }
+
+    openMenuBtn?.addEventListener?.('click', () => {
+      if (shell.hidden) openStarMap();
+      else if (state.hasDeployed) close();
+    });
+
+    if (typeof startBtn?.addEventListener === 'function') {
+      startBtn.addEventListener('click', () => {
+        state.hasDeployed = true;
+        close();
+      });
+    } else if (startBtn && typeof startBtn.onclick === 'function') {
+      const prevStart = startBtn.onclick;
+      startBtn.onclick = (...args) => {
+        state.hasDeployed = true;
+        close();
+        return prevStart.apply(startBtn, args);
+      };
+    }
+
+    function anyDialogOpen() {
+      return ['#controls', '#unit-guide', '#reinforcement-menu'].some(sel => Boolean(document.querySelector(sel)?.open));
+    }
+
+    function onMenuKey(e) {
+      if (shell.hidden || anyDialogOpen()) return;
+      e.stopImmediatePropagation?.();
+      e.stopPropagation?.();
+      if (e.type === 'keydown' && e.code === 'Escape') {
+        e.preventDefault?.();
+        if (state.view === 'mission') {
+          state.view = 'planet';
+          render();
+        } else if (state.view === 'planet') {
+          state.view = 'starmap';
+          render();
+        } else if (state.hasDeployed) {
+          close();
+        }
+      }
+    }
+
+    window.addEventListener?.('keydown', onMenuKey, true);
+    window.addEventListener?.('keyup', onMenuKey, true);
+
+    if (typeof window.setInterval === 'function' && !options.disablePolling) {
+      window.setInterval(() => {
+        const st = window.triumph?.state?.();
+        if (!st) return;
+        if (st.mode === 'victory') {
+          const activeId = st.customId || (typeof st.mission === 'number' ? String(st.mission - 1) : null);
+          if (activeId && !completed.has(activeId)) {
+            markVictory(activeId);
+          }
+        }
+      }, 600);
+    }
+
+    if (!options.startHidden) {
+      openStarMap();
+    }
+
+    return {
+      openStarMap,
+      openPlanet,
+      openMissionMenu,
+      deploySelected,
+      close,
+      markVictory,
+      getState: () => ({ ...state, completed: [...completed], hidden: shell.hidden })
+    };
+  }
+
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.__TRIUMPH_NO_AUTO_MENU) {
+    if (document.readyState === 'loading') {
+      window.addEventListener?.('DOMContentLoaded', () => init());
+    } else {
+      init();
+    }
+  }
+
+  return Object.freeze({ init, renderRadarCanvas });
+})();
