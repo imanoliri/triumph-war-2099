@@ -1949,10 +1949,17 @@
       "id": "TRI-114",
       "title": "Add unique soundtracks for all remaining planets and wire per-planet auto-selection",
       "task": "docs/tasks/per-planet-soundtracks.md",
-      "status": "Ready",
-      "reason": "User requested per-planet soundtracks on 2026-12-12",
+      "status": "Done",
+      "reason": "Acceptance reviewed; 7 new planet tracks (15 themes), per-planet auto-selection, ORIGINAL_MUSIC SHA256 invariance, check-music.cjs and dev.cjs test exit 0 verified; fidelity-auditor APPROVED",
       "questions": [],
-      "approval": "User requested per-planet soundtracks on 2026-12-12"
+      "approval": "User requested per-planet soundtracks on 2026-12-12",
+      "branch": "feature/per-planet-soundtracks",
+      "completion": {
+        "evidence": "Acceptance reviewed; 7 new planet tracks (15 themes), per-planet auto-selection, ORIGINAL_MUSIC SHA256 invariance, check-music.cjs and dev.cjs test exit 0 verified; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "0780d4701d7defbf5cca9a2ef6509f871d109e90",
+        "squashCommit": "86bd73d8ec30910ab0e0312f7da27759f1ee36d8"
+      }
     }
   ],
   "events": [
@@ -7531,6 +7538,36 @@
       "details": [
         "Ready",
         "User requested per-planet soundtracks on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T20:28:52.575Z",
+      "command": "dispatch",
+      "ticket": "TRI-114",
+      "details": [
+        "../triumph-war-2099-tri-114",
+        "d63de12f-065f-4e84-acd2-621783bb36f9"
+      ]
+    },
+    {
+      "at": "2026-12-12T20:50:00.744Z",
+      "command": "move",
+      "ticket": "TRI-114",
+      "details": [
+        "Review",
+        "Worker commit 0780d47; fidelity-auditor APPROVED; check-music.cjs and node tools/dev.cjs test passed exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T20:50:18.317Z",
+      "command": "move",
+      "ticket": "TRI-114",
+      "details": [
+        "Done",
+        "Acceptance reviewed; 7 new planet tracks (15 themes), per-planet auto-selection, ORIGINAL_MUSIC SHA256 invariance, check-music.cjs and dev.cjs test exit 0 verified; fidelity-auditor APPROVED",
+        "fidelity-auditor",
+        "86bd73d8ec30910ab0e0312f7da27759f1ee36d8",
+        "0780d4701d7defbf5cca9a2ef6509f871d109e90"
       ]
     }
   ]
