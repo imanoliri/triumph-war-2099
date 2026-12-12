@@ -1928,6 +1928,15 @@
         "reviewedImplementationCommit": "773dd045db498b64b73019bbab3e47b0dfbef9a1",
         "squashCommit": "172571bbd4ddc7fcac5cd2ce9617f2c9d795e428"
       }
+    },
+    {
+      "id": "TRI-113",
+      "title": "Add painted portraits, dossiers, and upgraded pixel art for new enemy bugs",
+      "task": "docs/tasks/enemy-bug-portraits-and-pixel-art.md",
+      "status": "Ready",
+      "reason": "User requested painted enemy bug portraits and upgraded in-battle pixel art on 2026-12-12",
+      "questions": [],
+      "approval": "User requested painted enemy bug portraits and upgraded in-battle pixel art on 2026-12-12"
     }
   ],
   "events": [
@@ -7438,6 +7447,25 @@
         "fidelity-auditor",
         "172571bbd4ddc7fcac5cd2ce9617f2c9d795e428",
         "773dd045db498b64b73019bbab3e47b0dfbef9a1"
+      ]
+    },
+    {
+      "at": "2026-12-12T17:48:50.535Z",
+      "command": "create",
+      "ticket": "TRI-113",
+      "details": [
+        "enemy-bug-portraits-and-pixel-art",
+        "Add painted portraits, dossiers, and upgraded pixel art for new enemy bugs",
+        "Generate 8 boss/trooper-style painted portraits under assets/menu/enemies/, add Enemy Bug dossiers to menus and Units guide, and upgrade in-battle pixel art for all 6 custom enemies and desert-worm"
+      ]
+    },
+    {
+      "at": "2026-12-12T17:48:59.451Z",
+      "command": "move",
+      "ticket": "TRI-113",
+      "details": [
+        "Ready",
+        "User requested painted enemy bug portraits and upgraded in-battle pixel art on 2026-12-12"
       ]
     }
   ]
