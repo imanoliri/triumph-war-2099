@@ -1997,10 +1997,16 @@
       "id": "TRI-117",
       "title": "Rebalance Abyssal Leviathan, ensure all 27 Mk-II trooper abilities auto-trigger reliably, and shorten Shield Trooper attack range to 115px",
       "task": "docs/tasks/abyssal-leviathan-auto-abilities-and-shield-range.md",
-      "status": "Ready",
-      "reason": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12",
+      "status": "In progress",
+      "reason": "Dispatched approved ticket",
       "questions": [],
-      "approval": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12"
+      "approval": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12",
+      "worker": {
+        "id": "gameplay-engineer-tri117",
+        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-117",
+        "branch": "fix/abyssal-leviathan-auto-abilities-and-shield-range"
+      },
+      "branch": "fix/abyssal-leviathan-auto-abilities-and-shield-range"
     }
   ],
   "events": [
@@ -7726,6 +7732,15 @@
       "details": [
         "Ready",
         "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:33:04.248Z",
+      "command": "dispatch",
+      "ticket": "TRI-117",
+      "details": [
+        "../triumph-war-2099-tri-117",
+        "gameplay-engineer-tri117"
       ]
     }
   ]
