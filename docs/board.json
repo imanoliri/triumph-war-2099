@@ -1981,8 +1981,8 @@
       "id": "TRI-116",
       "title": "Add in-battle unit click inspector and louder music mix with Master/Music/SFX audio controls",
       "task": "docs/tasks/battle-unit-inspector-and-audio-controls.md",
-      "status": "In progress",
-      "reason": "Dispatched approved ticket",
+      "status": "Review",
+      "reason": "Worker commit 83d1b43; fidelity-auditor static audit clean; check-input.cjs, check-music.cjs, check-battle-inspector.cjs, check-rendering.cjs, check-campaign-menu.cjs, dev.cjs test exit 0",
       "questions": [],
       "approval": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12",
       "worker": {
@@ -7676,6 +7676,15 @@
       "details": [
         "../triumph-war-2099-tri-116",
         "gameplay-engineer-tri116"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:32:29.423Z",
+      "command": "move",
+      "ticket": "TRI-116",
+      "details": [
+        "Review",
+        "Worker commit 83d1b43; fidelity-auditor static audit clean; check-input.cjs, check-music.cjs, check-battle-inspector.cjs, check-rendering.cjs, check-campaign-menu.cjs, dev.cjs test exit 0"
       ]
     }
   ]
