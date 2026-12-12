@@ -1885,16 +1885,17 @@
       "id": "TRI-110",
       "title": "Fix Star-Map and campaign menu sizing",
       "task": "docs/tasks/starmap-menu-sizing-fix.md",
-      "status": "Review",
-      "reason": "Worker commit 0d6e08b; fidelity-auditor APPROVED; targeted checks passed exit 0",
+      "status": "Done",
+      "reason": "Acceptance reviewed; CSS specificity and SVG preserveAspectRatio fixed; fidelity-auditor APPROVED; targeted checks exit 0",
       "questions": [],
       "approval": "User reported PC Star-Map sizing/hidden buttons bug on 2026-12-12",
-      "worker": {
-        "id": "304297c2-6cca-4d5c-9e7b-4cd099f49e2b",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-110",
-        "branch": "fix/starmap-menu-sizing-fix"
-      },
-      "branch": "fix/starmap-menu-sizing-fix"
+      "branch": "fix/starmap-menu-sizing-fix",
+      "completion": {
+        "evidence": "Acceptance reviewed; CSS specificity and SVG preserveAspectRatio fixed; fidelity-auditor APPROVED; targeted checks exit 0",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "0d6e08b40ab24085dd727685e04f1c460b45fe49",
+        "squashCommit": "cac5344fd6fac39f7699e85cd176e84ed6ac31a3"
+      }
     },
     {
       "id": "TRI-111",
@@ -7342,6 +7343,18 @@
       "details": [
         "Review",
         "Worker commit 0d6e08b; fidelity-auditor APPROVED; targeted checks passed exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:33:56.056Z",
+      "command": "move",
+      "ticket": "TRI-110",
+      "details": [
+        "Done",
+        "Acceptance reviewed; CSS specificity and SVG preserveAspectRatio fixed; fidelity-auditor APPROVED; targeted checks exit 0",
+        "fidelity-auditor",
+        "cac5344fd6fac39f7699e85cd176e84ed6ac31a3",
+        "0d6e08b40ab24085dd727685e04f1c460b45fe49"
       ]
     }
   ]

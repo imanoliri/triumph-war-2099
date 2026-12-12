@@ -12,7 +12,7 @@ Eliminate the CSS cascade bug where `section span{flex:1;min-width:260px}` stret
 - [x] `style.css` scopes the toolbar `section` and `section span` rules (`main > section:not(.campaign-shell)`) and explicitly resets `.campaign-shell span{flex:initial;min-width:0}` so menu spans never stretch to `260px`.
 - [x] `src/campaign-menu.js` and `style.css` render all 14 planet orbs, orbital rings, labels, quick-select chips, and intel panel cleanly within a `1280x920` desktop window without hidden or overlapping buttons (orbital coordinates, SVG rings, and CSS constraints verified in Node VM; live `1280x920` browser visual check will follow post-merge).
 - [x] `tools/check-campaign-menu.cjs` includes regression assertions against unscoped `section span` cascade leaks and verifies `.campaign-shell span` reset.
-- [ ] `node tools/dev.cjs test` passes (`exit 0`, verified) and `fidelity-auditor` approves (pending review).
+- [x] `node tools/dev.cjs test` passes (`exit 0`, verified on `b9f2a26`; targeted suite passed on `0d6e08b`) and `fidelity-auditor` approves (`APPROVED`).
 
 ## Scope and decisions
 
