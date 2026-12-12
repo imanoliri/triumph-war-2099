@@ -1960,6 +1960,15 @@
         "reviewedImplementationCommit": "0780d4701d7defbf5cca9a2ef6509f871d109e90",
         "squashCommit": "86bd73d8ec30910ab0e0312f7da27759f1ee36d8"
       }
+    },
+    {
+      "id": "TRI-115",
+      "title": "Add live combat demo animations for all trooper and enemy types",
+      "task": "docs/tasks/unit-combat-demo-animations.md",
+      "status": "Ready",
+      "reason": "User requested live combat demo animations for all troopers and enemies on 2026-12-12",
+      "questions": [],
+      "approval": "User requested live combat demo animations for all troopers and enemies on 2026-12-12"
     }
   ],
   "events": [
@@ -7568,6 +7577,25 @@
         "fidelity-auditor",
         "86bd73d8ec30910ab0e0312f7da27759f1ee36d8",
         "0780d4701d7defbf5cca9a2ef6509f871d109e90"
+      ]
+    },
+    {
+      "at": "2026-12-12T21:15:29.427Z",
+      "command": "create",
+      "ticket": "TRI-115",
+      "details": [
+        "unit-combat-demo-animations",
+        "Add live combat demo animations for all trooper and enemy types",
+        "Build deterministic looping tactical combat demo canvas player (src/unit-demos.js) covering all 35 troopers and 10 enemies (8 new/variant + 2 classic Krate bugs) fighting opponents, wire auto-playing inline demos in Planet Hub and Mission Briefing plus on-demand demos in Units Field Manual, and verify via tests"
+      ]
+    },
+    {
+      "at": "2026-12-12T21:15:37.610Z",
+      "command": "move",
+      "ticket": "TRI-115",
+      "details": [
+        "Ready",
+        "User requested live combat demo animations for all troopers and enemies on 2026-12-12"
       ]
     }
   ]
