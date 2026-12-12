@@ -59,6 +59,29 @@ window.TriumphCampaignMenu = (() => {
     return String(type).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   }
 
+  function buildDemoWrap(unitId, titleText = null) {
+    const demos = window.TriumphUnitDemos;
+    if (!demos?.hasDemo?.(unitId)) return null;
+    const canvas = el('canvas', {
+      className: 'cm-demo-canvas',
+      width: '288',
+      height: '128',
+      'data-demo-unit': unitId,
+      'aria-label': `${titleText || unitId} combat demo`
+    });
+    const wrap = el('div', { className: 'cm-demo-wrap' }, [
+      el('div', { className: 'cm-demo-head' }, [
+        el('span', {
+          className: 'cm-demo-label',
+          text: titleText ? `${titleText} · LIVE COMBAT DEMO · CLICK TO PAUSE` : 'LIVE COMBAT DEMO · CLICK TO PAUSE'
+        })
+      ]),
+      canvas
+    ]);
+    demos.mount(canvas, unitId);
+    return wrap;
+  }
+
   function buildTrooperCard(trooper, badgeText, isVeteranActive = false) {
     return el('article', {
       className: `cm-trooper-card ${isVeteranActive ? 'cm-trooper-card-vet' : ''}`,
@@ -86,6 +109,7 @@ window.TriumphCampaignMenu = (() => {
           el('span', { className: 'cm-stat-pill', text: `RATE ${trooper.cadence}` })
         ]),
         el('p', { className: 'cm-trooper-summary', text: trooper.summary }),
+        buildDemoWrap(trooper.id),
         trooper.mk2 ? el('div', { className: 'cm-trooper-mk2', text: trooper.mk2 }) : null
       ])
     ]);
@@ -117,40 +141,94 @@ window.TriumphCampaignMenu = (() => {
           el('span', { className: 'cm-stat-pill', text: `RATE ${enemy.cadence}` })
         ]),
         el('p', { className: 'cm-trooper-summary', text: enemy.summary }),
+        buildDemoWrap(enemy.id),
         el('div', { className: 'cm-counterplay cm-enemy-counterplay', text: `COUNTERPLAY: ${enemy.counterplay}` })
       ])
     ]);
   }
 
+  function buildStripPreviewController() {
+    let activeId = null;
+    const buttons = [];
+    const preview = el('div', { className: 'cm-strip-preview' });
+    preview.hidden = true;
+    function toggle(unitId, label, btn) {
+      const same = activeId === unitId && !preview.hidden;
+      window.TriumphUnitDemos?.unmountAll?.(preview);
+      preview.innerHTML = '';
+      for (const b of buttons) {
+        b.setAttribute?.('aria-pressed', 'false');
+        b.className = b.className.replace(/\s*cm-mini-active\b/g, '');
+      }
+      if (same) {
+        activeId = null;
+        preview.hidden = true;
+        return;
+      }
+      activeId = unitId;
+      btn.setAttribute?.('aria-pressed', 'true');
+      btn.className = `${btn.className} cm-mini-active`.trim();
+      const panel = buildDemoWrap(unitId, label);
+      if (panel) {
+        preview.appendChild(panel);
+        preview.hidden = false;
+      }
+    }
+    return { buttons, preview, toggle };
+  }
+
   function buildEnemyStrip(enemies) {
     if (!enemies?.length) return null;
-    return el('div', { className: 'cm-enemy-strip' }, enemies.map(e =>
-      el('div', { className: 'cm-enemy-mini', 'data-enemy-id': e.id }, [
+    const ctrl = buildStripPreviewController();
+    const strip = el('div', { className: 'cm-enemy-strip' }, enemies.map(e => {
+      const btn = el('button', {
+        type: 'button',
+        className: 'cm-enemy-mini',
+        'data-enemy-id': e.id,
+        'aria-pressed': 'false',
+        title: `Preview ${e.name} combat demo`,
+        onClick: () => ctrl.toggle(e.id, e.name.toUpperCase(), btn)
+      }, [
         el('img', { className: 'cm-enemy-mini-art', src: e.image, alt: `${e.name} portrait`, loading: 'lazy' }),
         el('div', { className: 'cm-enemy-mini-info' }, [
           el('div', { className: 'cm-enemy-mini-top' }, [
             el('strong', { text: e.name }),
             el('span', { className: 'cm-enemy-mini-threat', text: e.threat })
           ]),
-          el('small', { text: `${e.role} · ${e.hp}` })
+          el('small', { text: `${e.role} · ${e.hp} · ▶ Demo` })
         ])
-      ])
-    ));
+      ]);
+      ctrl.buttons.push(btn);
+      return btn;
+    }));
+    return el('div', { className: 'cm-enemy-strip-wrap' }, [strip, ctrl.preview]);
   }
 
   function buildCoreStrip(coreTroopers, labelText = 'SHARED FORCES') {
     if (!coreTroopers?.length) return null;
-    return el('div', { className: 'cm-core-section' }, [
-      el('span', { className: 'cm-kv-label', text: labelText }),
-      el('div', { className: 'cm-core-strip' }, coreTroopers.map(t =>
-        el('div', { className: 'cm-core-mini', 'data-trooper-id': t.id }, [
-          el('img', { className: 'cm-core-art', src: t.image, alt: `${t.name} portrait`, loading: 'lazy' }),
-          el('div', { className: 'cm-core-info' }, [
-            el('strong', { text: t.name }),
-            el('small', { text: `${t.role} · ${t.hp}` })
-          ])
+    const ctrl = buildStripPreviewController();
+    const strip = el('div', { className: 'cm-core-strip' }, coreTroopers.map(t => {
+      const btn = el('button', {
+        type: 'button',
+        className: 'cm-core-mini',
+        'data-trooper-id': t.id,
+        'aria-pressed': 'false',
+        title: `Preview ${t.name} combat demo`,
+        onClick: () => ctrl.toggle(t.id, t.name.toUpperCase(), btn)
+      }, [
+        el('img', { className: 'cm-core-art', src: t.image, alt: `${t.name} portrait`, loading: 'lazy' }),
+        el('div', { className: 'cm-core-info' }, [
+          el('strong', { text: t.name }),
+          el('small', { text: `${t.role} · ${t.hp} · ▶` })
         ])
-      ))
+      ]);
+      ctrl.buttons.push(btn);
+      return btn;
+    }));
+    return el('div', { className: 'cm-core-section' }, [
+      el('span', { className: 'cm-kv-label', text: `${labelText} (CLICK TO PREVIEW DEMO)` }),
+      strip,
+      ctrl.preview
     ]);
   }
 
@@ -748,6 +826,7 @@ window.TriumphCampaignMenu = (() => {
     }
 
     function render() {
+      window.TriumphUnitDemos?.unmountAll?.(shell);
       shell.innerHTML = '';
       if (state.view === 'starmap') shell.appendChild(renderStarMap());
       else if (state.view === 'planet') shell.appendChild(renderPlanetHub());
@@ -791,6 +870,7 @@ window.TriumphCampaignMenu = (() => {
     }
 
     function deploySelected() {
+      window.TriumphUnitDemos?.unmountAll?.(shell);
       const id = String(state.selectedMissionId);
       if (missionSelect) missionSelect.value = id;
       if (window.TriumphCustomMissions?.get(id)) {
@@ -807,6 +887,7 @@ window.TriumphCampaignMenu = (() => {
     }
 
     function close() {
+      window.TriumphUnitDemos?.unmountAll?.(shell);
       shell.hidden = true;
     }
 

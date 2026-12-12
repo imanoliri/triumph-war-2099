@@ -338,6 +338,27 @@ const enterBtn = findAll(shell, n => n.datasetAction === 'enter-planet')[0];
 assert.ok(enterBtn, 'Enter planet CTA rendered');
 enterBtn.click();
 assert.equal(ctrl.getState().view, 'planet', 'Navigates to Khora Prime campaign hub');
+const demoApi = box.window.TriumphUnitDemos;
+assert.ok(demoApi, 'TriumphUnitDemos loaded in campaign menu fixture');
+const khoraHubDemos = findAll(shell, n => n.tagName === 'CANVAS' && (n.className || '').includes('cm-demo-canvas'));
+assert.deepEqual(
+  khoraHubDemos.map(c => c.getAttribute('data-demo-unit')).sort(),
+  ['dune-guard', 'field-mechanic', 'rider-scout'],
+  'Khora Prime Planet Hub mounts live combat demos for all specialist cards'
+);
+assert.equal(demoApi.activeCount(), 3, 'activeCount rises for Planet Hub specialist demos');
+const coreMiniBtns = findAll(shell, n => (n.className || '').includes('cm-core-mini'));
+assert.ok(coreMiniBtns.length >= 4, 'Shared Forces strip renders clickable buttons');
+coreMiniBtns[0].click();
+assert.equal(demoApi.activeCount(), 4, 'Clicking Shared Forces unit mounts inline preview demo');
+coreMiniBtns[0].click();
+assert.equal(demoApi.activeCount(), 3, 'Clicking same Shared Forces unit again collapses inline demo');
+const enemyMiniBtns = findAll(shell, n => (n.className || '').includes('cm-enemy-mini'));
+assert.ok(enemyMiniBtns.length >= 2, 'Hostile Signatures strip renders clickable buttons');
+enemyMiniBtns[0].click();
+assert.equal(demoApi.activeCount(), 4, 'Clicking Hostile Signature mounts inline preview demo');
+enemyMiniBtns[0].click();
+assert.equal(demoApi.activeCount(), 3, 'Clicking same Hostile Signature again collapses inline demo');
 const khoraHubImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
 assert.ok(khoraHubImgs.length >= 8, 'Khora Prime Planet Hub renders specialist + shared force trooper portraits');
 const khoraHubEnemyImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/enemies\/.+\.png$/.test(n.getAttribute('src') || ''));
@@ -386,6 +407,9 @@ assert.equal(shell.hidden, false);
 assert.equal(ctrl.getState().view, 'starmap');
 ctrl.openMissionMenu('custom-snow-ice-teeth-m3');
 assert.equal(ctrl.getState().view, 'mission');
+const snowM3DemoUnits = findAll(shell, n => n.tagName === 'CANVAS' && (n.className || '').includes('cm-demo-canvas')).map(c => c.getAttribute('data-demo-unit')).sort();
+assert.deepEqual(snowM3DemoUnits, ['brace-beetle', 'brood-courier', 'snow-sniper', 'winter-gunner'], 'Snow M3 Mission Briefing mounts trooper & enemy combat demos');
+assert.equal(demoApi.activeCount(), 4, 'Snow M3 Mission Briefing activates 4 live demos');
 const snowM3Imgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
 assert.ok(snowM3Imgs.some(img => img.getAttribute('src') === 'assets/menu/troopers/snow-sniper.png'), 'Mission Briefing renders Snow Sniper painted portrait');
 const snowM3EnemyImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/enemies\/.+\.png$/.test(n.getAttribute('src') || ''));
@@ -404,6 +428,7 @@ ctrl.openMissionMenu('custom-snow-ice-teeth-m3');
 const deployBossBtn = findAll(shell, n => n.datasetAction === 'deploy-mission')[0];
 deployBossBtn.click();
 assert.equal(shell.hidden, true);
+assert.equal(demoApi.activeCount(), 0, 'Deploying / closing campaign menu unmounts all live combat demos');
 assert.equal(box.window.triumph.state().customId, 'custom-snow-ice-teeth-m3');
 assert.equal(box.window.triumph.state().mode, 'playing');
 
@@ -423,6 +448,10 @@ for (const eid of ['brace-beetle', 'signal-moth', 'siege-spitter', 'tether-hunte
 }
 box.document.querySelector('#units').onclick();
 const unitGuideHtml = box.document.querySelector('#unit-cards').innerHTML;
+assert.equal(demoApi.activeCount(), 0, 'Opening #unit-guide does not auto-mount demo canvases');
+for (const demoId of ['commander', 'soldier', 'commando', 'tank', 'robot', 'snow-sniper', 'jetpack-infantry', 'drone-operator', 'brace-beetle', 'desert-worm', 'redbug', 'krate-bug', 'queen']) {
+  assert.ok(unitGuideHtml.includes(`class="unit-demo-btn" data-demo-unit="${demoId}"`), `In-game #unit-guide includes Watch combat demo button for ${demoId}`);
+}
 for (const tid of ['commander', 'soldier', 'commando', 'tank', 'robot', 'snow-sniper', 'jetpack-infantry', 'drone-operator']) {
   assert.ok(unitGuideHtml.includes(`class="unit-card-art" src="assets/menu/troopers/${tid}.png"`), `In-game #unit-guide includes painted portrait for ${tid}`);
 }
@@ -435,5 +464,56 @@ for (const eid of expectedEnemyIds) {
   }
 }
 box.document.querySelector('#units-close').onclick();
+
+// Verify interactive click-to-play demo toggle inside #unit-guide (at most 1 active, unmounted on close)
+{
+  const guideFix = fs.readFileSync('tools/check-recreation.cjs', 'utf8').split('vm.createContext(sandbox);')[0];
+  const fullPrefix = fs.readFileSync('tools/check-recreation.cjs', 'utf8').split('const api=sandbox.window.triumph')[0];
+  const setupPart = fullPrefix.slice(guideFix.length);
+  const ctx2 = new Function('require', 'module', '__dirname', `
+    ${guideFix}
+    const createdNodes = [];
+    const cardsListeners = [];
+    const btnA = { className: 'unit-demo-btn', textContent: '', attrs: { 'data-demo-unit': 'commander' }, getAttribute(k){ return this.attrs[k] ?? null; }, setAttribute(k,v){ this.attrs[k] = String(v); }, closest(sel){ return sel === '.unit-demo-btn' ? this : null; } };
+    const slotA = { className: 'unit-demo-slot', hidden: true, innerHTML: '', children: [], appendChild(c){ this.children.push(c); } };
+    btnA.nextElementSibling = slotA;
+    const btnB = { className: 'unit-demo-btn', textContent: '', attrs: { 'data-demo-unit': 'snow-sniper' }, getAttribute(k){ return this.attrs[k] ?? null; }, setAttribute(k,v){ this.attrs[k] = String(v); }, closest(sel){ return sel === '.unit-demo-btn' ? this : null; } };
+    const slotB = { className: 'unit-demo-slot', hidden: true, innerHTML: '', children: [], appendChild(c){ this.children.push(c); } };
+    btnB.nextElementSibling = slotB;
+    elements['#unit-cards'] = {
+      innerHTML: '',
+      setAttribute: noop,
+      addEventListener(type, fn){ if (type === 'click') cardsListeners.push(fn); },
+      querySelectorAll(sel){ return sel === '.unit-demo-slot' ? [slotA, slotB] : sel === '.unit-demo-btn' ? [btnA, btnB] : []; }
+    };
+    elements['#unit-guide'] = {
+      open: false,
+      children: [elements['#unit-cards'], slotA, slotB],
+      showModal(){ this.open = true; },
+      close(){ this.open = false; this.onclose(); }
+    };
+    sandbox.document.createElement = tag => {
+      const n = { tagName: tag.toUpperCase(), className: '', textContent: '', width: 288, height: 128, attrs: {}, children: [], setAttribute(k,v){ this.attrs[k]=String(v); }, appendChild(c){ this.children.push(c); }, addEventListener: noop, removeEventListener: noop, getContext: () => ctx };
+      createdNodes.push(n);
+      return n;
+    };
+    ${setupPart}
+    return { sandbox, elements, cardsListeners, btnA, slotA, btnB, slotB };
+  `)(require, {}, __dirname);
+
+  ctx2.elements['#units'].onclick();
+  assert.equal(ctx2.sandbox.window.TriumphUnitDemos.activeCount(), 0, '#unit-guide cold open mounts 0 demos');
+  assert.equal(ctx2.cardsListeners.length, 1, '#unit-cards registers delegated click listener');
+  ctx2.cardsListeners[0]({ target: ctx2.btnA });
+  assert.equal(ctx2.sandbox.window.TriumphUnitDemos.activeCount(), 1, 'Clicking Watch combat demo mounts 1 demo');
+  assert.equal(ctx2.slotA.hidden, false);
+  assert.equal(ctx2.btnA.attrs['aria-expanded'], 'true');
+  ctx2.cardsListeners[0]({ target: ctx2.btnB });
+  assert.equal(ctx2.sandbox.window.TriumphUnitDemos.activeCount(), 1, 'Clicking second demo unmounts first so at most 1 plays');
+  assert.equal(ctx2.slotA.hidden, true);
+  assert.equal(ctx2.slotB.hidden, false);
+  ctx2.elements['#units-close'].onclick();
+  assert.equal(ctx2.sandbox.window.TriumphUnitDemos.activeCount(), 0, 'Closing #unit-guide unmounts active demo');
+}
 
 console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss + 35 trooper + 8 enemy PNGs, 55/55 per-mission themes, live radar & deployment transitions.');

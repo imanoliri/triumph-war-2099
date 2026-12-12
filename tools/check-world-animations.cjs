@@ -42,8 +42,8 @@ fixture = replaceOnce(
 );
 fixture = replaceOnce(
   fixture,
-  "'src/support-lifecycle.js','src/rendering.js','game.js'",
-  "'src/support-lifecycle.js','src/world-animations.js','src/rendering.js','game.js'"
+  "'src/support-lifecycle.js','src/rendering.js'",
+  "'src/support-lifecycle.js','src/world-animations.js','src/rendering.js'"
 );
 fixture = replaceOnce(
   fixture,
