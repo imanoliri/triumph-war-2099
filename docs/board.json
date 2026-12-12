@@ -1976,6 +1976,15 @@
         "reviewedImplementationCommit": "510bf77844c29b404308e431c9d1c4c1109b784f",
         "squashCommit": "cf873deb85c0fbec9c65491dd6cebc2238eeae61"
       }
+    },
+    {
+      "id": "TRI-116",
+      "title": "Add in-battle unit click inspector and louder music mix with Master/Music/SFX audio controls",
+      "task": "docs/tasks/battle-unit-inspector-and-audio-controls.md",
+      "status": "Ready",
+      "reason": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12",
+      "questions": [],
+      "approval": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12"
     }
   ],
   "events": [
@@ -7633,6 +7642,25 @@
         "fidelity-auditor",
         "cf873deb85c0fbec9c65491dd6cebc2238eeae61",
         "510bf77844c29b404308e431c9d1c4c1109b784f"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:03:26.244Z",
+      "command": "create",
+      "ticket": "TRI-116",
+      "details": [
+        "battle-unit-inspector-and-audio-controls",
+        "Add in-battle unit click inspector and louder music mix with Master/Music/SFX audio controls",
+        "In-battle click sets inspected unit highlight + #unit-inspector card without breaking check-input.cjs, and Controls / Audio provides Master/Music/SFX sliders & mute toggles with louder default music"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:03:35.960Z",
+      "command": "move",
+      "ticket": "TRI-116",
+      "details": [
+        "Ready",
+        "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12"
       ]
     }
   ]
