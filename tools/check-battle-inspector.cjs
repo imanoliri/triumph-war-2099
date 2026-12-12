@@ -1,0 +1,217 @@
+'use strict';
+if (require.main === module) process.chdir(require('node:path').resolve(__dirname, '..'));
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const fixturePrefix = fs.readFileSync('tools/check-recreation.cjs', 'utf8').split('const api=sandbox.window.triumph')[0];
+const commands = [];
+const patchedPrefix = fixturePrefix
+  .replace(
+    "const ctx=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});",
+    "const ctx=new Proxy({}, {get:(o,k)=>Object.hasOwn(o,k)?o[k]:(...args)=>commands.push([k,...args]),set:(o,k,v)=>(o[k]=v,true)});"
+  )
+  .replace(
+    'window.__fixture=()=>({state:s,',
+    'window.__fixture=()=>({draw,inputState,state:s,'
+  );
+
+const box = new Function('require', 'module', '__dirname', 'commands', patchedPrefix + '\nreturn {sandbox,handlers,canvasHandlers,elements};')(
+  require, {}, __dirname, commands
+);
+
+const { sandbox, canvasHandlers, elements } = box;
+// Add a real #unit-inspector mock node with attributes/hidden/innerHTML.
+const inspectorAttrs = new Map();
+const inspectorEl = {
+  hidden: true,
+  innerHTML: '',
+  setAttribute(k, v) { inspectorAttrs.set(k, String(v)); },
+  getAttribute(k) { return inspectorAttrs.get(k) ?? null; },
+  removeAttribute(k) { inspectorAttrs.delete(k); }
+};
+const origQS = sandbox.document.querySelector;
+sandbox.document.querySelector = id => (id === '#unit-inspector' ? inspectorEl : origQS(id));
+
+// Load campaign-menu-data.js just like index.html does so dossiers/portraits resolve.
+vm.runInContext(fs.readFileSync('src/campaign-menu-data.js', 'utf8'), sandbox);
+
+const api = sandbox.window.triumph;
+let timestamp = 0;
+function clickCanvas(x, y, shiftKey = false) {
+  timestamp += 100;
+  canvasHandlers.pointerdown({ clientX: 100 + x / 2, clientY: 50 + y / 2, button: 0, shiftKey, pointerId: 1, timeStamp: timestamp, preventDefault() {} });
+  timestamp += 50;
+  canvasHandlers.pointerup({ clientX: 100 + x / 2, clientY: 50 + y / 2, button: 0, shiftKey, pointerId: 1, timeStamp: timestamp, preventDefault() {} });
+}
+function dragCanvas(x1, y1, x2, y2) {
+  timestamp += 100;
+  canvasHandlers.pointerdown({ clientX: 100 + x1 / 2, clientY: 50 + y1 / 2, button: 0, shiftKey: false, pointerId: 1, timeStamp: timestamp, preventDefault() {} });
+  timestamp += 50;
+  canvasHandlers.pointermove({ clientX: 100 + x2 / 2, clientY: 50 + y2 / 2, button: 0, shiftKey: false, pointerId: 1, timeStamp: timestamp, preventDefault() {} });
+  timestamp += 50;
+  canvasHandlers.pointerup({ clientX: 100 + x2 / 2, clientY: 50 + y2 / 2, button: 0, shiftKey: false, pointerId: 1, timeStamp: timestamp, preventDefault() {} });
+}
+function tickFrame() {
+  sandbox.nextFrame(timestamp + 16);
+}
+
+// 1. Briefing hides inspector.
+api.loadCustomMission('custom-maritime-twin-basins-m3');
+tickFrame();
+assert.equal(inspectorEl.hidden, true, 'Inspector stays hidden during briefing');
+
+// Enter playing mode (tactical pause).
+elements['#start'].onclick();
+let f = sandbox.window.__fixture();
+const s = f.state;
+assert.equal(s.mode, 'playing');
+
+// Clear obstacles/entities into controlled coordinates for deterministic click verification.
+s.mask = null;
+s.rocks = [];
+s.doors = [];
+s.props = [];
+s.cannons = [];
+s.pickups = [];
+s.flowers = [];
+
+const commanders = s.humans.filter(h => h.type === 'commander');
+for (const c of commanders) { c.x = 40; c.y = 40; c.alive = true; c.hp = 1; }
+const cmd = commanders[0];
+cmd.x = 120; cmd.y = 140; cmd.grenades = 3;
+
+const soldier = { x: 200, y: 200, team: 'human', type: 'soldier', alive: true, hp: 1, maxHp: 1, order: 0 };
+const shieldTrooper = { x: 260, y: 200, team: 'human', type: 'shield-trooper', alive: true, hp: 2, maxHp: 2, order: 0, shield: { hp: 3, brokenUntil: 0, lastHit: null } };
+const snowSniper = { x: 320, y: 200, team: 'human', type: 'snow-sniper', alive: true, hp: 2, maxHp: 2, order: 0, veteran: true, ability: { id: 'piercing-cryo-rail', name: 'Piercing Cryo-Rail', cooldown: 6, readyAt: 0 } };
+const combatDrone = { x: 380, y: 200, team: 'human', type: 'combat-drone', alive: true, hp: 2, maxHp: 2, order: 0 };
+s.humans = [...commanders, soldier, shieldTrooper, snowSniper, combatDrone];
+
+const krateBug = { x: 500, y: 260, team: 'alien', type: 'soldier', alive: true, hp: 4 };
+const siegeSpitter = sandbox.window.TriumphCustomEnemies.create('siege-spitter', 580, 260);
+const boss = sandbox.window.TriumphPlanetBosses.create('abyssal-leviathan', 680, 260);
+s.aliens = [krateBug, siegeSpitter, boss];
+const nest = { x: 780, y: 260, hp: 30 };
+s.nests = [nest];
+
+// Click friendly soldier
+clickCanvas(200, 200);
+assert.equal(f.inputState.inspected, soldier);
+assert.equal(inspectorEl.hidden, false);
+assert.equal(inspectorEl.getAttribute('data-kind'), 'ally');
+assert(inspectorEl.innerHTML.includes('Soldier'));
+assert(inspectorEl.innerHTML.includes('HP 1/1'));
+assert(inspectorEl.innerHTML.includes('assets/menu/troopers/soldier.png'));
+
+// Click Shield Trooper -> shows SH 3/4 and portrait
+clickCanvas(260, 200);
+assert.equal(f.inputState.inspected, shieldTrooper);
+assert(inspectorEl.innerHTML.includes('Shield Trooper'));
+assert(inspectorEl.innerHTML.includes('HP 2/2'));
+assert(inspectorEl.innerHTML.includes('SH 3/4'));
+assert(inspectorEl.innerHTML.includes('assets/menu/troopers/shield-trooper.png'));
+
+// Click Veteran Snow Sniper -> shows Mk-II readiness
+clickCanvas(320, 200);
+assert.equal(f.inputState.inspected, snowSniper);
+assert(inspectorEl.innerHTML.includes('Snow Sniper'));
+assert(inspectorEl.innerHTML.includes('MK-II Piercing Cryo-Rail: READY'));
+assert(inspectorEl.innerHTML.includes('assets/menu/troopers/snow-sniper.png'));
+
+// Click Combat Drone -> unselectable via drag, inspectable via direct click
+clickCanvas(380, 200);
+assert.equal(f.inputState.inspected, combatDrone);
+assert(inspectorEl.innerHTML.includes('Combat Drone'));
+assert(inspectorEl.innerHTML.includes('HP 2/2'));
+
+// Click Commander directly on canvas
+clickCanvas(120, 140);
+assert.equal(f.inputState.inspected, cmd);
+assert(inspectorEl.innerHTML.includes('Commander P' + cmd.id));
+assert(inspectorEl.innerHTML.includes('GRENADES 3'));
+assert(inspectorEl.innerHTML.includes('assets/menu/troopers/commander.png'));
+
+// Click Krate bug
+clickCanvas(500, 260);
+assert.equal(f.inputState.inspected, krateBug);
+assert.equal(inspectorEl.getAttribute('data-kind'), 'enemy');
+assert(inspectorEl.innerHTML.includes('Krate Bug'));
+assert(inspectorEl.innerHTML.includes('HP 4'));
+
+// Click custom enemy (Siege Spitter)
+clickCanvas(580, 260);
+assert.equal(f.inputState.inspected, siegeSpitter);
+assert.equal(inspectorEl.getAttribute('data-kind'), 'enemy');
+assert(inspectorEl.innerHTML.includes('Siege Spitter'));
+assert(inspectorEl.innerHTML.includes('HP 6/6'));
+assert(inspectorEl.innerHTML.includes('assets/menu/enemies/siege-spitter.png'));
+assert(inspectorEl.innerHTML.includes('2.0 s'));
+
+// Click Planet Boss using widened 26px radius (24px offset from center!)
+clickCanvas(680 + 24, 260);
+assert.equal(f.inputState.inspected, boss, 'Boss widened 26px click radius must match at 24px offset');
+assert.equal(inspectorEl.getAttribute('data-kind'), 'boss');
+assert(inspectorEl.innerHTML.includes('Abyssal Leviathan'));
+assert(inspectorEl.innerHTML.includes('assets/menu/bosses/abyssal-leviathan.png'));
+assert(inspectorEl.innerHTML.includes('Suppressor Mk-II'));
+
+// Click Nest
+clickCanvas(780, 260);
+assert.equal(f.inputState.inspected, nest);
+assert.equal(inspectorEl.getAttribute('data-kind'), 'enemy');
+assert(inspectorEl.innerHTML.includes('Krate Nest'));
+assert(inspectorEl.innerHTML.includes('HP 30'));
+
+// Click empty ground -> clears inspected and hides #unit-inspector
+clickCanvas(900, 600);
+assert.equal(f.inputState.inspected, null);
+assert.equal(inspectorEl.hidden, true);
+
+// Multi-unit drag selection -> shows squad composition summary
+dragCanvas(180, 170, 340, 230);
+tickFrame();
+assert.equal(inspectorEl.hidden, false);
+assert(inspectorEl.innerHTML.includes('SQUAD (3):'), 'Multi-unit selection renders squad composition');
+assert(inspectorEl.innerHTML.includes('Soldier') && inspectorEl.innerHTML.includes('Shield Trooper') && inspectorEl.innerHTML.includes('Snow Sniper'));
+
+// Commander mouse-mode click on enemy inspects enemy while acting
+elements['#cmd-1'].onclick();
+assert.equal(f.inputState.inspected, cmd);
+clickCanvas(580, 260);
+assert.equal(f.inputState.inspected, siegeSpitter, 'Commander mode click on enemy inspects enemy');
+
+// draw() executes cleanly for friendly, enemy, boss, nest, and dead/removed targets.
+for (const [label, target, expectedColor] of [
+  ['friendly', shieldTrooper, '#6ee7ff'],
+  ['enemy', siegeSpitter, '#ff6e6e'],
+  ['boss', boss, '#ffaa44'],
+  ['nest', nest, '#ff6e6e']
+]) {
+  f.inputState.inspected = target;
+  commands.length = 0;
+  f.draw();
+  assert(commands.some(c => c[0] === 'fillText' && String(c[1]).includes('HP ')), 'drawSelection pill drawn for ' + label);
+  assert(commands.some(c => c[0] === 'arc'), 'drawSelection ring drawn for ' + label);
+}
+
+// Dead/removed inspected unit is skipped cleanly by draw() and hides inspector.
+boss.hp = 0;
+boss.alive = false;
+f.inputState.inspected = boss;
+f.inputState.selection.clear();
+f.inputState.activeCommander = null;
+f.inputState.mouseMode = 'troops';
+commands.length = 0;
+f.draw();
+tickFrame();
+assert.equal(inspectorEl.hidden, true, 'Dead inspected unit hides inspector');
+assert(!commands.some(c => c[0] === 'fillText' && String(c[1]).includes('ABYSSAL LEVIATHAN')), 'Dead inspected unit skips pill draw');
+
+// loadMission / reset clears inspected.
+f.inputState.inspected = soldier;
+api.loadMission(1);
+assert.equal(sandbox.window.__fixture().inputState.inspected, null, 'loadMission resets inputState.inspected');
+tickFrame();
+assert.equal(inspectorEl.hidden, true, 'Briefing after loadMission keeps inspector hidden');
+
+console.log('Passed in-battle unit click inspector checks: friendly/specialist/commander/drone/bug/custom/boss/nest clicks, widened boss radius, empty ground clear, squad composition strip, commander-mode enemy inspect, draw() pill/ring clamping, dead target skip and mission reset.');

@@ -1,17 +1,33 @@
 if (require.main === module) process.chdir(require('node:path').resolve(__dirname, '..'));
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 let scheduled=0,interval,stopped=0;
+const gainHistory=[],connections=[];
 class Context{
- constructor(){this.currentTime=0;this.state='running';this.destination={};}
+ constructor(){this.currentTime=0;this.state='running';this.destination={isDestination:true};}
  resume(){this.state='running';return Promise.resolve();}
  suspend(){this.state='suspended';return Promise.resolve();}
- createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};}
+ createGain(){
+  const node={
+   values:[],
+   connectedTo:[],
+   gain:{
+    setValueAtTime(v,t){node.values.push(v);},
+    linearRampToValueAtTime(){},
+    exponentialRampToValueAtTime(){}
+   },
+   connect(dest){node.connectedTo.push(dest);connections.push([node,dest]);},
+   disconnect(){}
+  };
+  gainHistory.push(node);
+  return node;
+ }
  createOscillator(){return {frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){scheduled++},stop(){stopped++}};}
 }
 const musicDataSource=fs.readFileSync('assets/audio/music-data.js','utf8');
 const line1=musicDataSource.split(/\r?\n/)[0];
 assert.equal(crypto.createHash('sha256').update(line1,'utf8').digest('hex'),'ae55655ab6f14a3fa1c7cb286c84a9af3574ea9be60f9fc48c9e6dae55a93f5c','Line-1 ORIGINAL_MUSIC SHA256 must stay byte-identical');
-const sandbox={window:{AudioContext:Context},setInterval:fn=>(interval=fn,1),clearInterval:()=>{interval=null},console};vm.createContext(sandbox);
+const storage=new Map();
+const sandbox={window:{AudioContext:Context},localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,String(v))},setInterval:fn=>(interval=fn,1),clearInterval:()=>{interval=null},console};vm.createContext(sandbox);
 for(const f of ['assets/audio/music-data.js','assets/original-rules.js','music.js'])vm.runInContext(fs.readFileSync(f,'utf8'),sandbox);
 const tracks=sandbox.window.ORIGINAL_MUSIC;assert.equal(Object.keys(tracks).length,14);
 for(const t of Object.values(tracks)){assert(t.duration>0);assert(t.notes.length>0);for(let i=0;i<t.notes.length;i++){const n=t.notes[i];assert(n.every(Number.isFinite));assert(n[1]>0);assert(n[2]>=0&&n[2]<=127);if(i)assert(n[0]>=t.notes[i-1][0]);}}
@@ -138,4 +154,95 @@ assert.equal(gameMusic.currentTrack(),'orbital-scrapyard','Deploying custom miss
 
 gameMusic.stop();
 assert.equal(gameInterval,null);
-console.log('Passed 15 compositions (title + 14 planets), theme/planet aliases, local deterministic provenance, selector wiring, per-planet mission auto-selection, campaign-menu previews, original Mission 1-9 preservation, persistent manual override, Auto restoration and scheduler/mute switching. Live audio is separate.');
+
+// Part B: Louder default music mix, masterGain routing, audio settings & controls, and game.js SFX scaling/mute gating.
+const defSettings=music.getAudioSettings();
+assert.equal(defSettings.masterVolume,0.9);
+assert.equal(defSettings.musicVolume,0.95);
+assert.equal(defSettings.sfxVolume,0.55);
+assert(defSettings.musicVolume>defSettings.sfxVolume,'Default music volume must exceed SFX volume');
+assert.equal(defSettings.musicMuted,false);
+assert.equal(defSettings.sfxMuted,false);
+assert(Math.abs(music.effectiveMusicGain()-0.9*0.95)<1e-9);
+assert(Math.abs(music.effectiveSfxGain()-0.9*0.55)<1e-9);
+
+// Verify masterGain wiring and live gain updates without stopping playback.
+const masterNode=gainHistory.find(g=>g.connectedTo.some(d=>d&&d.isDestination));
+assert(masterNode,'TriumphMusic must route through a masterGain node connected to destination');
+const voiceStart=gainHistory.length;
+music.unlock();music.select(0);interval();
+assert(gainHistory.slice(voiceStart).some(g=>g!==masterNode&&g.connectedTo.includes(masterNode)),'Voice gain nodes must connect into masterGain');
+const stoppedBeforeVol=stopped;
+music.setMasterVolume(0.5);
+assert.equal(stopped,stoppedBeforeVol,'Changing master volume must not stop/restart playback');
+assert(Math.abs(masterNode.values[masterNode.values.length-1]-0.5*0.95)<1e-9,'masterGain tracks effectiveMusicGain immediately');
+music.setMusicVolume(0.8);
+assert(Math.abs(masterNode.values[masterNode.values.length-1]-0.5*0.8)<1e-9);
+music.setMusicMuted(true);
+assert.equal(music.effectiveMusicGain(),0);
+assert.equal(masterNode.values[masterNode.values.length-1],0);
+music.setMusicMuted(false);
+music.setSfxVolume(0.4);
+assert(Math.abs(music.effectiveSfxGain()-0.5*0.4)<1e-9);
+music.setSfxMuted(true);
+assert.equal(music.effectiveSfxGain(),0);
+music.setSfxMuted(false);
+assert(storage.has('triumph-audio-settings'),'Audio settings persist to localStorage');
+music.resetAudioSettings();
+assert.deepEqual(music.getAudioSettings(),defSettings,'resetAudioSettings restores defaults');
+music.stop();
+
+// Verify bindAudioControls slider/checkbox/reset wiring.
+const mkCtrl=(init={})=>{const ls={};return {...init,addEventListener(t,fn){(ls[t]??=[]).push(fn);},trigger(t){for(const fn of ls[t]||[])fn();}};};
+const ctrls={
+ master:mkCtrl({value:''}),music:mkCtrl({value:''}),sfx:mkCtrl({value:''}),
+ muteMusic:mkCtrl({checked:false}),muteSfx:mkCtrl({checked:false}),reset:mkCtrl({}),
+ masterVal:{textContent:''},musicVal:{textContent:''},sfxVal:{textContent:''}
+};
+music.bindAudioControls(ctrls);
+assert.equal(ctrls.master.value,'90');assert.equal(ctrls.music.value,'95');assert.equal(ctrls.sfx.value,'55');
+assert.equal(ctrls.masterVal.textContent,'90%');assert.equal(ctrls.musicVal.textContent,'95%');assert.equal(ctrls.sfxVal.textContent,'55%');
+ctrls.master.value='60';ctrls.master.trigger('input');
+assert.equal(music.getAudioSettings().masterVolume,0.6);assert.equal(ctrls.masterVal.textContent,'60%');
+ctrls.music.value='70';ctrls.music.trigger('change');
+assert.equal(music.getAudioSettings().musicVolume,0.7);assert.equal(ctrls.musicVal.textContent,'70%');
+ctrls.sfx.value='25';ctrls.sfx.trigger('input');
+assert.equal(music.getAudioSettings().sfxVolume,0.25);assert.equal(ctrls.sfxVal.textContent,'25%');
+ctrls.muteMusic.checked=true;ctrls.muteMusic.trigger('change');
+assert.equal(music.getAudioSettings().musicMuted,true);
+ctrls.muteSfx.checked=true;ctrls.muteSfx.trigger('change');
+assert.equal(music.getAudioSettings().sfxMuted,true);
+ctrls.reset.trigger('click');
+assert.deepEqual(music.getAudioSettings(),defSettings);
+assert.equal(ctrls.masterVal.textContent,'90%');assert.equal(ctrls.muteMusic.checked,false);assert.equal(ctrls.muteSfx.checked,false);
+// Partial/empty bindAudioControls must not throw.
+music.bindAudioControls({});music.bindAudioControls(null);
+
+// Verify game.js sound() and tone() scale by effectiveSfxGain() and mute cleanly.
+const sfxVolumes=[];
+gameBox.Audio=class{cloneNode(){return this;}set volume(v){this._v=v;}get volume(){return this._v;}play(){sfxVolumes.push(this._v);return Promise.resolve();}};
+gameBox.window.ORIGINAL_AUDIO=[{kind:'sound',handle:1,pcm:'1.wav'},{kind:'sound',handle:2,pcm:'2.wav'},{kind:'sound',handle:3,pcm:'3.wav'},{kind:'sound',handle:4,pcm:'4.wav'}];
+const gameFixture=gameBox.window.__fixture();
+gameMusic.resetAudioSettings();
+gameMusic.setMasterVolume(1);gameMusic.setSfxVolume(0.5);
+const oscBefore=scheduled;
+gameFixture.state.mode='briefing';
+gameBox.document.querySelector('#start').onclick(); // calls tone(400, .15)
+assert(scheduled>oscBefore,'tone() creates oscillator when unmuted');
+const sfxCountBefore=sfxVolumes.length;
+const cmd=gameFixture.state.humans.find(h=>h.type==='commander');
+gameFixture.giveOrder(cmd,2); // calls sound(..., 0.55)
+assert.equal(sfxVolumes.length,sfxCountBefore+1,'sound() plays when unmuted');
+assert(Math.abs(sfxVolumes[sfxVolumes.length-1]-0.55*0.5)<1e-6,'sound() volume scales by effectiveSfxGain');
+gameMusic.setSfxMuted(true);
+const oscMuted=scheduled,sfxMutedCount=sfxVolumes.length;
+gameFixture.giveOrder(cmd,1);
+gameBox.document.querySelector('#start').onclick();
+assert.equal(sfxVolumes.length,sfxMutedCount,'Muted SFX skips sound() playback');
+assert.equal(scheduled,oscMuted,'Muted SFX skips tone() oscillator');
+gameMusic.resetAudioSettings();
+
+for(const id of ['audio-master','audio-music','audio-sfx','audio-mute-music','audio-mute-sfx','audio-reset','unit-inspector']){
+ assert(html.includes('id="'+id+'"'),'index.html missing #'+id);
+}
+console.log('Passed 15 compositions (title + 14 planets), theme/planet aliases, local deterministic provenance, selector wiring, per-planet mission auto-selection, campaign-menu previews, original Mission 1-9 preservation, persistent manual override, Auto restoration, audio mixer settings/controls/SFX scaling and scheduler/mute switching. Live audio is separate.');

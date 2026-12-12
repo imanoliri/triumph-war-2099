@@ -28,8 +28,8 @@ if(worldAnimToggle)worldAnimToggle.onchange=()=>{worldAnimationsEnabled=Boolean(
 const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const soundCache=new Map();
-function sound(handle,volume=.3){if(!window.ORIGINAL_AUDIO)return;try{if(!soundCache.has(handle)){const record=window.ORIGINAL_AUDIO.find(a=>a.kind==='sound'&&a.handle===handle);if(!record)return;soundCache.set(handle,new Audio('assets/audio/'+record.pcm));}const a=soundCache.get(handle).cloneNode();a.volume=volume;a.play().catch(()=>{});}catch{}}
-function tone(f=180,d=.035,v=.035){try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch{}}
+function sound(handle,volume=.3){const sfxGain=window.TriumphMusic?.effectiveSfxGain?window.TriumphMusic.effectiveSfxGain():1;if(!window.ORIGINAL_AUDIO||sfxGain<=0)return;try{if(!soundCache.has(handle)){const record=window.ORIGINAL_AUDIO.find(a=>a.kind==='sound'&&a.handle===handle);if(!record)return;soundCache.set(handle,new Audio('assets/audio/'+record.pcm));}const a=soundCache.get(handle).cloneNode();a.volume=Math.max(0,Math.min(1,volume*sfxGain));a.play().catch(()=>{});}catch{}}
+function tone(f=180,d=.035,v=.035){const sfxGain=window.TriumphMusic?.effectiveSfxGain?window.TriumphMusic.effectiveSfxGain():1;const scaled=v*sfxGain;if(scaled<=0)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(scaled,audio.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.00001,Math.min(.001,scaled*.05)),audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch{}}
 function unit(x,y,team,type='soldier',id=0){const u={x,y,team,type,id,alive:true,angle:team==='human'?0:Math.PI,cool:team==='alien'?2+rnd()*3:rnd()*.6,hp:type==='tank'?8:type==='air'?5:type==='queen'?18:1,order:0,leader:1,respawn:0,weapon:0,weaponTime:0,grenades:3,external:null};if(type==='winter-gunner')window.TriumphWinterGunner.initialize(u);window.TriumphCapitalTroopers.initialize(u);window.TriumphMaritimeTroopers.initialize(u);if(type==='corner-ambusher')window.TriumphCornerAmbusher.initialize(u);window.TriumphRecon.initialize(u);window.TriumphMercenaryTroopers.initialize(u);window.TriumphVolcanicTroopers.initialize(u);window.TriumphAbandonedTroopers.initialize(u);window.TriumphOrbitalTroopers.initialize(u);window.TriumphToxicMarshTroopers.initialize(u);window.TriumphAirlessMoonTroopers.initialize(u);window.TriumphFloatingHabitatsTroopers.initialize(u,s?.t||0);window.TriumphCampaignSoldiers?.initialize(u);return u;}
 function makeBackground(){background=document.createElement('canvas');background.width=W;background.height=H;const c=background.getContext('2d');c.fillStyle=s.level===5?'#655e54':'#b2a183';c.fillRect(0,0,W,H);for(let i=0;i<16000;i++){c.fillStyle=['#b7a88a','#aa997a','#a19174','#c0af8d','#96886c'][Math.floor(rnd()*5)];c.fillRect(Math.floor(rnd()*W),Math.floor(rnd()*H),1+rnd()*3,1+rnd()*2);}for(let i=0;i<30;i++){const x=rnd()*W,y=rnd()*H;c.strokeStyle='#938169';c.beginPath();c.ellipse(x,y,10+rnd()*15,4+rnd()*7,0,0,7);c.stroke();}}
 function legacyBegin(level=0,merits=0){seed=2099+level;s={level,merits,mode:'briefing',t:0,humans:[],aliens:[],vents:[],bullets:[],effects:[],pickups:[],nests:[],rocks:[],flowers:[],score:[0,0,0,0],kills:0,gate:null,terminal:null,crystal:null,hold:missions[level].hold||0,pickupTimer:14};syncWorldAnimations();const m=missions[level];for(let i=0;i<4;i++)s.humans.push(unit(110,280+i*34,'human','commander',i+1));for(let i=0;i<28;i++)s.humans.push(unit(35+rnd()*190,80+rnd()*535,'human'));
@@ -411,10 +411,156 @@ function variantMark(u){window.TriumphRendering.variantMark(ctx,u);}
 
 
 
+const INSPECTOR_FALLBACK=Object.freeze({
+ commander:{name:'Commander',role:'Squad Commander',image:'assets/menu/troopers/commander.png',summary:'Direct-control hero with 360-degree aim, grenades, and squad orders.',counterplay:'Select via Commander 1-4 buttons; WASD moves, hold left-click fires, right-click throws grenade.'},
+ soldier:{name:'Soldier',role:'Line Infantry',image:'assets/menu/troopers/soldier.png',summary:'Versatile colonial rifleman with cardinal aiming, pickup support, and turret mounting.',counterplay:'Attack-move to collect weapon pickups, mount plasma turrets, and hold choke points.'},
+ commando:{name:'Commando',role:'Elite Skirmisher',image:'assets/menu/troopers/commando.png',summary:'8-direction rapid-fire specialist with faster bursts than standard infantry.',counterplay:'Flank nests and queens from diagonal lanes where line infantry cannot aim.'},
+ tank:{name:'Tank',role:'Heavy Armor',image:'assets/menu/troopers/tank.png',summary:'8 HP armored vehicle with sweeping cannon fire and heavy durability.',counterplay:'Lead assaults into dense Krate nests; pair with Field Mechanic or Recovery Trooper repairs.'},
+ robot:{name:'Robot',role:'Heavy Mech',image:'assets/menu/troopers/robot.png',summary:'7 HP autonomous war mech with twin rapid fire and sustained frontline endurance.',counterplay:'Anchor chokepoints; repair between waves with Field Mechanic or Recovery Trooper.'},
+ 'combat-drone':{name:'Combat Drone',role:'Autonomous Escort',badge:'DRONE',maxHp:2,summary:'2 HP ground drone leashed within 180 px of its Drone Operator for flanking rifle fire.',counterplay:'Controlled via its Drone Operator; destroyed permanently if lost or if Operator falls.'},
+ 'convoy-crawler':{name:'Convoy Crawler',role:'Escort Vehicle',badge:'CRAWLER',maxHp:6,summary:'6 HP armored desert crawler carrying 4 proximity mines; moves along its route when escorted.',counterplay:'Repair disabled crawlers with a Field Mechanic and keep a living ground escort within 110 px.'},
+ 'rider-scout':{name:'Rider Scout',role:'Fast Flanker',image:'assets/menu/troopers/rider-scout.png',summary:'Agile desert scout that evades close threats and fires a 3-round counterattack volley.',counterplay:'Skirmish ahead of convoy crawlers and lure bugs away from mechanics.'},
+ 'dune-guard':{name:'Dune Guard',role:'Scattergun Escort',image:'assets/menu/troopers/dune-guard.png',summary:'Close-quarters desert escort firing a 5-pellet shotgun spread within 120 px.',counterplay:'Station beside disabled crawlers to shred rushing bugs.'},
+ 'field-mechanic':{name:'Field Mechanic',role:'Convoy Engineer',image:'assets/menu/troopers/field-mechanic.png',summary:'Repairs disabled crawlers, tanks, and robots within 62 px (+0.5 HP/s).',counterplay:'Keep behind Dune Guards near damaged vehicles.'},
+ 'snow-sniper':{name:'Snow Sniper',role:'Cryo Marksman',image:'assets/menu/troopers/snow-sniper.png',maxHp:2,summary:'Long-range 480 px marksman firing high-damage 4-damage shots.',counterplay:'Hold long glacial lanes; Mk-II Piercing Cryo-Rail (Q) shatters Cryo Matriarch carapace.'},
+ 'winter-gunner':{name:'Winter Gunner',role:'Suppression Gunner',image:'assets/menu/troopers/winter-gunner.png',maxHp:2,summary:'Braces 0.35 s stationary to unleash a 6-round burst at 280 px.',counterplay:'Position before contact; moving cancels setup.'},
+ 'demolition-trooper':{name:'Demolition Trooper',role:'Satchel Sapper',image:'assets/menu/troopers/demolition-trooper.png',maxHp:2,summary:'Carries 5 proximity satchel charges dealing 4 blast damage to enemies and nests.',counterplay:'Use Place charge to trap corridors; Mk-II Cluster Magma (Q) cracks Magma Colossus.'},
+ 'cooling-trooper':{name:'Cooling Trooper',role:'Cryo Controller',image:'assets/menu/troopers/cooling-trooper.png',maxHp:2,summary:'Sprays a 160 px endothermic cone that slows hit bugs by 35% for 2 s.',counterplay:'Mk-II Cryo-Dome (Q) quenches Magma Colossus lava slams.'},
+ recon:{name:'Recon',role:'Evasive Scout',image:'assets/menu/troopers/recon.png',maxHp:2,summary:'Dashes 48 px with 0.25 s immunity to evade incoming attacks (2 s cooldown).',counterplay:'Mk-II Flare & Decoy (Q) reveals cloaked Apex Canopy Weaver rings.'},
+ 'field-medic':{name:'Field Medic',role:'Triage Specialist',image:'assets/menu/troopers/field-medic.png',maxHp:2,summary:'Emits an 85 px triage pulse healing multi-HP allies and granting 1-hit bio-shields.',counterplay:'Keep central inside squads for continuous bio-shield uptime.'},
+ 'shield-trooper':{name:'Shield Trooper',role:'Aegis Vanguard',image:'assets/menu/troopers/shield-trooper.png',maxHp:2,summary:'Frontline bastion with a regenerating 4 HP frontal 120-degree shield at 75% speed.',counterplay:'Face threats head-on; side/rear hits bypass the shield.'},
+ 'laser-cannon':{name:'Laser Cannon',role:'Beam Artillery',image:'assets/menu/troopers/laser-cannon.png',maxHp:2,summary:'Fires a 220 px piercing laser beam hitting every aligned enemy and nest for 4 damage.',counterplay:'Align down straight 8-direction corridors; Mk-II Overcharge Beam (Q) breaks Spire Overmind.'},
+ suppressor:{name:'Suppressor',role:'Lockdown Rifleman',image:'assets/menu/troopers/suppressor.png',maxHp:2,summary:'Pins hit enemies in place for 1.0 s with disciplined 4-round bursts.',counterplay:'Pin charging bugs and crack Abyssal Leviathan tidal shell.'},
+ grenadier:{name:'Grenadier',role:'Mortar Specialist',image:'assets/menu/troopers/grenadier.png',maxHp:2,summary:'Launches enemy-only explosive mortars (40 px, 3 dmg) within 240 px.',counterplay:'Blast clustered bugs and nests from clear firing lanes.'},
+ 'corner-ambusher':{name:'Corner Ambusher',role:'Corridor Ambusher',image:'assets/menu/troopers/corner-ambusher.png',maxHp:2,summary:'Braces 0.55 s stationary to fire rapid 3-round bursts across 155 px lanes.',counterplay:'Anchor around corners; Defend order holds position without chasing.'},
+ 'flamethrower-trooper':{name:'Flamethrower Trooper',role:'Thermite Pyrotech',image:'assets/menu/troopers/flamethrower-trooper.png',maxHp:2,summary:'Fire-immune pyro sweeping a piercing 165 px flame cone through bugs and nests.',counterplay:'Lead tunnel pushes and melt Chitin Stalker Queen armor.'},
+ 'heavy-riveter':{name:'Heavy Riveter',role:'Armor Piercer',image:'assets/menu/troopers/heavy-riveter.png',maxHp:3,summary:'3 HP armored trooper firing 2-damage rivets at 210 px (85% move speed).',counterplay:'Sunder armored targets and Foundry Juggernaut slag plating.'},
+ 'arc-technician':{name:'Arc Technician',role:'Shock Technician',image:'assets/menu/troopers/arc-technician.png',maxHp:2,summary:'Fires 150 px electrical arcs that jump to a second visible enemy within 65 px.',counterplay:'Target grouped bugs for double 2-damage strikes.'},
+ 'weapon-specialist':{name:'Weapon Specialist',role:'Dual-Mode Gunner',image:'assets/menu/troopers/weapon-specialist.png',maxHp:2,summary:'Switches between 240 px single shot and 120 px 3-pellet spread via Preferred mode.',counterplay:'Use Spread for close swarms or Single for ranged picks.'},
+ 'bounty-hunter':{name:'Bounty Hunter',role:'Precision Hunter',image:'assets/menu/troopers/bounty-hunter.png',maxHp:2,summary:'Tracks a visible enemy for 0.6 s stationary within 260 px to deal 3 damage.',counterplay:'Keep stationary with clear sightlines to charge triple-damage shots.'},
+ tracker:{name:'Tracker',role:'Target Spotter',image:'assets/menu/troopers/tracker.png',maxHp:2,summary:'Marks visible enemies within 220 px for 3.5 s so allies prioritize priority threats.',counterplay:'Mk-II Weakpoint Tag (Q) exposes Mire Hydra regeneration.'},
+ 'chemical-trooper':{name:'Chemical Trooper',role:'Bio-Toxin Trooper',image:'assets/menu/troopers/chemical-trooper.png',maxHp:2,summary:'Sprays a 140 px bio-toxin cone that detonates for 2 delayed damage after 0.75 s.',counterplay:'Coat marsh packs and refresh toxin doses before falling back.'},
+ 'heavy-trooper':{name:'Heavy Trooper',role:'Armored Rifleman',image:'assets/menu/troopers/heavy-trooper.png',maxHp:4,summary:'4 HP shock infantry moving at 78% speed with a 220 px rifle.',counterplay:'Hold exposed lunar ground; Mk-II Bulwark Stance (Q) heals and shields allies.'},
+ 'drone-operator':{name:'Drone Operator',role:'Drone Controller',image:'assets/menu/troopers/drone-operator.png',maxHp:2,summary:'Controls a 2 HP combat drone within 180 px; shares orders and focus targets.',counterplay:'Keep the operator safe so its autonomous drone stays active.'},
+ 'jetpack-infantry':{name:'Jetpack Infantry',role:'Leap Raider',image:'assets/menu/troopers/jetpack-infantry.png',maxHp:2,summary:'Fast 40 px/s raider firing twin SMG bursts and leaping 120 px over obstacles.',counterplay:'Mk-II Overboost Leap (Q) vaults 140 px with a 36 px stun shockwave.'},
+ 'mobile-skirmisher':{name:'Mobile Skirmisher',role:'Run-and-Gun Scout',image:'assets/menu/troopers/mobile-skirmisher.png',maxHp:2,summary:'Fires its 185 px light rifle continuously while moving across narrow walkways.',counterplay:'Kite across sky bridges without stopping to aim.'},
+ 'platform-defender':{name:'Platform Defender',role:'Siege Marksman',image:'assets/menu/troopers/platform-defender.png',maxHp:2,summary:'Sets up 0.6 s stationary to fire heavy 2-damage shots across 300 px.',counterplay:'Mk-II Siege Lock (Q) grounds Sky Sovereign mid-leap.'},
+ 'incendiary-trooper':{name:'Incendiary Trooper',role:'Napalm Pyrotech',image:'assets/menu/troopers/incendiary-trooper.png',maxHp:2,summary:'Torches ash-waste packs with rapid 155 px 45-degree flame pulses.',counterplay:'Mk-II Napalm Sweep (Q) melts Ash Warden cinder carapace.'},
+ 'recovery-trooper':{name:'Recovery Trooper',role:'Field Mechanic',image:'assets/menu/troopers/recovery-trooper.png',maxHp:2,summary:'Carries 4 finite repair kits restoring 1 HP to injured vehicles and heavies within 65 px.',counterplay:'Keep stationary near damaged Robots, Tanks, or Heavy Troopers.'},
+ 'mine-layer':{name:'Mine-Layer',role:'Explosive Trapster',image:'assets/menu/troopers/mine-layer.png',maxHp:2,summary:'Plants up to 6 enemy-only proximity mines (32 px, 3 dmg) along chokepoints.',counterplay:'Use Place mine to mine corridors ahead of approaching swarms.'},
+ breacher:{name:'Breacher',role:'Close-Quarters Breacher',image:'assets/menu/troopers/breacher.png',maxHp:3,summary:'3 HP boarding trooper firing devastating 4-damage slugs within 130 px.',counterplay:'Mk-II Hull-Crack Blast (Q) shatters Void Hull Behemoth armor.'},
+ 'krate-bug':{name:'Krate Bug',role:'Swarm Infestor',badge:'KRATE',summary:'Standard Krate ground bug that rushes squads, spits acid at 175 px, and evolves at growplants.',counterplay:'Hold choke points with rifle crossfire and destroy growplants before bugs evolve.'},
+ redbug:{name:'Red Krate Bug',role:'Elite Swarm Skirmisher',image:'assets/menu/enemies/redbug.png',maxHp:5,threat:'MEDIUM',summary:'5 HP red-banded Krate variant with extended 200 px sight range.',counterplay:'Focus red bugs early before they outrange line infantry or evolve at growplants.'},
+ queen:{name:'Krate Queen',role:'Heavy Hive Matriarch',badge:'QUEEN',threat:'HIGH',summary:'Armored high-HP Krate matriarch delivering heavy melee bites and acid spit.',counterplay:'Focus-fire with tanks, plasma weapons, or armor-piercing specialists.'},
+ 'desert-worm':{name:'Desert Worm',role:'Subterranean Charger',image:'assets/menu/enemies/desert-worm.png',maxHp:16,threat:'EXTREME',summary:'16 HP sand predator immune underground until charging down marked 260 px cardinal lanes.',counterplay:'Sidestep perpendicular to the gold warning lane during its 1.2 s telegraph.'},
+ 'brace-beetle':{name:'Brace Beetle',role:'Armored Phalanx',image:'assets/menu/enemies/brace-beetle.png',maxHp:8,threat:'HIGH',summary:'8 HP armored beetle locking an interlocking frontal shield on contact.',counterplay:'Flank from sides or rear, strike during recovery, or pierce with Cryo-Rail / Siege Piercer.'},
+ 'signal-moth':{name:'Signal Moth',role:'Swarm Coordinator',image:'assets/menu/enemies/signal-moth.png',maxHp:5,threat:'MEDIUM',summary:'Kites at mid-range and emits a 130 px rally pulse drawing nearby bugs onto your squad.',counterplay:'Focus during its 0.5 s telegraph ring or break sight behind walls.'},
+ 'siege-spitter':{name:'Siege Spitter',role:'Acid Artillery',image:'assets/menu/enemies/siege-spitter.png',maxHp:6,threat:'HIGH',summary:'6 HP artillery bug lobbing arcing acid globs onto marked 28 px target circles.',counterplay:'Step out of dashed amber impact rings during the 2.0 s flight windup.'},
+ 'tether-hunter':{name:'Tether Hunter',role:'Snare Stalker',image:'assets/menu/enemies/tether-hunter.png',maxHp:5,threat:'HIGH',summary:'Projects a bio-electric snare within 165 px that slows locked troopers by 55%.',counterplay:'Break sight during the 1.1 s windup or focus the hunter to snap the tether.'},
+ 'brood-courier':{name:'Brood Courier',role:'Egg Carrier',image:'assets/menu/enemies/brood-courier.png',maxHp:9,threat:'HIGH',summary:'9 HP armored carrier patrolling drop pads to hatch up to 3 ground-bug eggs.',counterplay:'Intercept between pads; killing the courier destroys unhatched eggs.'},
+ 'echo-decoy':{name:'Echo Decoy',role:'Holo Prism Skirmisher',image:'assets/menu/enemies/echo-decoy.png',maxHp:5,threat:'MEDIUM',summary:'Prism bug projecting translucent 1 HP hologram decoys within 45 px.',counterplay:'Ignore dashed cyan ghosts and focus the solid indigo core.'},
+ nest:{name:'Krate Nest',role:'Breeding Hive',badge:'NEST',threat:'HIGH',summary:'Organic Krate hive that periodically hatches ground bugs until destroyed.',counterplay:'Right-click to focus fire; grenades, flamethrowers, satchels, and mines clear nests fast.'},
+ 'cryo-matriarch':{name:'Cryo Matriarch',role:'Planet Bug Boss',image:'assets/menu/bosses/cryo-matriarch.png',threat:'EXTREME',summary:'Glacial Carapace (0.7x dmg), twin frost cones, and summoned hive brood.',counterplay:'Hit with Snow Sniper Mk-II Piercing Cryo-Rail (Q) to shatter carapace (1.5x dmg window).'},
+ 'magma-colossus':{name:'Magma Colossus',role:'Planet Bug Boss',image:'assets/menu/bosses/magma-colossus.png',threat:'OMEGA',summary:'Molten armor, telegraphed lava slams, and Brace Beetle escorts.',counterplay:'Drop Cooling Trooper Mk-II Cryo-Dome to quench slams & strike with Demolition Cluster Magma (2x dmg).'},
+ 'apex-canopy-weaver':{name:'Apex Canopy Weaver',role:'Planet Bug Boss',image:'assets/menu/bosses/apex-canopy-weaver.png',threat:'EXTREME',summary:'Untargetable canopy leaps, ambush web drops, and Signal Moth escorts.',counterplay:'Fire Recon Mk-II Reveal Flare onto drop rings to strip ambush cloak + Field Medic Bio-Shields.'},
+ 'chitin-stalker-queen':{name:'Chitin Stalker Queen',role:'Planet Bug Boss',image:'assets/menu/bosses/chitin-stalker-queen.png',threat:'EXTREME',summary:'Chitin Plate (0.7x dmg), corridor ambush dashes, and Tether Hunter summons.',counterplay:'Crack chitin armor (1.65x window) with Flamethrower Mk-II Thermite Surge or Corner Ambusher Instant Setup.'},
+ 'abyssal-leviathan':{name:'Abyssal Leviathan',role:'Planet Bug Boss',image:'assets/menu/bosses/abyssal-leviathan.png',threat:'EXTREME',summary:'Tidal Shell (0.75x dmg), arcing brine mortars, and Siege Spitter summons.',counterplay:'Stagger & crack shell (1.6x window) via Suppressor Mk-II Lockdown Volley & Grenadier Cluster Mortar.'},
+ 'spire-overmind':{name:'Spire Overmind',role:'Planet Bug Boss',image:'assets/menu/bosses/spire-overmind.png',threat:'OMEGA',summary:'Psionic Barrier (0.7x dmg), shockwave rings, and Echo Decoy summons.',counterplay:'Shatter barrier (1.8x dmg) with Laser Cannon Mk-II Overcharge Beam while Shield Mk-II Aegis Wall blocks pulses.'},
+ 'foundry-juggernaut':{name:'Foundry Juggernaut',role:'Planet Bug Boss',image:'assets/menu/bosses/foundry-juggernaut.png',threat:'OMEGA',summary:'Heavy Slag Armor (0.7x dmg), molten smash, and Brace Beetle summons.',counterplay:'Sunder armor (1.85x dmg) using Heavy Riveter Mk-II Siege Piercer and Arc Technician Chain Overload.'},
+ 'dune-dreadnought':{name:'Dune Dreadnought',role:'Planet Bug Boss',image:'assets/menu/bosses/dune-dreadnought.png',threat:'EXTREME',summary:'Carapace Turret Plating (0.75x dmg), twin salvos, and Brood Courier summons.',counterplay:'Tag armor weakpoints (1.75x dmg) with Bounty Hunter Mk-II Execution Mark & Weapon Specialist Dual Barrage.'},
+ 'mire-hydra':{name:'Mire Hydra',role:'Planet Bug Boss',image:'assets/menu/bosses/mire-hydra.png',threat:'EXTREME',summary:'Regenerating slime membrane, caustic pools, and Signal Moth summons.',counterplay:'Interrupt regeneration & expose core (1.7x dmg) with Tracker Mk-II Weakpoint Tag & Chemical Catalyst Surge.'},
+ 'crater-tyrant':{name:'Crater Tyrant',role:'Planet Bug Boss',image:'assets/menu/bosses/crater-tyrant.png',threat:'OMEGA',summary:'Kinetic Carapace (0.75x dmg), vacuum shock rings, and Echo Decoy summons.',counterplay:'Flank with Jetpack Overboost Leap / Drone Overclock Swarm (1.7x dmg) while Heavy Mk-II Bulwark holds.'},
+ 'sky-sovereign':{name:'Sky Sovereign',role:'Planet Bug Boss',image:'assets/menu/bosses/sky-sovereign.png',threat:'EXTREME',summary:'Anchor sky-leaps, aerial dive slashes, and Signal Moth summons.',counterplay:'Ground mid-leap (1.7x exposed) using Platform Defender Mk-II Siege Lock, Mobile Skirmisher Strafe Dash, or Jetpack.'},
+ 'ash-warden':{name:'Ash Warden',role:'Planet Bug Boss',image:'assets/menu/bosses/ash-warden.png',threat:'OMEGA',summary:'Cinder Carapace (0.7x dmg), ash nova rings, and Brace Beetle summons.',counterplay:'Melt carapace (1.75x window) with Incendiary Mk-II Napalm Sweep while Recovery Trooper sustains your Robot.'},
+ 'void-hull-behemoth':{name:'Void Hull Behemoth',role:'Planet Bug Boss',image:'assets/menu/bosses/void-hull-behemoth.png',threat:'OMEGA',summary:'Derelict Hull Plating (0.7x dmg), shrapnel cones, and Brace & Courier escorts.',counterplay:'Crack plating (1.85x dmg) using Mine-Layer Mk-II Breaching Cluster & Breacher Hull-Crack Blast.'}
+});
+function escHtml(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtHp(v){return Number.isInteger(v)?String(v):String(Math.round(v*10)/10);}
+function describeInspectedUnit(target,state){
+ if(!target||target.alive===false||!(target.hp>0))return null;
+ const isNest=Boolean(state?.nests?.includes(target)||target.type==='nest');
+ const isBoss=Boolean(!isNest&&(target.boss||window.TriumphPlanetBosses?.is?.(target)));
+ const isHuman=Boolean(!isNest&&(state?.humans?.includes(target)||target.team==='human'));
+ const key=isNest?'nest':(target.type==='soldier'&&!isHuman)?'krate-bug':target.type;
+ const menuData=typeof window!=='undefined'?window.TriumphCampaignMenuData:null;
+ const dossier=isNest?null:isBoss?(menuData?.getBoss?.(key)||menuData?.BOSS_DOSSIERS?.[key]):isHuman?menuData?.getTrooper?.(key):menuData?.getEnemy?.(key);
+ const fb=INSPECTOR_FALLBACK[key]||{};
+ const kind=isBoss?'boss':isHuman?'ally':'enemy';
+ const teamPill=isBoss?'BOSS':isNest?'HIVE':isHuman?(target.type==='commander'?'COMMANDER':'ALLY'):'HOSTILE';
+ let name=dossier?.name||fb.name||(key?String(key).replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):'Unit');
+ if(target.type==='commander'&&target.id)name=`Commander P${target.id}`;
+ if(target.decoy)name=`${name} (Decoy)`;
+ const role=dossier?.role||fb.role||(isBoss?'Planet Bug Boss':isHuman?'Trooper':'Hostile Unit');
+ const image=dossier?.image||fb.image||null;
+ const badge=fb.badge||name.slice(0,4).toUpperCase();
+ let maxHp=target.maxHp||target.maxHP||null;
+ if(!maxHp){
+  if(isNest)maxHp=state?.profile?.nestHP||null;
+  else if(isHuman){maxHp=fb.maxHp||window.TriumphCampaignSoldiers?.specialistMaxHp?.(key)||(target.hp<=1?1:null);}
+  else maxHp=fb.maxHp||null;
+ }
+ const hpText=maxHp&&maxHp>=target.hp?`HP ${fmtHp(target.hp)}/${fmtHp(maxHp)}`:`HP ${fmtHp(target.hp)}`;
+ const pills=[];
+ if(target.shield){const cap=window.TriumphCapitalTroopers?.rules?.shieldHP||4;const broken=(target.shield.brokenUntil||0)>(state?.t||0);pills.push(`SH ${Math.round(target.shield.hp)}/${cap}${broken?' (BROKEN)':''}`);}
+ if(target.bioShield)pills.push('BIO-SHIELD');
+ if(target.demolition)pills.push(`CHARGES ${target.demolition.remaining}`);
+ if(target.mineKit)pills.push(`MINES ${target.mineKit.remaining}`);
+ if(target.recovery)pills.push(`KITS ${target.recovery.remaining}`);
+ if(target.type==='convoy-crawler'&&target.mineAmmo!==undefined)pills.push(`MINES ${target.mineAmmo}`);
+ if(target.type==='commander')pills.push(`GRENADES ${target.grenades??0}`);
+ if(target.weapon===1)pills.push('FLAME');
+ else if(target.weapon===2)pills.push('PLASMA');
+ if(target.type==='weapon-specialist'&&target.specialist?.preferred)pills.push(`MODE ${String(target.specialist.preferred).toUpperCase()}`);
+ let readyPill=null;
+ if(target.veteran&&target.ability){
+  const rem=Math.max(0,(target.ability.readyAt||0)-(state?.t||0));
+  readyPill=rem<=1e-9?`MK-II ${target.ability.name}: READY (AUTO + Q)`:`MK-II ${target.ability.name}: ${rem.toFixed(1)}s`;
+ }
+ if(target.decoy)pills.push('DECOY 1 HP');
+ if(target.type==='desert-worm'&&target.phase==='burrow')pills.push('BURROWED');
+ const threat=dossier?.threat||fb.threat;
+ if(threat)pills.push(`THREAT ${threat}`);
+ const summary=dossier?.summary||dossier?.traits||fb.summary||'';
+ const counterplay=dossier?.counterplay||dossier?.mk2||fb.counterplay||'';
+ return {id:key,kind,teamPill,name,role,image,badge,hpText,pills,readyPill,summary,counterplay};
+}
+let lastInspectorKey='';
 const spBtn=document.querySelector('#special-ability');if(spBtn)spBtn.onclick=()=>{if(s.mode==='playing'&&!paused)window.TriumphCampaignSoldiers?.triggerManual([...selection],s,{visible,blocked,navigate,damage,burst,dist,emitAcousticEvent:(origin,r)=>emitAcousticEvent(origin,r),sound});canvas.focus();updateCommandPanel();};
 document.querySelector('#place-charge').onclick=()=>{inputState.chargeMode=!inputState.chargeMode;inputState.rallyMode=false;canvas.focus();updateCommandPanel();};
 document.querySelector('#preferred-mode').onchange=e=>{for(const u of selection)if(u.alive)window.TriumphMercenaryTroopers.prefer(u,e.target.value);};
-function updateCommandPanel(){if(spBtn){spBtn.disabled=s.mode!=='playing'||paused||![...selection].some(u=>u.alive&&u.veteran&&u.ability&&s.t>=(u.ability.readyAt||0)-1e-9);}const place=document.querySelector('#place-charge');place.disabled=s.mode!=='playing'||![...selection].some(u=>u.alive&&(u.demolition||u.mineKit)?.remaining>0);place.setAttribute('aria-pressed',String(!!inputState.chargeMode));place.textContent=inputState.chargeMode?'Cancel placement':[...selection].some(u=>u.alive&&u.mineKit)?'Place mine':'Place charge';place.title='Select Demolition Troopers or Mine-layers, then click reachable ground. Remaining: '+[...selection].filter(u=>u.alive&&(u.demolition||u.mineKit)).map(u=>(u.demolition||u.mineKit).remaining).join(', ');const mode=document.querySelector('#preferred-mode'),specialists=[...selection].filter(u=>u.alive&&u.type==='weapon-specialist'),preferences=new Set(specialists.map(u=>u.specialist.preferred));mode.disabled=!specialists.length;mode.value=preferences.size===1?[...preferences][0]:preferences.size>1?'mixed':'auto';document.querySelector('#reinforcements').disabled=s.mode!=='playing';const tactical=s.mode==='playing'&&paused;canvas.setAttribute('data-tactical',String(tactical));const tacticalButton=document.querySelector('#pause');tacticalButton.textContent=tactical?'Exit tactical mode':'Tactical mode';tacticalButton.setAttribute('aria-pressed',String(tactical));const rally=document.querySelector('#rally');rally.setAttribute('aria-pressed',String(inputState.rallyMode));rally.disabled=s.mode!=='playing';rally.title=`R: toggle rally placement (${inputState.rallyPoints.length} flags)`;const u=selectedCommander();for(let id=1;id<=4;id++)document.querySelector('#cmd-'+id).setAttribute('aria-pressed',String(inputState.mouseMode==='commander'&&inputState.activeCommander===id));for(let order=0;order<4;order++){const button=document.querySelector('#order-'+order);button.setAttribute('aria-pressed',String(u?.order===order));button.disabled=!u?.alive||s.mode!=='playing';}const hint=document.querySelector('#command-hint');const message=inputState.rallyMode?'Rally placement: left-click clear ground to place a flag; right-click a flag to remove it. R or Escape exits.':inputState.mouseMode==='troops'?'Troop control: drag to select troops; right-click to attack-move. Select a commander below for direct control.':'Commander '+inputState.activeCommander+': WASD · hold left-click fires · right-click grenade · drag selects troops.';if(hint.textContent!==message)hint.textContent=message;}
+function updateCommandPanel(){if(spBtn){spBtn.disabled=s.mode!=='playing'||paused||![...selection].some(u=>u.alive&&u.veteran&&u.ability&&s.t>=(u.ability.readyAt||0)-1e-9);}const place=document.querySelector('#place-charge');place.disabled=s.mode!=='playing'||![...selection].some(u=>u.alive&&(u.demolition||u.mineKit)?.remaining>0);place.setAttribute('aria-pressed',String(!!inputState.chargeMode));place.textContent=inputState.chargeMode?'Cancel placement':[...selection].some(u=>u.alive&&u.mineKit)?'Place mine':'Place charge';place.title='Select Demolition Troopers or Mine-layers, then click reachable ground. Remaining: '+[...selection].filter(u=>u.alive&&(u.demolition||u.mineKit)).map(u=>(u.demolition||u.mineKit).remaining).join(', ');const mode=document.querySelector('#preferred-mode'),specialists=[...selection].filter(u=>u.alive&&u.type==='weapon-specialist'),preferences=new Set(specialists.map(u=>u.specialist.preferred));mode.disabled=!specialists.length;mode.value=preferences.size===1?[...preferences][0]:preferences.size>1?'mixed':'auto';document.querySelector('#reinforcements').disabled=s.mode!=='playing';const tactical=s.mode==='playing'&&paused;canvas.setAttribute('data-tactical',String(tactical));const tacticalButton=document.querySelector('#pause');tacticalButton.textContent=tactical?'Exit tactical mode':'Tactical mode';tacticalButton.setAttribute('aria-pressed',String(tactical));const rally=document.querySelector('#rally');rally.setAttribute('aria-pressed',String(inputState.rallyMode));rally.disabled=s.mode!=='playing';rally.title=`R: toggle rally placement (${inputState.rallyPoints.length} flags)`;const u=selectedCommander();for(let id=1;id<=4;id++)document.querySelector('#cmd-'+id).setAttribute('aria-pressed',String(inputState.mouseMode==='commander'&&inputState.activeCommander===id));for(let order=0;order<4;order++){const button=document.querySelector('#order-'+order);button.setAttribute('aria-pressed',String(u?.order===order));button.disabled=!u?.alive||s.mode!=='playing';}const hint=document.querySelector('#command-hint');const message=inputState.rallyMode?'Rally placement: left-click clear ground to place a flag; right-click a flag to remove it. R or Escape exits.':inputState.mouseMode==='troops'?'Troop control: drag to select troops; right-click to attack-move. Select a commander below for direct control.':'Commander '+inputState.activeCommander+': WASD · hold left-click fires · right-click grenade · drag selects troops.';if(hint.textContent!==message)hint.textContent=message;
+ const inspector=document.querySelector('#unit-inspector');
+ if(inspector){
+  const isLive=x=>Boolean(x&&x.alive!==false&&x.hp>0&&(s.humans.includes(x)||s.aliens.includes(x)||s.nests.includes(x)));
+  const selectedLive=[...selection].filter(selectable);
+  const activeTarget=s.mode==='playing'?((isLive(inputState.inspected)?inputState.inspected:null)||(selectedLive.length?selectedLive[0]:null)||(isLive(u)?u:null)):null;
+  const info=activeTarget?describeInspectedUnit(activeTarget,s):null;
+  if(!info){
+   if(lastInspectorKey!=='hidden'){lastInspectorKey='hidden';inspector.hidden=true;inspector.removeAttribute?.('data-kind');inspector.innerHTML='';}
+  }else{
+   let squadText='';
+   if(selectedLive.length>1){
+    const counts=new Map();
+    for(const t of selectedLive){
+     const label=window.TriumphCampaignMenuData?.getTrooper?.(t.type)?.name||INSPECTOR_FALLBACK[t.type]?.name||t.type;
+     counts.set(label,(counts.get(label)||0)+1);
+    }
+    squadText=`SQUAD (${selectedLive.length}): `+[...counts.entries()].map(([n,c])=>`${c}× ${n}`).join(', ');
+   }
+   const key=[info.kind,info.teamPill,info.name,info.hpText,info.readyPill||'',info.pills.join('|'),info.image||info.badge,squadText].join('::');
+   if(key!==lastInspectorKey){
+    lastInspectorKey=key;
+    inspector.hidden=false;
+    inspector.setAttribute?.('data-kind',info.kind);
+    const portrait=info.image?`<img class="ui-portrait" src="${escHtml(info.image)}" alt="">`:`<span class="ui-badge-icon">${escHtml(info.badge)}</span>`;
+    const statPills=[`<span class="ui-stat-pill ui-stat-hp">${escHtml(info.hpText)}</span>`];
+    if(info.readyPill)statPills.push(`<span class="ui-stat-pill ui-stat-ready">${escHtml(info.readyPill)}</span>`);
+    for(const p of info.pills)statPills.push(`<span class="ui-stat-pill">${escHtml(p)}</span>`);
+    inspector.innerHTML=`<div class="ui-portrait-wrap">${portrait}</div><div class="ui-body"><div class="ui-head"><strong class="ui-name">${escHtml(info.name)}</strong><span class="ui-team-pill" data-team="${escHtml(info.kind)}">${escHtml(info.teamPill)}</span><span class="ui-role-pill">${escHtml(info.role)}</span></div><div class="ui-pills">${statPills.join('')}</div>${info.summary?`<p class="ui-summary">${escHtml(info.summary)}</p>`:''}${info.counterplay?`<p class="ui-counterplay">${escHtml(info.counterplay)}</p>`:''}${squadText?`<div class="ui-squad-strip">${escHtml(squadText)}</div>`:''}</div>`;
+   }
+  }
+ }
+}
 
 
 
@@ -442,6 +588,7 @@ const input=window.TriumphInput.create({getState:()=>s,isPaused:()=>paused,setPa
 const {directCommanderStep,toggleRally,addRally,removeRally,assignRally,selectedCommander,selectCommander,updateMouseFire,mouseCommanderAction,selectTroops}=input;
 window.TriumphInputDOM.bind(canvas,window,input,W,H);
 window.TriumphMusic?.bindSelector(document.querySelector("#music-track"));
+window.TriumphMusic?.bindAudioControls?.({master:document.querySelector('#audio-master'),music:document.querySelector('#audio-music'),sfx:document.querySelector('#audio-sfx'),muteMusic:document.querySelector('#audio-mute-music'),muteSfx:document.querySelector('#audio-mute-sfx'),reset:document.querySelector('#audio-reset'),masterVal:document.querySelector('#audio-master-val'),musicVal:document.querySelector('#audio-music-val'),sfxVal:document.querySelector('#audio-sfx-val')});
 const gamepad=window.TriumphGamepad?.create({getPads:()=>navigator.getGamepads?.(),getState:()=>s,inputState,isPaused:()=>paused,modalOpen:()=>document.querySelector('#controls').open||document.querySelector('#unit-guide').open||document.querySelector('#reinforcement-menu').open,focused:()=>document.hasFocus(),selectCommander,tactical:input.tactical,giveOrder,interact,grenade,move,fire,unlockAudio:()=>window.TriumphMusic?.unlock()});
 
 

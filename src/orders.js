@@ -30,7 +30,7 @@ function useOrderStep(u,dt){const s=getState();
  else{if(s.level===7)t.recovered=true;job.done=true;}
  return true;
 }
-function enemyAt(point){const s=getState();return nearest(point,[...s.aliens,...s.nests].filter(a=>(a.type!=='desert-worm'||wormExposed(a))&&a.alive!==false&&a.hp>0&&dist(point,a)<(s.nests.includes(a)?30:a.type==='queen'?23:16)),32);}
+function enemyAt(point){const s=getState();return nearest(point,[...s.aliens,...s.nests].filter(a=>(a.type!=='desert-worm'||wormExposed(a))&&a.alive!==false&&a.hp>0&&dist(point,a)<(s.nests.includes(a)?30:a.boss?26:a.type==='queen'?23:16)),32);}
 function focusAttackTo(target){const s=getState();
  if(!target||target.alive===false||target.hp<=0||(target.type==='desert-worm'&&!wormExposed(target)))return;
  for(const u of selection){if(!selectable(u))continue;cancelSupply(u);if(u.recovery){u.recovery.progress=0;u.recovery.target=null;}if(u.placeCharge)u.placeCharge=null;u.useOrder=null;u.attackMove=null;if(u.focusTarget!==target)trackBurst(u,null);u.focusTarget=target;u.order=2;u.patrol=null;if(u.cannon!==undefined){const gun=s.cannons[u.cannon];if(gun?.occupant===u)gun.occupant=null;delete u.cannon;u.weapon=0;}}

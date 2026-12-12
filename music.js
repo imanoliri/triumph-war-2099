@@ -1,8 +1,83 @@
 'use strict';
 // Original MIDI performances & Royalty-Free Soundtrack Matrix, synthesized locally without downloads or network access.
 (() => {
- let context,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto";
+ let context,masterGain,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto";
  const voices=new Set(),buffers=new Map();
+ const STORAGE_KEY = 'triumph-audio-settings';
+ const DEFAULT_SETTINGS = Object.freeze({ masterVolume: 0.9, musicVolume: 0.95, sfxVolume: 0.55, musicMuted: false, sfxMuted: false });
+ let boundControls = null;
+
+ function clamp01(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(1, n));
+ }
+
+ function loadAudioSettings() {
+  try {
+   if (typeof localStorage === 'undefined') return { ...DEFAULT_SETTINGS };
+   const raw = localStorage.getItem(STORAGE_KEY);
+   if (!raw) return { ...DEFAULT_SETTINGS };
+   const parsed = JSON.parse(raw);
+   if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_SETTINGS };
+   return {
+    masterVolume: parsed.masterVolume === undefined ? DEFAULT_SETTINGS.masterVolume : clamp01(parsed.masterVolume),
+    musicVolume: parsed.musicVolume === undefined ? DEFAULT_SETTINGS.musicVolume : clamp01(parsed.musicVolume),
+    sfxVolume: parsed.sfxVolume === undefined ? DEFAULT_SETTINGS.sfxVolume : clamp01(parsed.sfxVolume),
+    musicMuted: Boolean(parsed.musicMuted),
+    sfxMuted: Boolean(parsed.sfxMuted)
+   };
+  } catch {
+   return { ...DEFAULT_SETTINGS };
+  }
+ }
+
+ function saveAudioSettings() {
+  try {
+   if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(audioSettings));
+  } catch {}
+ }
+
+ let audioSettings = loadAudioSettings();
+
+ function effectiveMusicGain() {
+  return (!enabled || audioSettings.musicMuted) ? 0 : audioSettings.masterVolume * audioSettings.musicVolume;
+ }
+
+ function effectiveSfxGain() {
+  return audioSettings.sfxMuted ? 0 : audioSettings.masterVolume * audioSettings.sfxVolume;
+ }
+
+ function syncGain() {
+  if (masterGain && context) {
+   try {
+    masterGain.gain.setValueAtTime(effectiveMusicGain(), context.currentTime || 0);
+   } catch {}
+  }
+ }
+
+ function syncBoundControls() {
+  if (!boundControls) return;
+  const pct = v => `${Math.round(clamp01(v) * 100)}%`;
+  if (boundControls.master) boundControls.master.value = String(Math.round(audioSettings.masterVolume * 100));
+  if (boundControls.music) boundControls.music.value = String(Math.round(audioSettings.musicVolume * 100));
+  if (boundControls.sfx) boundControls.sfx.value = String(Math.round(audioSettings.sfxVolume * 100));
+  if (boundControls.masterVal) boundControls.masterVal.textContent = pct(audioSettings.masterVolume);
+  if (boundControls.musicVal) boundControls.musicVal.textContent = pct(audioSettings.musicVolume);
+  if (boundControls.sfxVal) boundControls.sfxVal.textContent = pct(audioSettings.sfxVolume);
+  if (boundControls.muteMusic) boundControls.muteMusic.checked = Boolean(audioSettings.musicMuted);
+  if (boundControls.muteSfx) boundControls.muteSfx.checked = Boolean(audioSettings.sfxMuted);
+ }
+
+ function ensureContext() {
+  context ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (!masterGain && context.createGain) {
+   masterGain = context.createGain();
+   masterGain.connect(context.destination);
+  }
+  syncGain();
+  return context;
+ }
  const THEME_KEYS = [
   'title', 'snow', 'maritime', 'capital', 'desert', 'jungle', 'volcanic', 'undercity',
   'industrial', 'mercenary', 'toxic-marsh', 'airless-moon', 'floating-habitats', 'abandoned', 'orbital-scrapyard'
@@ -54,30 +129,48 @@
   const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(region.wave);
   const rate=2**((pitch-sample.root+sample.fine/100)/12);source.playbackRate.setValueAtTime(rate,when);
   const loop=sample.loops[0];if(!drum&&loop){source.loop=true;source.loopStart=loop[0]/wave.rate;source.loopEnd=(loop[0]+loop[1])/wave.rate;}
-  const release=drum?.03:program<8?.35:.18,length=drum?wave.frames/wave.rate/rate:duration,level=Math.max(.0001,velocity*sample.gain*.22);
+  const release=drum?.03:program<8?.35:.18,length=drum?wave.frames/wave.rate/rate:duration,level=Math.max(.0001,velocity*sample.gain*.42);
   gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(level,when+.006);gain.gain.setValueAtTime(level,when+Math.max(.007,length));gain.gain.exponentialRampToValueAtTime(.0001,when+length+release);
-  source.connect(gain);gain.connect(context.destination);voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};source.start(when);source.stop(when+length+release+.02);return true;
+  source.connect(gain);gain.connect(masterGain||context.destination);voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};source.start(when);source.stop(when+length+release+.02);return true;
  }
  function stop(){if(timer)clearInterval(timer);timer=null;for(const v of voices){try{v.stop();}catch{}}voices.clear();}
  function note(n,when){const [start,duration,pitch,velocity,channel,program]=n;
   if(voices.size>192)return;if(sampled(n,when))return;const g=context.createGain(),o=context.createOscillator();
   const drum=channel===9,family=program>>3;
   o.type=drum?'triangle':[0,1,2,6,9,11,12].includes(family)?'sine':[3,4,5,10].includes(family)?'triangle':family===7?'square':'sawtooth';
-  const frequency=440*2**((pitch-69)/12),length=drum?Math.min(duration,.18):Math.min(duration,20),level=velocity*(drum?.045:.025);
+  const frequency=440*2**((pitch-69)/12),length=drum?Math.min(duration,.18):Math.min(duration,20),level=velocity*(drum?.085:.052);
   o.frequency.setValueAtTime(drum?pitch<40?105:210+pitch*5:frequency,when);
   if(drum)o.frequency.exponentialRampToValueAtTime(pitch<40?40:90,when+length);
   g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(level,when+.008);
   g.gain.exponentialRampToValueAtTime(Math.max(.0001,level*(family<3?.25:.65)),when+Math.max(.012,length));
   g.gain.exponentialRampToValueAtTime(.0001,when+length+.08);
-  o.connect(g);g.connect(context.destination);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(when);o.stop(when+length+.09);
+  o.connect(g);g.connect(masterGain||context.destination);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(when);o.stop(when+length+.09);
  }
  function schedule(){if(!track||!context||context.state!=='running')return;const horizon=context.currentTime+.25;
   while(origin+track.duration<context.currentTime){origin+=track.duration;cursor=0;}
   while(cursor<track.notes.length&&origin+track.notes[cursor][0]<horizon){const n=track.notes[cursor++],when=origin+n[0];if(when>=context.currentTime-.03)note(n,Math.max(context.currentTime,when));}
   if(cursor===track.notes.length&&origin+track.duration<horizon){origin+=track.duration;cursor=0;}
  }
- function start(){stop();if(!enabled||!track||!unlocked)return;context??=new(window.AudioContext||window.webkitAudioContext)();paused=false;context.resume().catch(()=>{});origin=context.currentTime+.05;cursor=0;schedule();timer=setInterval(schedule,75);}
+ function start(){stop();if(!enabled||!track||!unlocked)return;ensureContext();paused=false;context.resume().catch(()=>{});origin=context.currentTime+.05;cursor=0;schedule();timer=setInterval(schedule,75);}
  function applySelection(){currentHandle=override==="auto"?missionHandle:override;const next=resolveTrack(currentHandle);if(next===track)return;track=next;start();}
+ function setMasterVolume(v){audioSettings.masterVolume=clamp01(v);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.masterVolume;}
+ function setMusicVolume(v){audioSettings.musicVolume=clamp01(v);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.musicVolume;}
+ function setSfxVolume(v){audioSettings.sfxVolume=clamp01(v);saveAudioSettings();syncBoundControls();return audioSettings.sfxVolume;}
+ function setMusicMuted(b){audioSettings.musicMuted=Boolean(b);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.musicMuted;}
+ function setSfxMuted(b){audioSettings.sfxMuted=Boolean(b);saveAudioSettings();syncBoundControls();return audioSettings.sfxMuted;}
+ function resetAudioSettings(){audioSettings={...DEFAULT_SETTINGS};saveAudioSettings();syncGain();syncBoundControls();return {...audioSettings};}
+ function bindAudioControls(els){
+  boundControls=els&&typeof els==='object'?{...els}:null;
+  syncBoundControls();
+  if(!boundControls)return;
+  const wireRange=(el,setter)=>{if(!el||!el.addEventListener)return;const handler=()=>setter(Number(el.value)/100);el.addEventListener('input',handler);el.addEventListener('change',handler);};
+  wireRange(boundControls.master,setMasterVolume);
+  wireRange(boundControls.music,setMusicVolume);
+  wireRange(boundControls.sfx,setSfxVolume);
+  if(boundControls.muteMusic?.addEventListener)boundControls.muteMusic.addEventListener('change',()=>setMusicMuted(Boolean(boundControls.muteMusic.checked)));
+  if(boundControls.muteSfx?.addEventListener)boundControls.muteSfx.addEventListener('change',()=>setSfxMuted(Boolean(boundControls.muteSfx.checked)));
+  if(boundControls.reset?.addEventListener)boundControls.reset.addEventListener('click',()=>resetAudioSettings());
+ }
  window.TriumphMusic={
   unlock(){if(unlocked)return;unlocked=true;start();},
   select(handle){missionHandle=handle;applySelection();},
@@ -87,8 +180,18 @@
   getThemeTrack(theme){const key=resolveThemeKey(theme);return window.ROYALTY_FREE_MUSIC?.[key]||resolveTrack(theme);},
   getThemeTrackKey(theme){return resolveThemeKey(theme);},
   currentTrack(){return currentHandle;},
-  enabled(value){enabled=value;start();},
+  enabled(value){enabled=value;syncGain();start();},
   pause(value){if(!context||value===paused)return;paused=value;if(value)context.suspend().catch(()=>{});else context.resume().catch(()=>{});},
+  getAudioSettings(){return {...audioSettings};},
+  setMasterVolume,
+  setMusicVolume,
+  setSfxVolume,
+  setMusicMuted,
+  setSfxMuted,
+  resetAudioSettings,
+  effectiveMusicGain,
+  effectiveSfxGain,
+  bindAudioControls,
   stop
  };
 })();

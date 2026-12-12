@@ -179,6 +179,46 @@
 .cm-footer-note{font-size:11px;color:#a8c19e}
 .cm-deploy-btn{padding:10px 18px;font-size:13px}
 
+/* In-Battle Unit Inspector (TRI-116) */
+.unit-inspector{margin-top:8px;padding:10px 12px;border:1px solid #416838;background:linear-gradient(180deg,#111d11,#0a120b);display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}
+.unit-inspector[hidden]{display:none}
+.unit-inspector[data-kind="enemy"]{border-color:#8a3b30;background:linear-gradient(180deg,#1f1011,#0f0a0b)}
+.unit-inspector[data-kind="boss"]{border-color:#e07b39;background:linear-gradient(180deg,#26140c,#110a08)}
+.ui-portrait-wrap{width:72px;height:42px;border:1px solid #3c5f35;background:#070c08;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.unit-inspector[data-kind="enemy"] .ui-portrait-wrap{border-color:#7d3b32}
+.unit-inspector[data-kind="boss"] .ui-portrait-wrap{border-color:#c96e35}
+.ui-portrait{width:100%;height:100%;object-fit:cover;display:block}
+.ui-badge-icon{font-size:11px;font-weight:bold;letter-spacing:1px;color:#cfe8be}
+.unit-inspector[data-kind="enemy"] .ui-badge-icon{color:#ffb4a2}
+.unit-inspector[data-kind="boss"] .ui-badge-icon{color:#ffc47a}
+.ui-body{min-width:0;display:flex;flex-direction:column;gap:5px}
+.ui-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ui-name{font-size:13px;font-weight:bold;color:#eff9e6}
+.unit-inspector[data-kind="enemy"] .ui-name{color:#ffe6df}
+.unit-inspector[data-kind="boss"] .ui-name{color:#ffdca8}
+.ui-role-pill,.ui-team-pill,.ui-stat-pill{font-size:10px;padding:2px 6px;border:1px solid #365732;background:#132114;color:#cbe5bd;white-space:nowrap}
+.ui-team-pill[data-team="ally"]{border-color:#4b9bb3;color:#9ceeff;background:#0e2027}
+.ui-team-pill[data-team="enemy"]{border-color:#b34c42;color:#ffb4a8;background:#271110}
+.ui-team-pill[data-team="boss"]{border-color:#d8853a;color:#ffd08a;background:#2b190b}
+.ui-pills{display:flex;flex-wrap:wrap;gap:5px}
+.ui-stat-pill.ui-stat-hp{border-color:#538c37;color:#d6f7c4;font-weight:bold}
+.unit-inspector[data-kind="enemy"] .ui-stat-pill.ui-stat-hp{border-color:#b34c42;color:#ffc4b8}
+.unit-inspector[data-kind="boss"] .ui-stat-pill.ui-stat-hp{border-color:#d8853a;color:#ffd89b}
+.ui-stat-pill.ui-stat-ready{border-color:#e5bd60;color:#ffe9a8;background:#2a200a}
+.ui-summary{margin:0;font-size:11px;line-height:1.45;color:#bfd4b5}
+.ui-counterplay{margin:0;font-size:11px;line-height:1.4;color:#ffe294;background:rgba(219,174,72,.12);border-left:3px solid #e5bd60;padding:4px 7px}
+.ui-squad-strip{font-size:10px;color:#9fc995;border-top:1px solid #263d23;padding-top:4px}
+
+/* Audio Mixer in Controls Dialog (TRI-116) */
+.audio-mixer{margin:14px 0;padding:12px 14px;border:1px solid #456737;background:#0c160a}
+.audio-mixer legend{color:#9ee86f;font-weight:bold;padding:0 6px}
+.audio-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0}
+.audio-slider-label{margin:0;min-width:165px;display:flex;justify-content:space-between;gap:8px;color:#cfe2c4}
+.audio-val{color:#9ee86f;font-weight:bold}
+.audio-row input[type="range"]{flex:1;min-width:140px;accent-color:#7bdd45}
+.audio-mute{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#b8cca9}
+.audio-actions{margin-top:10px;display:flex;justify-content:flex-end}
+
 @media (max-width:860px){
  .cm-starmap-grid,.cm-hub-grid,.cm-mission-grid{grid-template-columns:1fr}
  .cm-starmap-canvas{min-height:320px}

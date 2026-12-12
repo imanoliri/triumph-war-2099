@@ -1,7 +1,7 @@
 # Add in-battle unit click inspector and louder music mix with Master/Music/SFX audio controls
 
 - Ticket: TRI-116; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/battle-unit-inspector-and-audio-controls`
 
 ## Goal and user-visible outcome
 
@@ -10,11 +10,11 @@
 
 ## Acceptance criteria
 
-- [ ] `src/orders.js` (`enemyAt`) widens click hit radius (`26px`) for Planet Bug Bosses; `src/input.js` tracks `inputState.inspected` cleanly across unit/commander/enemy/nest/empty clicks & mission resets without mutating `s` world state, `api.state()`, `#command-hint`, or Mission 1/3 baseline selection behavior (`tools/check-input.cjs` passes unchanged against `326b9491`).
-- [ ] `src/rendering.js` (`drawSelection`) draws a clear on-canvas inspection ring & floating floating status pill above the live `inputState.inspected` target (skipping dead/removed units cleanly).
-- [ ] `index.html`, `style.css`, and `game.js` add `#unit-inspector` below `#command-hint` displaying painted portrait (or icon), unit name, team/role pill, live HP/shield/charges/Mk-II readiness, tactical summary/counterplay (for troopers, commanders, vehicles, bugs, custom enemies, bosses, nests), and compact multi-unit squad summary when multiple units are selected.
-- [ ] `music.js`, `game.js`, `index.html`, and `style.css` raise base music levels, route sampled & oscillator notes through a `masterGain` node without breaking mock `AudioContext` compatibility, expose `getAudioSettings`, `setMasterVolume`, `setMusicVolume`, `setSfxVolume`, `setMusicMuted`, `setSfxMuted`, `resetAudioSettings`, `effectiveMusicGain`, `effectiveSfxGain`, and `bindAudioControls`, scale `sound()` / `tone()` in `game.js` by `effectiveSfxGain()`, and wire `#audio-master`, `#audio-music`, `#audio-sfx`, `#audio-mute-music`, `#audio-mute-sfx`, and `#audio-reset` inside `#controls`.
-- [ ] `tools/check-music.cjs` and new `tools/check-battle-inspector.cjs` (wired into `tools/dev.cjs`) pass, `node tools/check-input.cjs`, `node tools/check-project.cjs`, `node tools/check-recreation.cjs` pass, and immutable original assets stay untouched.
+- [x] `src/orders.js` (`enemyAt`) widens click hit radius (`26px`) for Planet Bug Bosses; `src/input.js` tracks `inputState.inspected` cleanly across unit/commander/enemy/nest/empty clicks & mission resets without mutating `s` world state, `api.state()`, `#command-hint`, or Mission 1/3 baseline selection behavior (`tools/check-input.cjs` passes unchanged against `326b9491`).
+- [x] `src/rendering.js` (`drawSelection`) draws a clear on-canvas inspection ring & floating floating status pill above the live `inputState.inspected` target (skipping dead/removed units cleanly).
+- [x] `index.html`, `style.css`, and `game.js` add `#unit-inspector` below `#command-hint` displaying painted portrait (or icon), unit name, team/role pill, live HP/shield/charges/Mk-II readiness, tactical summary/counterplay (for troopers, commanders, vehicles, bugs, custom enemies, bosses, nests), and compact multi-unit squad summary when multiple units are selected.
+- [x] `music.js`, `game.js`, `index.html`, and `style.css` raise base music levels, route sampled & oscillator notes through a `masterGain` node without breaking mock `AudioContext` compatibility, expose `getAudioSettings`, `setMasterVolume`, `setMusicVolume`, `setSfxVolume`, `setMusicMuted`, `setSfxMuted`, `resetAudioSettings`, `effectiveMusicGain`, `effectiveSfxGain`, and `bindAudioControls`, scale `sound()` / `tone()` in `game.js` by `effectiveSfxGain()`, and wire `#audio-master`, `#audio-music`, `#audio-sfx`, `#audio-mute-music`, `#audio-mute-sfx`, and `#audio-reset` inside `#controls`.
+- [x] `tools/check-music.cjs` and new `tools/check-battle-inspector.cjs` (wired into `tools/dev.cjs`) pass, `node tools/check-input.cjs`, `node tools/check-project.cjs`, `node tools/check-recreation.cjs` pass, and immutable original assets stay untouched.
 
 ## Scope and decisions
 
@@ -25,3 +25,4 @@
 
 ## Sessions
 
+- [2026-12-12 / 012](../journal/2026-12-12-012-battle-unit-inspector-and-audio-controls.md)
