@@ -459,6 +459,596 @@ window.TriumphCampaignMenuData = (() => {
     }
   ]);
 
+  const TROOPER_DOSSIERS = Object.freeze({
+    commander: {
+      id: 'commander',
+      name: 'Commander',
+      role: 'Squad Leader',
+      originPlanet: 'khora-prime',
+      image: 'assets/menu/troopers/commander.png',
+      hp: '1 HP',
+      range: 'Free Aim (360°)',
+      damage: '1 / bullet · 12–15 grenade',
+      cadence: '0.25 s (0.18 s flame)',
+      summary: 'Tactical squad leader with 360° mouse aiming, grenades, and weapon pickups. Returns after 10 s if troops or inbound drops remain.',
+      mk2: null
+    },
+    soldier: {
+      id: 'soldier',
+      name: 'Soldier',
+      role: 'Line Rifleman',
+      originPlanet: 'khora-prime',
+      image: 'assets/menu/troopers/soldier.png',
+      hp: '1 HP',
+      range: '245 px (319 px plasma)',
+      damage: '1 / round',
+      cadence: '0.38 s (Defend 0.20 s)',
+      summary: 'Standard 8-direction colonial infantryman. Collects dropped weapons and eagles, mans plasma cannons, and executes rally orders.',
+      mk2: null
+    },
+    commando: {
+      id: 'commando',
+      name: 'Commando',
+      role: 'Airborne Raider',
+      originPlanet: 'khora-prime',
+      image: 'assets/menu/troopers/commando.png',
+      hp: '1 HP',
+      range: '245 px (319 px plasma)',
+      damage: '1 / round',
+      cadence: '0.38 s (5–7 burst)',
+      summary: 'Blue-bandana elite dropship infiltrator with tighter burst recovery. Ignores rally flags and fights directly around drop zones.',
+      mk2: null
+    },
+    tank: {
+      id: 'tank',
+      name: 'Tank',
+      role: 'Assault Armor',
+      originPlanet: 'khora-prime',
+      image: 'assets/menu/troopers/tank.png',
+      hp: '8 HP',
+      range: '300 px',
+      damage: '5 / shell',
+      cadence: '0.20 s (9–12 burst)',
+      summary: 'Heavy armored gun platform sweeping dense bug packs with high-damage shells. Right-click enemies to focus a tight 15° burst.',
+      mk2: null
+    },
+    robot: {
+      id: 'robot',
+      name: 'Combat Robot',
+      role: 'Heavy Escort Mech',
+      originPlanet: 'khora-prime',
+      image: 'assets/menu/troopers/robot.png',
+      hp: '7 HP',
+      range: '245 px',
+      damage: '1 / round',
+      cadence: '0.38 s (Defend 0.20 s)',
+      summary: 'Durable 7 HP mechanized escort built for sustained frontline holds. Pairs with Field Mechanics and Recovery Troopers for repairs.',
+      mk2: null
+    },
+    'rider-scout': {
+      id: 'rider-scout',
+      name: 'Rider Scout',
+      role: 'Evade Skirmisher',
+      originPlanet: 'khora-prime',
+      featuredPlanets: ['khora-prime'],
+      image: 'assets/menu/troopers/rider-scout.png',
+      hp: '1 HP',
+      range: '180 px',
+      damage: '1 / round (3x counter)',
+      cadence: '0.60 s (0.06 s dash burst)',
+      summary: 'Mobile desert scout that automatically dashes 38 px clear of closing bugs and fires a rapid 3-round counter-burst.',
+      mk2: null
+    },
+    'dune-guard': {
+      id: 'dune-guard',
+      name: 'Dune Guard',
+      role: 'Shotgun Breacher',
+      originPlanet: 'khora-prime',
+      featuredPlanets: ['khora-prime'],
+      image: 'assets/menu/troopers/dune-guard.png',
+      hp: '1 HP',
+      range: '120 px (30° cone)',
+      damage: '5 × 1 pellets',
+      cadence: '1.10 s',
+      summary: 'Close-quarters desert escort firing a 5-pellet shotgun spread to shred rushing ground bugs around disabled crawlers.',
+      mk2: null
+    },
+    'field-mechanic': {
+      id: 'field-mechanic',
+      name: 'Field Mechanic',
+      role: 'Convoy Engineer',
+      originPlanet: 'khora-prime',
+      featuredPlanets: ['khora-prime'],
+      image: 'assets/menu/troopers/field-mechanic.png',
+      hp: '1 HP',
+      range: '180 px (62 px repair)',
+      damage: '1 / round · +0.5 HP/s heal',
+      cadence: '0.60 s rifle',
+      summary: 'Combat engineer who restores disabled crawlers, tanks, and robots within 62 px up to full armor capacity.',
+      mk2: null
+    },
+    'snow-sniper': {
+      id: 'snow-sniper',
+      name: 'Snow Sniper',
+      role: 'Cryo Marksman',
+      originPlanet: 'snow',
+      image: 'assets/menu/troopers/snow-sniper.png',
+      hp: '1 HP',
+      range: '480 px',
+      damage: '4 / shot',
+      cadence: '1.20 s',
+      summary: 'Long-range arctic marksman with freely aimed 480 px shots that eliminate priority threats across frozen lanes.',
+      mk2: 'Mk-II Piercing Cryo-Rail (Q): Fires a 480 px piercing rail beam (8 dmg) that shatters Cryo Matriarch carapace.'
+    },
+    'winter-gunner': {
+      id: 'winter-gunner',
+      name: 'Winter Gunner',
+      role: 'Suppression Gunner',
+      originPlanet: 'snow',
+      image: 'assets/menu/troopers/winter-gunner.png',
+      hp: '1 HP',
+      range: '280 px',
+      damage: '1 / round (6-round burst)',
+      cadence: '0.5 s setup / 1.2 s burst',
+      summary: 'Cold-weather heavy rifleman that braces in place for 0.5 s before unleashing a rapid 6-round burst at 280 px.',
+      mk2: 'Mk-II Frost Suppression (Q): Unleashes a 5-round cryo fan (280 px) that chills and slows enemies.'
+    },
+    'demolition-trooper': {
+      id: 'demolition-trooper',
+      name: 'Demolition Trooper',
+      role: 'Satchel Sapper',
+      originPlanet: 'volcanic',
+      image: 'assets/menu/troopers/demolition-trooper.png',
+      hp: '1 HP',
+      range: '245 px rifle / 48 px blast',
+      damage: '3 charge / 1 rifle',
+      cadence: '0.75 s plant + 1.0 s arm',
+      summary: 'Carries three finite proximity satchel charges that detonate for 3 blast damage against bugs, nests, and enemy barrels.',
+      mk2: 'Mk-II Cluster Magma (Q): Drops a 3-point magma cluster blast (3 dmg each) that cracks Magma Colossus armor.'
+    },
+    'cooling-trooper': {
+      id: 'cooling-trooper',
+      name: 'Cooling Trooper',
+      role: 'Cryo Controller',
+      originPlanet: 'volcanic',
+      image: 'assets/menu/troopers/cooling-trooper.png',
+      hp: '1 HP',
+      range: '130 px (45° cone)',
+      damage: '1 / pulse',
+      cadence: '0.18 s pulse / 2 s recharge',
+      summary: 'Sprays a 45° endothermic mist cone that damages swarms and applies a refreshing 25% movement slow.',
+      mk2: 'Mk-II Cryo-Dome (Q): Deploys a 70 px cooling dome for 4 s that quenches Magma Colossus lava slams and slows bugs.'
+    },
+    recon: {
+      id: 'recon',
+      name: 'Recon',
+      role: 'Evasive Scout',
+      originPlanet: 'jungle',
+      image: 'assets/menu/troopers/recon.png',
+      hp: '1 HP',
+      range: '245 px',
+      damage: '1 / round',
+      cadence: '0.38 s (3 s dash CD)',
+      summary: 'Agile jungle scout that predicts incoming spit or melee strikes and dashes 48 px with 0.25 s evasion immunity.',
+      mk2: 'Mk-II Flare & Decoy (Q): Launches a 160 px reveal flare for 5 s that strips canopy ambush cloak.'
+    },
+    'field-medic': {
+      id: 'field-medic',
+      name: 'Field Medic',
+      role: 'Triage Specialist',
+      originPlanet: 'jungle',
+      featuredPlanets: ['jungle'],
+      image: 'assets/menu/troopers/field-medic.png',
+      hp: '1 HP',
+      range: '175 px (60 px aura)',
+      damage: '1 / round · +1 HP repair',
+      cadence: '0.38 s rifle / 4 s aura',
+      summary: 'Emits a periodic 60 px triage pulse granting 1-hit bio-shields to nearby infantry and healing multi-HP allies.',
+      mk2: 'Mk-II Overcharge Bio-Shield (Q): Pulses a 100 px field shield granting bio-shields to nearby troops and +1 HP to heavies.'
+    },
+    'shield-trooper': {
+      id: 'shield-trooper',
+      name: 'Shield Trooper',
+      role: 'Aegis Vanguard',
+      originPlanet: 'capital',
+      image: 'assets/menu/troopers/shield-trooper.png',
+      hp: '1 HP (+3 Shield)',
+      range: '245 px',
+      damage: '1 / round',
+      cadence: '0.38 s (6 s shield reset)',
+      summary: 'Frontline bastion carrying a regenerating 3 HP frontal 120° energy shield at 75% infantry movement speed.',
+      mk2: 'Mk-II Aegis Wall (Q): Restores personal shield to full and projects a 90 px bio-shield barrier to nearby allies.'
+    },
+    'laser-cannon': {
+      id: 'laser-cannon',
+      name: 'Laser Cannon',
+      role: 'Beam Artillery',
+      originPlanet: 'capital',
+      image: 'assets/menu/troopers/laser-cannon.png',
+      hp: '1 HP',
+      range: '220 px piercing beam',
+      damage: '3 / pierced target',
+      cadence: '4.0 s recharge',
+      summary: 'Fires an instant 8 px wide piercing laser beam down 8-direction lanes, striking every aligned enemy and nest once.',
+      mk2: 'Mk-II Overcharge Beam (Q): Fires a 260 px superheated piercing beam (5 dmg) that shatters psionic barriers.'
+    },
+    suppressor: {
+      id: 'suppressor',
+      name: 'Suppressor',
+      role: 'Lockdown Rifleman',
+      originPlanet: 'maritime',
+      image: 'assets/menu/troopers/suppressor.png',
+      hp: '1 HP',
+      range: '200 px',
+      damage: '1 / round (4-round burst)',
+      cadence: '0.38 s / 1.5 s reload',
+      summary: 'Pins charging bugs in place for 1.0 s on impact with disciplined 4-round bursts along coastal choke points.',
+      mk2: 'Mk-II Lockdown Volley (Q): Fires a 4-shot 240 px spread that slows, pins, and cracks Abyssal Leviathan shell.'
+    },
+    grenadier: {
+      id: 'grenadier',
+      name: 'Grenadier',
+      role: 'Mortar Specialist',
+      originPlanet: 'maritime',
+      image: 'assets/menu/troopers/grenadier.png',
+      hp: '1 HP',
+      range: '240 px (40 px blast)',
+      damage: '2 / blast',
+      cadence: '3.0 s reload',
+      summary: 'Launches enemy-only explosive grenades into clustered bug packs and nests with clear-path splash damage.',
+      mk2: 'Mk-II Cluster Mortar (Q): Fires a heavy 52 px mortar shell (3 dmg) that shatters armored boss carapaces.'
+    },
+    'corner-ambusher': {
+      id: 'corner-ambusher',
+      name: 'Corner Ambusher',
+      role: 'Corridor Ambusher',
+      originPlanet: 'undercity',
+      image: 'assets/menu/troopers/corner-ambusher.png',
+      hp: '1 HP',
+      range: '120 px',
+      damage: '1 / round (3-round burst)',
+      cadence: '1.0 s setup / 0.1 s burst',
+      summary: 'Sets up stationary crossfires at corridor corners, firing rapid 3-round bursts as soon as targets enter 120 px.',
+      mk2: 'Mk-II Instant Setup (Q): Instantly primes stance and fires a tight 4-round burst that cracks Chitin Stalker armor.'
+    },
+    'flamethrower-trooper': {
+      id: 'flamethrower-trooper',
+      name: 'Flamethrower Trooper',
+      role: 'Thermite Pyrotech',
+      originPlanet: 'undercity',
+      featuredPlanets: ['undercity'],
+      image: 'assets/menu/troopers/flamethrower-trooper.png',
+      hp: '1 HP (Fire Immune)',
+      range: '145 px (45° cone)',
+      damage: '1 / piercing pulse',
+      cadence: '0.35 s pulse / 1.8 s cool',
+      summary: 'Sweeps dark tunnel lanes with a piercing 145 px flame cone that hits bugs and nests simultaneously. Immune to fire.',
+      mk2: 'Mk-II Thermite Surge (Q): Blasts a wide 180 px superheated thermite cone (3 dmg) that melts chitin plating.'
+    },
+    'heavy-riveter': {
+      id: 'heavy-riveter',
+      name: 'Heavy Riveter',
+      role: 'Armor Piercer',
+      originPlanet: 'industrial',
+      image: 'assets/menu/troopers/heavy-riveter.png',
+      hp: '1 HP',
+      range: '180 px',
+      damage: '2 / rivet',
+      cadence: '1.20 s',
+      summary: 'Fires heavy high-impact industrial rivets at 75% infantry speed, punching through armored frontliners.',
+      mk2: 'Mk-II Siege Piercer (Q): Drives a 220 px piercing slug (4 dmg) that sunders Foundry Juggernaut slag armor.'
+    },
+    'arc-technician': {
+      id: 'arc-technician',
+      name: 'Arc Technician',
+      role: 'Shock Technician',
+      originPlanet: 'industrial',
+      image: 'assets/menu/troopers/arc-technician.png',
+      hp: '1 HP',
+      range: '110 px + 40 px arc jump',
+      damage: '1 primary + 1 jump',
+      cadence: '1.50 s recharge',
+      summary: 'Discharges instant electrical arcs up to 110 px that leap to an adjacent visible enemy within 40 px.',
+      mk2: 'Mk-II Chain Overload (Q): Triggers a 4-hop lightning cascade (2 dmg per target, 65 px jump) across packs.'
+    },
+    'weapon-specialist': {
+      id: 'weapon-specialist',
+      name: 'Weapon Specialist',
+      role: 'Dual-Mode Gunner',
+      originPlanet: 'mercenary',
+      image: 'assets/menu/troopers/weapon-specialist.png',
+      hp: '1 HP',
+      range: '240 px single / 120 px spread',
+      damage: '1 / pellet (3x close)',
+      cadence: '0.38 s (0.6 s swap)',
+      summary: 'Switches between long-range precision shots and 3-pellet close spreads automatically or via preferred mode.',
+      mk2: 'Mk-II Dual Barrage (Q): Fires a 5-round high-velocity fan (240 px, 2 dmg each) to crack boss turret plating.'
+    },
+    'bounty-hunter': {
+      id: 'bounty-hunter',
+      name: 'Bounty Hunter',
+      role: 'Precision Hunter',
+      originPlanet: 'mercenary',
+      image: 'assets/menu/troopers/bounty-hunter.png',
+      hp: '1 HP',
+      range: '260 px',
+      damage: '1 (2 tracked)',
+      cadence: '0.38 s (1 s lock charge)',
+      summary: 'Locks onto a target within 260 px while stationary for 1 s to empower the next shot for double damage.',
+      mk2: 'Mk-II Execution Mark (Q): Fires a 4-damage precision round and marks the target for 5 s.'
+    },
+    tracker: {
+      id: 'tracker',
+      name: 'Tracker',
+      role: 'Target Spotter',
+      originPlanet: 'toxic-marsh',
+      image: 'assets/menu/troopers/tracker.png',
+      hp: '1 HP',
+      range: '220 px',
+      damage: '1 / round',
+      cadence: 'Mark 3 s / lasts 2 s',
+      summary: 'Paints a visible hostile within 220 px so nearby squadmates focus legal firing lanes onto priority threats.',
+      mk2: 'Mk-II Weakpoint Tag (Q): Tags all visible enemies within 240 px for 5 s, dealing 2 dmg and exposing Mire Hydra.'
+    },
+    'chemical-trooper': {
+      id: 'chemical-trooper',
+      name: 'Chemical Trooper',
+      role: 'Bio-Toxin Trooper',
+      originPlanet: 'toxic-marsh',
+      image: 'assets/menu/troopers/chemical-trooper.png',
+      hp: '1 HP',
+      range: '100 px (45° cone)',
+      damage: '1 delayed toxin',
+      cadence: '1.25 s spray / 1 s delay',
+      summary: 'Coats marsh swarms in a 45° bio-toxin cone that detonates 1 s later, refreshing duration on repeat hits.',
+      mk2: 'Mk-II Catalyst Surge (Q): Deals 3 instant acid damage within 130 px and primes fresh toxin doses on survivors.'
+    },
+    'heavy-trooper': {
+      id: 'heavy-trooper',
+      name: 'Heavy Trooper',
+      role: 'Armored Rifleman',
+      originPlanet: 'airless-moon',
+      image: 'assets/menu/troopers/heavy-trooper.png',
+      hp: '3 HP',
+      range: '220 px',
+      damage: '1 / round',
+      cadence: '0.75 s',
+      summary: 'Vacuum-sealed 3 HP shock infantry marching at 65% speed to anchor exposed lunar corridors.',
+      mk2: 'Mk-II Bulwark Stance (Q): Recovers +1 HP, shields nearby allies (75 px), and slams enemies within 50 px (2 dmg).'
+    },
+    'drone-operator': {
+      id: 'drone-operator',
+      name: 'Drone Operator',
+      role: 'Drone Controller',
+      originPlanet: 'airless-moon',
+      image: 'assets/menu/troopers/drone-operator.png',
+      hp: '1 HP (+1 HP Drone)',
+      range: '245 px + 180 px drone',
+      damage: '1 + 1 drone rifle',
+      cadence: '0.38 s burst',
+      summary: 'Deploys with an autonomous 1 HP ground combat drone leashed within 180 px that adds flanking rifle fire.',
+      mk2: 'Mk-II Overclock Swarm (Q): Grants the drone a bio-shield + 35% speed for 5 s and fires 3 empowered rounds (2 dmg).'
+    },
+    'jetpack-infantry': {
+      id: 'jetpack-infantry',
+      name: 'Jetpack Infantry',
+      role: 'Leap Raider',
+      originPlanet: 'airless-moon',
+      featuredPlanets: ['airless-moon', 'floating-habitats'],
+      image: 'assets/menu/troopers/jetpack-infantry.png',
+      hp: '1 HP',
+      range: '160 px SMG + 120 px Leap',
+      damage: '2 × 1 SMG burst',
+      cadence: '0.32 s burst / 4 s leap',
+      summary: 'High-speed 40 px/s flanker firing twin SMG bursts and vaulting 120 px over obstacles every 4 s.',
+      mk2: 'Mk-II Overboost Leap (Q): Vaults 140 px and slams down in a 36 px shockwave (2 dmg + 1.5 s stun).'
+    },
+    'mobile-skirmisher': {
+      id: 'mobile-skirmisher',
+      name: 'Mobile Skirmisher',
+      role: 'Run-and-Gun Scout',
+      originPlanet: 'floating-habitats',
+      image: 'assets/menu/troopers/mobile-skirmisher.png',
+      hp: '1 HP',
+      range: '160 px',
+      damage: '1 / round',
+      cadence: '0.75 s (while moving)',
+      summary: 'Sky-platform flanker that fires its light rifle while moving across narrow bridges without pausing.',
+      mk2: 'Mk-II Strafe Dash (Q): Sidesteps cleanly up to 64 px and fires a twin 2-damage burst.'
+    },
+    'platform-defender': {
+      id: 'platform-defender',
+      name: 'Platform Defender',
+      role: 'Siege Marksman',
+      originPlanet: 'floating-habitats',
+      image: 'assets/menu/troopers/platform-defender.png',
+      hp: '1 HP',
+      range: '300 px',
+      damage: '2 / round',
+      cadence: '1 s deploy / 1.5 s shot',
+      summary: 'Braces on station walkways in 1 s to deliver high-impact 2-damage shots across 300 px sky gaps.',
+      mk2: 'Mk-II Siege Lock (Q): Instantly locks brace and fires a 320 px 4-damage round that grounds Sky Sovereign.'
+    },
+    'incendiary-trooper': {
+      id: 'incendiary-trooper',
+      name: 'Incendiary Trooper',
+      role: 'Napalm Pyrotech',
+      originPlanet: 'abandoned',
+      image: 'assets/menu/troopers/incendiary-trooper.png',
+      hp: '1 HP',
+      range: '120 px (45° cone)',
+      damage: '1 / flame pulse',
+      cadence: '0.18 s pulse / 2 s cool',
+      summary: 'Torches advancing ash-waste packs with rapid 0.18 s flame pulses across a 45° close-range cone.',
+      mk2: 'Mk-II Napalm Sweep (Q): Unleashes a wide 160 px thermite wave (3 dmg) that melts Ash Warden carapace.'
+    },
+    'recovery-trooper': {
+      id: 'recovery-trooper',
+      name: 'Recovery Trooper',
+      role: 'Field Mechanic',
+      originPlanet: 'abandoned',
+      image: 'assets/menu/troopers/recovery-trooper.png',
+      hp: '1 HP',
+      range: '245 px (40 px kit)',
+      damage: '1 rifle · 2× +1 HP kits',
+      cadence: '1 s stationary repair',
+      summary: 'Carries two repair kits to restore 1 HP to injured Robots, Tanks, Crawlers, or Heavy Troopers within 40 px.',
+      mk2: 'Mk-II Field Overhaul (Q): Emits a 100 px bio-shield + heavy repair pulse and resets weapon cooldown.'
+    },
+    'mine-layer': {
+      id: 'mine-layer',
+      name: 'Mine-Layer',
+      role: 'Explosive Trapster',
+      originPlanet: 'orbital-scrapyard',
+      image: 'assets/menu/troopers/mine-layer.png',
+      hp: '1 HP',
+      range: '245 px rifle / 32 px mine',
+      damage: '2 mine / 1 rifle',
+      cadence: '1.0 s arm (4 mines)',
+      summary: 'Deploys up to four enemy-only proximity mines along derelict hull chokepoints for 2-damage corridor blasts.',
+      mk2: 'Mk-II Breaching Cluster (Q): Detonates a 52 px cluster charge (3 dmg) that cracks Void Hull Behemoth plating.'
+    },
+    breacher: {
+      id: 'breacher',
+      name: 'Breacher',
+      role: 'Close-Quarters Breacher',
+      originPlanet: 'orbital-scrapyard',
+      image: 'assets/menu/troopers/breacher.png',
+      hp: '1 HP',
+      range: '90 px',
+      damage: '3 / impact',
+      cadence: '2.00 s reload',
+      summary: 'Point-blank boarding specialist firing devastating 3-damage slugs at 90 px to punch open hull bottlenecks.',
+      mk2: 'Mk-II Hull-Crack Blast (Q): Fires a 4-damage close-range blast (110 px) that shatters boss hull armor.'
+    }
+  });
+
+  const CORE_TROOPER_IDS = new Set(['commander', 'soldier', 'commando', 'tank', 'robot']);
+
+  const CUSTOM_TROOP_ARRAY_MAP = Object.freeze([
+    ['snipers', 'snow-sniper'],
+    ['gunners', 'winter-gunner'],
+    ['shields', 'shield-trooper'],
+    ['lasers', 'laser-cannon'],
+    ['suppressors', 'suppressor'],
+    ['grenadiers', 'grenadier'],
+    ['riveters', 'heavy-riveter'],
+    ['technicians', 'arc-technician'],
+    ['demolitions', 'demolition-trooper'],
+    ['skirmishers', 'mobile-skirmisher'],
+    ['platformDefenders', 'platform-defender'],
+    ['heavies', 'heavy-trooper'],
+    ['droneOperators', 'drone-operator'],
+    ['trackers', 'tracker'],
+    ['chemicals', 'chemical-trooper'],
+    ['incendiaries', 'incendiary-trooper'],
+    ['mineLayers', 'mine-layer'],
+    ['breachers', 'breacher'],
+    ['recoveryTroopers', 'recovery-trooper'],
+    ['coolers', 'cooling-trooper'],
+    ['weaponSpecialists', 'weapon-specialist'],
+    ['bountyHunters', 'bounty-hunter'],
+    ['recons', 'recon'],
+    ['medics', 'field-medic'],
+    ['flamers', 'flamethrower-trooper'],
+    ['jetpacks', 'jetpack-infantry'],
+    ['ambushers', 'corner-ambusher'],
+    ['scouts', 'rider-scout'],
+    ['mechanics', 'field-mechanic']
+  ]);
+
+  function getTrooper(id) {
+    return TROOPER_DOSSIERS[id] || null;
+  }
+
+  function getPlanetTroopers(planetId) {
+    const planet = getPlanet(planetId);
+    const specialists = [];
+    const core = [];
+    for (const id of planet.roster || []) {
+      const t = getTrooper(id);
+      if (!t) continue;
+      if (CORE_TROOPER_IDS.has(id)) core.push(t);
+      else specialists.push(t);
+    }
+    return { specialists, core };
+  }
+
+  function getMissionTroopers(missionId, opts = {}) {
+    const theme = getMissionTheme(missionId, opts);
+    const planet = theme.planet;
+    const planetTroopers = getPlanetTroopers(planet.id);
+    if (theme.kind === 'original') {
+      return {
+        specialists: [],
+        core: planetTroopers.core,
+        veterans: new Set()
+      };
+    }
+
+    const diff = opts.difficulty || 'normal';
+    const custom = opts.customMission ||
+      (typeof window !== 'undefined' && (window.TriumphCustomMissions?.resolve(theme.id, diff) || window.TriumphCustomMissions?.get(theme.id))) ||
+      null;
+
+    const specialistIds = [];
+    const veteranIds = new Set();
+    const pushSpec = id => {
+      if (id && TROOPER_DOSSIERS[id] && !CORE_TROOPER_IDS.has(id) && !specialistIds.includes(id)) {
+        specialistIds.push(id);
+      }
+    };
+
+    if (custom) {
+      for (const [key, id] of CUSTOM_TROOP_ARRAY_MAP) {
+        if (Array.isArray(custom[key]) && custom[key].length > 0) pushSpec(id);
+      }
+      if ((typeof custom.guards === 'number' && custom.guards > 0) || (Array.isArray(custom.guardPoints) && custom.guardPoints.length > 0)) {
+        pushSpec('dune-guard');
+      }
+      if (Array.isArray(custom.crawlers) && custom.crawlers.length > 0) {
+        pushSpec('rider-scout');
+        pushSpec('dune-guard');
+        pushSpec('field-mechanic');
+      }
+      for (const extraId of custom.extraRoster || []) pushSpec(extraId);
+      for (const vetId of custom.veteranStart || []) {
+        pushSpec(vetId);
+        veteranIds.add(vetId);
+      }
+    }
+
+    for (const v of theme.veterans || []) {
+      if (v?.type) {
+        pushSpec(v.type);
+        veteranIds.add(v.type);
+      }
+    }
+
+    if (!specialistIds.length) {
+      for (const sp of planetTroopers.specialists) pushSpec(sp.id);
+    }
+
+    const coreIds = [];
+    const pushCore = id => {
+      if (id && TROOPER_DOSSIERS[id] && CORE_TROOPER_IDS.has(id) && !coreIds.includes(id)) {
+        coreIds.push(id);
+      }
+    };
+    if (custom?.commanders?.length) pushCore('commander');
+    if (custom?.soldiers?.length) pushCore('soldier');
+    if (custom?.commandos?.length) pushCore('commando');
+    if (custom?.robots?.length) pushCore('robot');
+    if (custom?.support?.some(sp => sp.type === 'tank')) pushCore('tank');
+    for (const c of planetTroopers.core) pushCore(c.id);
+
+    return {
+      specialists: specialistIds.map(id => TROOPER_DOSSIERS[id]),
+      core: coreIds.map(id => TROOPER_DOSSIERS[id]),
+      veterans: veteranIds
+    };
+  }
+
   const ABILITY_LABELS = Object.freeze({
     'snow-sniper': 'Mk-II Piercing Cryo-Rail (Q)',
     'winter-gunner': 'Mk-II Frost Suppression (Q)',
@@ -604,10 +1194,14 @@ window.TriumphCampaignMenuData = (() => {
   return Object.freeze({
     ORIGINAL_MISSION_META,
     BOSS_DOSSIERS,
+    TROOPER_DOSSIERS,
     PLANETS,
     ABILITY_LABELS,
     getPlanet,
     getPlanetForMission,
-    getMissionTheme
+    getMissionTheme,
+    getTrooper,
+    getPlanetTroopers,
+    getMissionTroopers
   });
 })();

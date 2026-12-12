@@ -171,6 +171,57 @@ for (const bid of bossIds) {
   assert.ok(b.counterplay && b.counterplay.length > 10, `Counterplay tip present for ${bid}`);
 }
 
+// 3b. Verify all 35 TROOPER_DOSSIERS entries, 384x216 PNG headers/dimensions, allowlists & planet/mission splits
+const expectedTrooperIds = [
+  'commander', 'soldier', 'commando', 'tank', 'robot', 'rider-scout', 'dune-guard', 'field-mechanic',
+  'snow-sniper', 'winter-gunner', 'demolition-trooper', 'cooling-trooper', 'recon', 'field-medic',
+  'shield-trooper', 'laser-cannon', 'suppressor', 'grenadier', 'corner-ambusher', 'flamethrower-trooper',
+  'heavy-riveter', 'arc-technician', 'weapon-specialist', 'bounty-hunter', 'tracker', 'chemical-trooper',
+  'heavy-trooper', 'drone-operator', 'jetpack-infantry', 'mobile-skirmisher', 'platform-defender',
+  'incendiary-trooper', 'recovery-trooper', 'mine-layer', 'breacher'
+];
+const trooperIds = Object.keys(menuData.TROOPER_DOSSIERS);
+assert.equal(trooperIds.length, 35, 'Exactly 35 trooper dossiers present');
+assert.deepEqual([...trooperIds].sort(), [...expectedTrooperIds].sort(), 'TROOPER_DOSSIERS covers all 35 roster units');
+
+let mk2Count = 0;
+for (const tid of expectedTrooperIds) {
+  const t = menuData.getTrooper(tid);
+  assert.ok(t, `getTrooper('${tid}') returns dossier`);
+  assert.equal(t.id, tid);
+  assert.ok(t.name && t.role && t.originPlanet && t.hp && t.range && t.damage && t.cadence && t.summary, `Complete dossier fields for ${tid}`);
+  assert.equal(t.image, `assets/menu/troopers/${tid}.png`, `Canonical portrait path for ${tid}`);
+  assert.ok(/^assets\/[\w./-]+\.png$/.test(t.image), `Allowlisted portrait path for ${t.image}`);
+  assert.ok(fs.existsSync(t.image), `Missing trooper portrait PNG: ${t.image}`);
+  const buf = fs.readFileSync(t.image);
+  assert.ok(buf.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), `Valid PNG header for ${t.image}`);
+  assert.equal(buf.readUInt32BE(16), 384, `Width 384px for ${t.image}`);
+  assert.equal(buf.readUInt32BE(20), 216, `Height 216px for ${t.image}`);
+  if (t.mk2) {
+    mk2Count++;
+    assert.ok(t.mk2.includes('(Q)'), `Mk-II callout references (Q) for ${tid}`);
+  } else {
+    assert.equal(t.mk2, null, `Core/desert unit ${tid} has mk2: null`);
+  }
+}
+assert.equal(mk2Count, 27, 'Exactly 27 specialist troopers have Mk-II (Q) dossiers');
+
+for (const p of menuData.PLANETS) {
+  for (const rid of p.roster) {
+    assert.ok(menuData.TROOPER_DOSSIERS[rid], `Planet ${p.id} roster unit ${rid} exists in TROOPER_DOSSIERS`);
+  }
+  const split = menuData.getPlanetTroopers(p.id);
+  assert.ok(split.specialists.length >= 2, `Planet ${p.id} has non-empty specialists`);
+  assert.ok(split.core.length >= 2, `Planet ${p.id} has core shared forces`);
+}
+const khoraSplit = menuData.getPlanetTroopers('khora-prime');
+assert.deepEqual([...khoraSplit.specialists.map(t => t.id)], ['rider-scout', 'dune-guard', 'field-mechanic'], 'Khora Prime specialists list desert units');
+assert.deepEqual([...khoraSplit.core.map(t => t.id)], ['commander', 'soldier', 'commando', 'tank', 'robot'], 'Khora Prime core lists standard shared forces');
+
+const floatM2Troopers = menuData.getMissionTroopers('custom-floating-habitats-dock-chain-m2');
+assert.ok(floatM2Troopers.specialists.some(t => t.id === 'jetpack-infantry'), 'Floating Habitats M2 mission troopers include jetpack-infantry');
+assert.ok(floatM2Troopers.veterans.has('jetpack-infantry'), 'Floating Habitats M2 marks jetpack-infantry as active Mk-II veteran');
+
 // 4. Verify per-mission theme generation across all 55 missions
 const origThemes = Array.from({ length: 9 }, (_, i) => menuData.getMissionTheme(String(i)));
 assert.notEqual(origThemes[0].accent, origThemes[4].accent, 'Original Act I vs Act II distinct accent');
@@ -245,10 +296,25 @@ assert.deepEqual(
   [['23.5', '23.5'], ['39.5', '37.5']],
   'Star-Map SVG orbital rings match tuned inner/outer radii'
 );
+const orbImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
+assert.ok(orbImgs.length >= 3, 'Star-Map Intel Panel renders painted trooper portrait thumbnails');
+const starmapNewBadges = findAll(shell, n => n.className === 'cm-new-badge' && /NEW/.test(n.textContent || ''));
+assert.ok(starmapNewBadges.length >= 3, 'Star-Map Intel Panel renders NEW specialist badges');
+
 const enterBtn = findAll(shell, n => n.datasetAction === 'enter-planet')[0];
 assert.ok(enterBtn, 'Enter planet CTA rendered');
 enterBtn.click();
 assert.equal(ctrl.getState().view, 'planet', 'Navigates to Khora Prime campaign hub');
+const khoraHubImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
+assert.ok(khoraHubImgs.length >= 8, 'Khora Prime Planet Hub renders specialist + shared force trooper portraits');
+
+// Verify non-Khora planet hub shows NEW ON <PLANET> specialist badges & Mk-II callouts
+ctrl.openPlanet('snow');
+const snowHubImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
+assert.ok(snowHubImgs.length >= 4, 'Cryon Planet Hub renders painted trooper portraits');
+const snowNewBadges = findAll(shell, n => n.className === 'cm-new-badge' && n.textContent === 'NEW ON CRYON');
+assert.equal(snowNewBadges.length, 2, 'Cryon Planet Hub renders NEW ON CRYON specialist badges');
+ctrl.openPlanet('khora-prime');
 
 const m9Row = findAll(shell, n => n.datasetMissionId === '8')[0];
 assert.ok(m9Row, 'Crystal Chamber row present inside Khora Prime hub');
@@ -283,10 +349,26 @@ assert.equal(shell.hidden, false);
 assert.equal(ctrl.getState().view, 'starmap');
 ctrl.openMissionMenu('custom-snow-ice-teeth-m3');
 assert.equal(ctrl.getState().view, 'mission');
+const snowM3Imgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
+assert.ok(snowM3Imgs.some(img => img.getAttribute('src') === 'assets/menu/troopers/snow-sniper.png'), 'Mission Briefing renders Snow Sniper painted portrait');
+const snowM3NewBadges = findAll(shell, n => n.className === 'cm-new-badge' && /NEW/.test(n.textContent || ''));
+assert.ok(snowM3NewBadges.length >= 2, 'Mission Briefing renders NEW specialist badges');
+ctrl.openMissionMenu('custom-floating-habitats-dock-chain-m2');
+const floatM2Imgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
+assert.ok(floatM2Imgs.some(img => img.getAttribute('src') === 'assets/menu/troopers/jetpack-infantry.png'), 'Floating Habitats M2 Mission Briefing renders Jetpack Infantry portrait');
+ctrl.openMissionMenu('custom-snow-ice-teeth-m3');
 const deployBossBtn = findAll(shell, n => n.datasetAction === 'deploy-mission')[0];
 deployBossBtn.click();
 assert.equal(shell.hidden, true);
 assert.equal(box.window.triumph.state().customId, 'custom-snow-ice-teeth-m3');
 assert.equal(box.window.triumph.state().mode, 'playing');
 
-console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss PNGs, 55/55 per-mission themes, live radar & deployment transitions.');
+// Verify in-game #unit-guide includes painted unit-card-art portraits for core & custom units
+box.document.querySelector('#units').onclick();
+const unitGuideHtml = box.document.querySelector('#unit-cards').innerHTML;
+for (const tid of ['commander', 'soldier', 'commando', 'tank', 'robot', 'snow-sniper', 'jetpack-infantry', 'drone-operator']) {
+  assert.ok(unitGuideHtml.includes(`class="unit-card-art" src="assets/menu/troopers/${tid}.png"`), `In-game #unit-guide includes painted portrait for ${tid}`);
+}
+box.document.querySelector('#units-close').onclick();
+
+console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss + 35 trooper PNGs, 55/55 per-mission themes, live radar & deployment transitions.');

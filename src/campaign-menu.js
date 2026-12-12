@@ -59,6 +59,54 @@ window.TriumphCampaignMenu = (() => {
     return String(type).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   }
 
+  function buildTrooperCard(trooper, badgeText, isVeteranActive = false) {
+    return el('article', {
+      className: `cm-trooper-card ${isVeteranActive ? 'cm-trooper-card-vet' : ''}`,
+      'data-trooper-id': trooper.id
+    }, [
+      el('div', { className: 'cm-trooper-art-wrap' }, [
+        el('img', {
+          className: 'cm-trooper-art',
+          src: trooper.image,
+          alt: `${trooper.name} portrait`,
+          loading: 'lazy'
+        }),
+        el('span', { className: 'cm-new-badge', text: badgeText }),
+        trooper.mk2 ? el('span', { className: 'cm-mk2-badge', text: isVeteranActive ? 'MK-II (Q) READY' : 'MK-II (Q)' }) : null
+      ]),
+      el('div', { className: 'cm-trooper-body' }, [
+        el('div', { className: 'cm-trooper-head' }, [
+          el('h4', { text: trooper.name }),
+          el('span', { className: 'cm-trooper-role', text: trooper.role })
+        ]),
+        el('div', { className: 'cm-stat-row' }, [
+          el('span', { className: 'cm-stat-pill', text: `HP ${trooper.hp}` }),
+          el('span', { className: 'cm-stat-pill', text: `RNG ${trooper.range}` }),
+          el('span', { className: 'cm-stat-pill', text: `DMG ${trooper.damage}` }),
+          el('span', { className: 'cm-stat-pill', text: `RATE ${trooper.cadence}` })
+        ]),
+        el('p', { className: 'cm-trooper-summary', text: trooper.summary }),
+        trooper.mk2 ? el('div', { className: 'cm-trooper-mk2', text: trooper.mk2 }) : null
+      ])
+    ]);
+  }
+
+  function buildCoreStrip(coreTroopers, labelText = 'SHARED FORCES') {
+    if (!coreTroopers?.length) return null;
+    return el('div', { className: 'cm-core-section' }, [
+      el('span', { className: 'cm-kv-label', text: labelText }),
+      el('div', { className: 'cm-core-strip' }, coreTroopers.map(t =>
+        el('div', { className: 'cm-core-mini', 'data-trooper-id': t.id }, [
+          el('img', { className: 'cm-core-art', src: t.image, alt: `${t.name} portrait`, loading: 'lazy' }),
+          el('div', { className: 'cm-core-info' }, [
+            el('strong', { text: t.name }),
+            el('small', { text: `${t.role} · ${t.hp}` })
+          ])
+        ])
+      ))
+    ]);
+  }
+
   function triggerControl(node) {
     if (!node) return;
     if (typeof node.click === 'function') node.click();
@@ -331,6 +379,20 @@ window.TriumphCampaignMenu = (() => {
         }, [el('span', { text: p.name })])
       ));
 
+      const planetTroopers = data.getPlanetTroopers(planet.id);
+      const starmapSpecialists = el('div', { className: 'cm-starmap-specialists' }, planetTroopers.specialists.map(sp =>
+        el('div', { className: 'cm-thumb-card', 'data-trooper-id': sp.id }, [
+          el('img', { className: 'cm-thumb-art', src: sp.image, alt: `${sp.name} portrait`, loading: 'lazy' }),
+          el('div', { className: 'cm-thumb-meta' }, [
+            el('div', { className: 'cm-thumb-top' }, [
+              el('strong', { text: sp.name }),
+              el('span', { className: 'cm-new-badge', text: planet.id === 'khora-prime' ? 'NEW · DESERT' : 'NEW' })
+            ]),
+            el('span', { className: 'cm-thumb-role', text: sp.role })
+          ])
+        ])
+      ));
+
       const intelPanel = el('aside', {
         className: 'cm-intel-panel',
         style: `--mission-accent:${planet.accent}`
@@ -352,8 +414,12 @@ window.TriumphCampaignMenu = (() => {
           threatMeter(planet.threat)
         ]),
         el('div', { className: 'cm-kv-col' }, [
-          el('span', { className: 'cm-kv-label', text: 'AUTHORIZED SQUAD ROSTER' }),
-          el('div', { className: 'cm-pill-row' }, planet.roster.map(r => el('span', { className: 'cm-pill', text: formatUnitName(r) })))
+          el('span', { className: 'cm-kv-label', text: 'NEW ON THIS PLANET' }),
+          starmapSpecialists
+        ]),
+        el('div', { className: 'cm-kv-col' }, [
+          el('span', { className: 'cm-kv-label', text: 'STANDARD FORCES' }),
+          el('div', { className: 'cm-pill-row' }, planetTroopers.core.map(c => el('span', { className: 'cm-pill', text: c.name })))
         ]),
         el('div', { className: 'cm-intel-actions' }, [
           el('button', {
@@ -401,6 +467,7 @@ window.TriumphCampaignMenu = (() => {
         })
       ]);
 
+      const planetTroopers = data.getPlanetTroopers(planet.id);
       const leftCol = el('div', { className: 'cm-hub-hero', style: `--mission-accent:${planet.accent}` }, [
         el('div', { className: 'cm-hero-frame cm-hero-tall' }, [
           el('img', { src: planet.art, alt: `${planet.name} key art` }),
@@ -411,7 +478,7 @@ window.TriumphCampaignMenu = (() => {
           ])
         ]),
         el('p', { className: 'cm-desc', text: planet.description }),
-        el('div', { className: 'cm-pill-row' }, planet.roster.map(r => el('span', { className: 'cm-pill', text: formatUnitName(r) })))
+        buildCoreStrip(planetTroopers.core, 'SHARED FORCES')
       ]);
 
       const missionCards = planet.missions.map(mid => {
@@ -463,9 +530,21 @@ window.TriumphCampaignMenu = (() => {
         })
       ]);
 
+      const specialistBadge = planet.id === 'khora-prime' ? 'SPECIALIST' : `NEW ON ${planet.name.toUpperCase()}`;
+      const specialistSection = el('section', { className: 'cm-dossier-section', style: `--mission-accent:${planet.accent}` }, [
+        el('div', { className: 'cm-section-head' }, [
+          el('span', { className: 'cm-kv-label', text: 'PLANET SPECIALIST TROOPERS · FIELD DOSSIER' }),
+          el('span', { className: 'cm-muted', text: `${planetTroopers.specialists.length} specialist${planetTroopers.specialists.length === 1 ? '' : 's'} deployed` })
+        ]),
+        el('div', { className: 'cm-trooper-grid' }, planetTroopers.specialists.map(sp =>
+          buildTrooperCard(sp, specialistBadge, false)
+        ))
+      ]);
+
       return el('div', { className: 'cm-frame' }, [
         header,
         el('div', { className: 'cm-hub-grid' }, [leftCol, rightCol]),
+        specialistSection,
         footer
       ]);
     }
@@ -555,6 +634,27 @@ window.TriumphCampaignMenu = (() => {
         theme.veterans.length && theme.boss ? el('p', { className: 'cm-muted', text: `Tactical Tip: ${theme.boss.counterplay}` }) : null
       ]);
 
+      const missionTroopers = data.getMissionTroopers(theme.id, {
+        customMission: customResolved,
+        difficulty: diff
+      });
+      const activeList = missionTroopers.specialists.length ? missionTroopers.specialists : missionTroopers.core;
+      const dossierCards = activeList.map(t => {
+        const isVet = missionTroopers.veterans.has(t.id);
+        const badge = missionTroopers.specialists.length
+          ? (isVet ? `NEW · ${planet.name.toUpperCase()}` : planet.id === 'khora-prime' ? 'NEW · DESERT' : `NEW · ${planet.name.toUpperCase()}`)
+          : 'CORE SQUAD';
+        return buildTrooperCard(t, badge, isVet);
+      });
+      const missionDossierSection = el('section', { className: 'cm-dossier-section cm-mission-dossiers' }, [
+        el('div', { className: 'cm-section-head' }, [
+          el('span', { className: 'cm-kv-label', text: 'MISSION SQUAD & SPECIALIST DOSSIERS' }),
+          el('span', { className: 'cm-muted', text: missionTroopers.specialists.length ? 'Active theater specialists & Mk-II loadout' : 'Standard colonial strike squad' })
+        ]),
+        el('div', { className: 'cm-trooper-grid' }, dossierCards),
+        missionTroopers.specialists.length ? buildCoreStrip(missionTroopers.core, 'SHARED FORCES IN MISSION') : null
+      ]);
+
       const footer = el('footer', { className: 'cm-footer' }, [
         el('button', {
           type: 'button',
@@ -588,6 +688,7 @@ window.TriumphCampaignMenu = (() => {
         banner,
         el('div', { className: 'cm-mission-grid' }, [visualCard, intelCard]),
         fullBriefBox,
+        missionDossierSection,
         footer
       ]);
     }

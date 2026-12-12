@@ -13,6 +13,7 @@
 #game[data-tactical="true"]{border-color:#55ddda;box-shadow:0 0 0 3px #16464a,0 0 20px #37d6c555}#pause[aria-pressed="true"]{background:#123d45;color:#aefff0;border-color:#55ddda}
 
 .unit-card canvas{width:48px;height:48px;flex:0 0 48px;border:0;background:transparent;image-rendering:pixelated}
+.unit-card img.unit-card-art,.unit-card-art{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:auto;border:1px solid #35542f;margin:0 0 10px;display:block}
 
 #reinforcement-menu fieldset{margin:1rem 0;padding:1rem;border:1px solid #788c91}#reinforcement-menu fieldset label{display:inline-block;margin:.35rem .7rem .35rem 0}#reinforcement-menu select{display:block;max-width:100%}
 
@@ -110,6 +111,41 @@
 .cm-brief-strip{background:#0b130d;border:1px solid #2b4527;padding:10px 12px;font-size:12px}
 .cm-brief-strip p{margin:0 0 4px}
 .cm-brief-strip p:last-child{margin:0}
+
+.cm-starmap-specialists{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.cm-thumb-card{display:flex;align-items:center;gap:7px;background:#0a120b;border:1px solid #2e4a2b;padding:4px 6px}
+.cm-thumb-art{width:56px;height:32px;aspect-ratio:16/9;object-fit:cover;flex:0 0 56px;border:1px solid #3a5c35}
+.cm-thumb-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cm-thumb-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cm-thumb-top strong{font-size:10px;color:#edf5e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-thumb-role{font-size:9px;color:#93b689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-new-badge{font-size:8px;font-weight:bold;letter-spacing:.6px;padding:1px 5px;background:rgba(229,189,96,.18);border:1px solid #e5bd60;color:#ffe69a;white-space:nowrap}
+
+.cm-dossier-section{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid #263f24}
+.cm-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cm-trooper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.cm-trooper-card{background:#0c150e;border:1px solid #32502f;display:flex;flex-direction:column;overflow:hidden}
+.cm-trooper-card-vet{border-color:#dbae48;box-shadow:0 0 12px rgba(219,174,72,.15)}
+.cm-trooper-art-wrap{position:relative;border-bottom:1px solid #2c4729;background:#050806}
+.cm-trooper-art{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cm-trooper-art-wrap .cm-new-badge{position:absolute;top:6px;left:6px;font-size:9px;padding:2px 6px;background:rgba(10,16,12,.88);border-color:var(--mission-accent,#e5bd60);color:#ffe9a8}
+.cm-mk2-badge{position:absolute;top:6px;right:6px;font-size:9px;font-weight:bold;letter-spacing:.6px;padding:2px 6px;background:rgba(48,34,8,.92);border:1px solid #e5bd60;color:#ffe69a}
+.cm-trooper-body{padding:9px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cm-trooper-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.cm-trooper-head h4{margin:0;font-size:13px;color:#f1f7e8}
+.cm-trooper-role{font-size:10px;color:var(--mission-accent,#8ed96a);letter-spacing:.4px}
+.cm-stat-row{display:flex;flex-wrap:wrap;gap:4px}
+.cm-stat-pill{font-size:9px;padding:2px 5px;background:#121f14;border:1px solid #2f4b2b;color:#c3dfb5}
+.cm-trooper-summary{margin:0;font-size:11px;line-height:1.45;color:#bfd3b5}
+.cm-trooper-mk2{margin-top:auto;font-size:10px;line-height:1.4;color:#ffe6a1;background:rgba(219,174,72,.12);border-left:3px solid #e5bd60;padding:5px 7px}
+
+.cm-core-section{display:flex;flex-direction:column;gap:5px}
+.cm-core-strip{display:flex;flex-wrap:wrap;gap:6px}
+.cm-core-mini{display:flex;align-items:center;gap:6px;background:#0b130c;border:1px solid #2c4629;padding:3px 7px 3px 4px}
+.cm-core-art{width:42px;height:24px;aspect-ratio:16/9;object-fit:cover;border:1px solid #35542f;flex:0 0 42px}
+.cm-core-info{display:flex;flex-direction:column;line-height:1.15}
+.cm-core-info strong{font-size:10px;color:#dff0d4}
+.cm-core-info small{font-size:9px;color:#8cb084}
 
 .cm-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #2b4527}
 .cm-footer-note{font-size:11px;color:#a8c19e}
