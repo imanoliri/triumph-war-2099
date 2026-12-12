@@ -1965,10 +1965,17 @@
       "id": "TRI-115",
       "title": "Add live combat demo animations for all trooper and enemy types",
       "task": "docs/tasks/unit-combat-demo-animations.md",
-      "status": "Ready",
-      "reason": "User requested live combat demo animations for all troopers and enemies on 2026-12-12",
+      "status": "Done",
+      "reason": "Acceptance reviewed; src/unit-demos.js (45 units), Planet Hub / Mission Briefing / #unit-guide integration, check-unit-demos.cjs & dev.cjs test exit 0 verified; fidelity-auditor APPROVED",
       "questions": [],
-      "approval": "User requested live combat demo animations for all troopers and enemies on 2026-12-12"
+      "approval": "User requested live combat demo animations for all troopers and enemies on 2026-12-12",
+      "branch": "feature/unit-combat-demo-animations",
+      "completion": {
+        "evidence": "Acceptance reviewed; src/unit-demos.js (45 units), Planet Hub / Mission Briefing / #unit-guide integration, check-unit-demos.cjs & dev.cjs test exit 0 verified; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "510bf77844c29b404308e431c9d1c4c1109b784f",
+        "squashCommit": "cf873deb85c0fbec9c65491dd6cebc2238eeae61"
+      }
     }
   ],
   "events": [
@@ -7596,6 +7603,36 @@
       "details": [
         "Ready",
         "User requested live combat demo animations for all troopers and enemies on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T21:16:14.715Z",
+      "command": "dispatch",
+      "ticket": "TRI-115",
+      "details": [
+        "../triumph-war-2099-tri-115",
+        "27dfab81-9f56-49ca-b78c-18a81a449556"
+      ]
+    },
+    {
+      "at": "2026-12-12T21:48:37.259Z",
+      "command": "move",
+      "ticket": "TRI-115",
+      "details": [
+        "Review",
+        "Worker commit 510bf77; fidelity-auditor APPROVED; check-unit-demos.cjs, check-campaign-menu.cjs, check-unit-guide.cjs, and dev.cjs test passed exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T21:48:52.786Z",
+      "command": "move",
+      "ticket": "TRI-115",
+      "details": [
+        "Done",
+        "Acceptance reviewed; src/unit-demos.js (45 units), Planet Hub / Mission Briefing / #unit-guide integration, check-unit-demos.cjs & dev.cjs test exit 0 verified; fidelity-auditor APPROVED",
+        "fidelity-auditor",
+        "cf873deb85c0fbec9c65491dd6cebc2238eeae61",
+        "510bf77844c29b404308e431c9d1c4c1109b784f"
       ]
     }
   ]
