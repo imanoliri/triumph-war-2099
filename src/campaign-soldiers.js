@@ -81,26 +81,31 @@ window.TriumphCampaignSoldiers = (() => {
   const AUTO_RANGES = Object.freeze({
     'piercing-cryo-rail': 480,
     'frost-suppression': 280,
-    'cluster-magma': 220,
+    'cluster-magma': 245,
+    'cryo-dome': 210,
+    'flare-decoy': 245,
+    'overcharge-shield': 245,
+    'instant-setup': 165,
     'thermite-surge': 180,
-    'instant-setup': 140,
-    'overboost-leap': 140,
+    'overboost-leap': 195,
     'lockdown-volley': 240,
     'cluster-mortar': 240,
+    'aegis-wall': 140,
     'overcharge-beam': 260,
     'siege-piercer': 220,
-    'chain-overload': 140,
+    'chain-overload': 165,
     'dual-barrage': 240,
     'execution-mark': 260,
-    'weakpoint-tag': 240,
-    'catalyst-surge': 130,
-    'bulwark-stance': 90,
-    'overclock-swarm': 220,
-    'strafe-dash': 180,
+    'weakpoint-tag': 245,
+    'catalyst-surge': 150,
+    'bulwark-stance': 220,
+    'overclock-swarm': 245,
+    'strafe-dash': 195,
     'siege-lock': 320,
     'napalm-sweep': 160,
-    'breaching-cluster': 160,
-    'hull-crack-blast': 110
+    'field-overhaul': 245,
+    'breaching-cluster': 245,
+    'hull-crack-blast': 140
   });
 
   const isNewType = u => Boolean(u && NEW_SET.has(u.type));
@@ -472,9 +477,10 @@ window.TriumphCampaignSoldiers = (() => {
         blastCircle(pt.x, pt.y, 44, 3, u, s, helpers, { kind: 'cluster', clusterCharge: true, armorCrack: true, x: pt.x, y: pt.y, color: '#ff8d3b' });
       }
     } else if (ab.id === 'cryo-dome') {
-      const slam = (s.bossTelegraphs || []).find(tg => tg.kind === 'lava-slam' && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
-      const dx = slam ? slam.x : target && Math.hypot(target.x - u.x, target.y - u.y) <= 160 ? target.x : u.x;
-      const dy = slam ? slam.y : target && Math.hypot(target.x - u.x, target.y - u.y) <= 160 ? target.y : u.y;
+      const aoeKinds = ['lava-slam', 'brine-mortar', 'molten-smash', 'ash-nova', 'kinetic-ring', 'caustic-pool'];
+      const slam = (s.bossTelegraphs || []).find(tg => aoeKinds.includes(tg.kind) && !tg.resolved && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
+      const dx = slam ? slam.x : target && Math.hypot(target.x - u.x, target.y - u.y) <= 210 ? target.x : u.x;
+      const dy = slam ? slam.y : target && Math.hypot(target.x - u.x, target.y - u.y) <= 210 ? target.y : u.y;
       s.cryoDomes ??= [];
       s.cryoDomes.push({ x: dx, y: dy, radius: 70, until: s.t + 4.0, owner: u.id });
     } else if (ab.id === 'flare-decoy') {
@@ -506,7 +512,7 @@ window.TriumphCampaignSoldiers = (() => {
           dy: Math.sin(a),
           team: 'human',
           owner: u.id,
-          life: 110 / 290,
+          life: 140 / 290,
           speed: 290,
           damage: 1,
           ambusher: true,
@@ -615,9 +621,9 @@ window.TriumphCampaignSoldiers = (() => {
         attack: { kind: 'projectile', siegePiercer: true, riveter: true, pierce: true }
       });
     } else if (ab.id === 'chain-overload') {
-      const primary = target && Math.hypot(target.x - u.x, target.y - u.y) <= 140
+      const primary = target && Math.hypot(target.x - u.x, target.y - u.y) <= 165
         ? target
-        : nearestHostile(u, s, 140, helpers);
+        : nearestHostile(u, s, 165, helpers);
       if (primary) {
         u.angle = snapDiag(Math.atan2(primary.y - u.y, primary.x - u.x));
         const visited = new Set();
@@ -714,10 +720,10 @@ window.TriumphCampaignSoldiers = (() => {
     } else if (ab.id === 'weakpoint-tag') {
       s.trackerMarks ??= [];
       s.aegisPulses ??= [];
-      s.aegisPulses.push({ x: u.x, y: u.y, radius: 240, until: s.t + 0.35, color: '#a7ff75' });
+      s.aegisPulses.push({ x: u.x, y: u.y, radius: 245, until: s.t + 0.35, color: '#a7ff75' });
       for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
         if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm' || a.boss?.untargetable) continue;
-        if (Math.hypot(a.x - u.x, a.y - u.y) > 240) continue;
+        if (Math.hypot(a.x - u.x, a.y - u.y) > 245) continue;
         if (helpers.visible && !helpers.visible(u, a)) continue;
         a.markedUntil = s.t + 5;
         a.weakpointUntil = s.t + 5;
@@ -729,10 +735,10 @@ window.TriumphCampaignSoldiers = (() => {
       }
     } else if (ab.id === 'catalyst-surge') {
       s.aegisPulses ??= [];
-      s.aegisPulses.push({ x: u.x, y: u.y, radius: 130, until: s.t + 0.4, color: '#d5e76f' });
+      s.aegisPulses.push({ x: u.x, y: u.y, radius: 150, until: s.t + 0.4, color: '#d5e76f' });
       for (const a of [...new Set([...(s.aliens || []), ...(s.nests || [])])]) {
         if (a.alive === false || a.hp <= 0 || a.type === 'desert-worm' || a.boss?.untargetable) continue;
-        if (Math.hypot(a.x - u.x, a.y - u.y) > 130) continue;
+        if (Math.hypot(a.x - u.x, a.y - u.y) > 150) continue;
         if (s.nests?.includes(a)) {
           a.hp -= 3;
         } else {
@@ -864,10 +870,10 @@ window.TriumphCampaignSoldiers = (() => {
       s.overhaulCharges.push({ x: u.x, y: u.y, owner: u.id, until: s.t + 0.8, fieldOverhaul: true });
       u.cool = 0;
     } else if (ab.id === 'breaching-cluster') {
-      let cx = target && Math.hypot(target.x - u.x, target.y - u.y) <= 160
+      let cx = target && Math.hypot(target.x - u.x, target.y - u.y) <= 245
         ? target.x
         : u.x + Math.cos(u.angle || 0) * 120;
-      let cy = target && Math.hypot(target.x - u.x, target.y - u.y) <= 160
+      let cy = target && Math.hypot(target.x - u.x, target.y - u.y) <= 245
         ? target.y
         : u.y + Math.sin(u.angle || 0) * 120;
       const clamped = clampPoint(cx, cy);
@@ -891,7 +897,7 @@ window.TriumphCampaignSoldiers = (() => {
         dy: Math.sin(u.angle),
         team: 'human',
         owner: u.id,
-        life: 110 / 290,
+        life: 140 / 290,
         speed: 290,
         damage: 4,
         breacher: true,
@@ -906,48 +912,61 @@ window.TriumphCampaignSoldiers = (() => {
     return true;
   }
 
-  function shouldAutoTrigger(u, s, helpers) {
+  function shouldAutoTrigger(u, s, helpers = {}) {
     const ab = u.ability;
     if (!ab || s.t < ab.readyAt - 1e-9) return null;
-    if (ab.id === 'overcharge-shield') {
+    const maxRange = AUTO_RANGES[ab.id] || 180;
+    if (ab.id === 'overcharge-shield' || ab.id === 'field-overhaul') {
       const need = (s.humans || []).some(h => {
         if (!h.alive || h.hp <= 0 || Math.hypot(h.x - u.x, h.y - u.y) > 100) return false;
         const cap = VEHICLE_HEAVY_CAPS[h.type];
         return cap ? h.hp < cap || (!VEHICLE_TYPES.has(h.type) && !h.bioShield) : !h.bioShield;
       });
-      return need ? u : null;
+      if (need) return u;
+      const selfCap = VEHICLE_HEAVY_CAPS[u.type];
+      const selfNeed = !u.bioShield || (selfCap && u.hp < selfCap);
+      return selfNeed && nearestHostile(u, s, maxRange, helpers) ? u : null;
     }
     if (ab.id === 'aegis-wall') {
       const needShield = u.shield && u.shield.hp < 4;
       const needAlly = (s.humans || []).some(
         h => h.alive && h.hp > 0 && !VEHICLE_TYPES.has(h.type) && !h.bioShield && Math.hypot(h.x - u.x, h.y - u.y) <= 90
       );
-      const pulse = (s.bossTelegraphs || []).some(tg => tg.kind === 'psionic-pulse' && !tg.resolved);
-      return needShield || needAlly || pulse ? u : null;
-    }
-    if (ab.id === 'field-overhaul') {
-      const need = (s.humans || []).some(h => {
-        if (!h.alive || h.hp <= 0 || Math.hypot(h.x - u.x, h.y - u.y) > 100) return false;
-        const cap = VEHICLE_HEAVY_CAPS[h.type];
-        return cap ? h.hp < cap || (!VEHICLE_TYPES.has(h.type) && !h.bioShield) : !h.bioShield;
-      });
-      return need ? u : null;
+      const telegraph = (s.bossTelegraphs || []).some(tg => !tg.resolved);
+      if (needShield || needAlly || telegraph || nearestHostile(u, s, maxRange, helpers)) return u;
+      return null;
     }
     if (ab.id === 'bulwark-stance') {
-      const nearFoe = nearestHostile(u, s, 90, helpers);
+      const nearFoe = nearestHostile(u, s, maxRange, helpers);
       if (nearFoe) return nearFoe;
-      return u.hp < (VEHICLE_HEAVY_CAPS['heavy-trooper'] || 4) ? u : null;
+      const needAlly = (s.humans || []).some(
+        h => h.alive && h.hp > 0 && !VEHICLE_TYPES.has(h.type) && !h.bioShield && Math.hypot(h.x - u.x, h.y - u.y) <= 75
+      );
+      return u.hp < (VEHICLE_HEAVY_CAPS['heavy-trooper'] || 4) || needAlly ? u : null;
     }
     if (ab.id === 'cryo-dome') {
-      const slam = (s.bossTelegraphs || []).find(tg => tg.kind === 'lava-slam' && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
+      const aoeKinds = ['lava-slam', 'brine-mortar', 'molten-smash', 'ash-nova', 'kinetic-ring', 'caustic-pool'];
+      const slam = (s.bossTelegraphs || []).find(
+        tg => aoeKinds.includes(tg.kind) && !tg.resolved && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220
+      );
       if (slam) return slam;
     }
     if (ab.id === 'flare-decoy') {
       const drop = (s.bossTelegraphs || []).find(tg => tg.kind === 'weaver-drop' && !tg.resolved && Math.hypot(tg.x - u.x, tg.y - u.y) <= 260);
       if (drop) return drop;
+      if ((s.aliens || []).some(a => a.alive && a.type === 'apex-canopy-weaver')) return null;
     }
-    const maxRange = AUTO_RANGES[ab.id] || 180;
-    return nearestHostile(u, s, maxRange, helpers);
+    const active = [u.focusTarget, u.ai?.target].find(cand =>
+      cand &&
+      cand.team !== 'human' &&
+      cand.alive !== false &&
+      cand.hp > 0 &&
+      cand.type !== 'desert-worm' &&
+      !cand.boss?.untargetable &&
+      Math.hypot(cand.x - u.x, cand.y - u.y) <= maxRange &&
+      (!helpers.visible || helpers.visible(u, cand))
+    );
+    return active || nearestHostile(u, s, maxRange, helpers);
   }
 
   function triggerManual(selectedUnits, s, helpers = {}) {

@@ -23,7 +23,7 @@ window.TriumphPlanetBosses = (() => {
     'magma-colossus': 88,
     'apex-canopy-weaver': 68,
     'chitin-stalker-queen': 78,
-    'abyssal-leviathan': 84,
+    'abyssal-leviathan': 62,
     'spire-overmind': 78,
     'foundry-juggernaut': 90,
     'dune-dreadnought': 84,
@@ -68,15 +68,15 @@ window.TriumphPlanetBosses = (() => {
       match: atk => Boolean(atk?.kind === 'thermite' || atk?.thermite || atk?.thermiteSurge || atk?.instantSetup || atk?.ambusher)
     },
     'abyssal-leviathan': {
-      ordinary: 0.75,
-      broken: 1.6,
-      duration: 4.5,
+      ordinary: 0.85,
+      broken: 1.75,
+      duration: 5.5,
       brokenKey: 'shellBrokenUntil',
       activeKey: 'shellActive',
       match: atk => Boolean(atk?.lockdownVolley || atk?.clusterMortar || atk?.suppression),
       onBreak: (a, b, t) => {
-        b.slowedUntil = Math.max(b.slowedUntil || 0, t + 4.5);
-        a.frostSlowUntil = Math.max(a.frostSlowUntil || 0, t + 4.5);
+        b.slowedUntil = Math.max(b.slowedUntil || 0, t + 5.5);
+        a.frostSlowUntil = Math.max(a.frostSlowUntil || 0, t + 5.5);
       }
     },
     'spire-overmind': {
@@ -202,7 +202,7 @@ window.TriumphPlanetBosses = (() => {
       const spec = ARMOR_SPECS[type];
       bossData[spec.activeKey] = true;
       bossData[spec.brokenKey] = 0;
-      bossData.minionCap = opts.minionCap ?? (type === 'chitin-stalker-queen' ? 4 : (type === 'dune-dreadnought' || type === 'abyssal-leviathan') ? 2 : 3);
+      bossData.minionCap = opts.minionCap ?? (type === 'chitin-stalker-queen' ? 4 : type === 'abyssal-leviathan' ? 1 : type === 'dune-dreadnought' ? 2 : 3);
       if (type === 'abyssal-leviathan') bossData.slowedUntil = 0;
       if (type === 'mire-hydra') bossData.nextRegenAt = opts.nextRegenAt ?? 2.5;
     }
@@ -621,23 +621,23 @@ window.TriumphPlanetBosses = (() => {
     refreshArmorFlag(b, s.t);
     const slowed = (b.slowedUntil || 0) > s.t || (a.frostSlowUntil || 0) > s.t;
     const stopped = (a.stoppedUntil || 0) > s.t;
-    const speed = stopped ? 0 : (slowed ? 9 : 16) * (helpers.mult || 1);
-    const target = nearestHuman(a, s, 340);
+    const speed = stopped ? 0 : (slowed ? 7 : 13) * (helpers.mult || 1);
+    const target = nearestHuman(a, s, 265);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
       if (d > 120 && speed > 0) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, speed);
       if (s.t >= b.nextAttackAt) {
         const rings = b.phase === 2
-          ? [{ x: target.x, y: target.y, delay: 1.55 }, { x: Math.max(40, Math.min(984, target.x - 56)), y: target.y, delay: 1.95 }]
-          : [{ x: target.x, y: target.y, delay: 1.65 }];
+          ? [{ x: target.x, y: target.y, delay: 2.05 }, { x: Math.max(40, Math.min(984, target.x - 68)), y: target.y, delay: 2.55 }]
+          : [{ x: target.x, y: target.y, delay: 2.1 }];
         for (const r of rings) {
-          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 60 : 55, b.phase === 2 ? 2 : 1, r.delay);
+          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 44 : 42, 1, r.delay);
         }
-        b.nextAttackAt = s.t + (slowed ? 4.8 : 3.8);
+        b.nextAttackAt = s.t + (slowed ? 6.2 : 5.0);
       }
     }
-    spawnPhase2Minion(a, b, s, helpers, 'siege-spitter', 9.0);
+    spawnPhase2Minion(a, b, s, helpers, 'siege-spitter', 14.0);
   }
 
   function stepSpireOvermind(a, s, dt, helpers) {

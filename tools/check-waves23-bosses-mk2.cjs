@@ -54,9 +54,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'abyssal-leviathan',
     label: 'ABYSSAL LEVIATHAN',
-    hp: 84,
-    ordinaryMult: 0.75,
-    brokenMult: 1.6,
+    hp: 62,
+    ordinaryMult: 0.85,
+    brokenMult: 1.75,
+    duration: 5.5,
     counters: [{ lockdownVolley: true }, { clusterMortar: true }, { suppression: true }],
     telegraph: 'brine-mortar',
     minion: 'siege-spitter'
@@ -178,17 +179,18 @@ for (const spec of NEW_BOSS_SPECS) {
     b.f.damage(boss, 10, 1, { kind: 'projectile', dx: 1, dy: 0, ...atk });
     assert(Math.abs((hp1 - boss.hp) - 10 * spec.brokenMult) < 1e-6, `${spec.type} counter ${Object.keys(atk)[0]} mult=${spec.brokenMult}`);
 
-    // Vulnerability persists inside 4.5s window for follow-up ordinary hits
+    // Vulnerability persists inside armor-break window for follow-up ordinary hits
     b.s.t += 2.0;
     const hp2 = boss.hp;
     b.f.damage(boss, 10, 1, { kind: 'projectile', dx: 1, dy: 0 });
     assert(Math.abs((hp2 - boss.hp) - 10 * spec.brokenMult) < 1e-6, `${spec.type} remains vulnerable at +2.0s`);
 
-    // Restores after 4.5s
-    b.s.t += 2.6;
+    // Restores after duration
+    const dur = spec.duration || 4.5;
+    b.s.t += dur - 2.0 + 0.1;
     const hp3 = boss.hp;
     b.f.damage(boss, 10, 1, { kind: 'projectile', dx: 1, dy: 0 });
-    assert(Math.abs((hp3 - boss.hp) - 10 * spec.ordinaryMult) < 1e-6, `${spec.type} restores armor after 4.5s`);
+    assert(Math.abs((hp3 - boss.hp) - 10 * spec.ordinaryMult) < 1e-6, `${spec.type} restores armor after ${dur}s`);
   }
 
   // Telegraph, Phase 2 transition, minion summoning, rendering >= 36px, kill & victory gate
@@ -224,7 +226,8 @@ for (const spec of NEW_BOSS_SPECS) {
     target.x = 540;
     target.y = 400;
   }
-  for (let i = 0; i < 40; i++) b.f.update(0.05);
+  const steps = spec.type === 'abyssal-leviathan' ? 48 : 40;
+  for (let i = 0; i < steps; i++) b.f.update(0.05);
   assert(target.hp < 50, `${spec.type} telegraph deals damage on resolution`);
 
   // Phase 1 -> Phase 2 at <= 50% HP + minion summoning
@@ -245,12 +248,29 @@ for (const spec of NEW_BOSS_SPECS) {
 
 // 3. Boss-specific mechanics: Abyssal Leviathan slowed, Spire Overmind Aegis absorb, Mire Hydra regen pause, Sky Sovereign leap & ground
 {
-  // Abyssal Leviathan slowed on counterplay
+  // Abyssal Leviathan slowed on counterplay + rebalanced stats (aggro 265, rings 42/44, dmg 1, minionCap 1, 5.5s slow)
   const b = setup();
-  const lev = b.pb.create('abyssal-leviathan', 600, 400);
+  const lev = b.pb.create('abyssal-leviathan', 600, 400, { nextAttackAt: 0.05 });
+  assert.equal(lev.boss.minionCap, 1, 'Abyssal Leviathan minionCap is 1');
+  const farDummy = b.f.addTroop(52, 300, 400, 'soldier');
+  farDummy.cool = 100;
+  b.s.humans = [farDummy];
   b.s.aliens = [lev];
+  b.f.update(0.1);
+  assert(!(b.s.bossTelegraphs || []).some(tg => tg.kind === 'brine-mortar'), 'Abyssal Leviathan ignores target at 300px (>265px aggro)');
+  farDummy.x = 350;
+  b.f.update(0.1);
+  const p1Ring = (b.s.bossTelegraphs || []).find(tg => tg.kind === 'brine-mortar');
+  assert(p1Ring && p1Ring.radius === 42 && p1Ring.damage === 1, 'Abyssal Leviathan P1 brine-mortar radius=42 dmg=1');
+  lev.boss.phase = 2;
+  lev.boss.nextAttackAt = b.s.t;
+  b.s.bossTelegraphs = [];
+  b.f.update(0.05);
+  const p2Rings = (b.s.bossTelegraphs || []).filter(tg => tg.kind === 'brine-mortar');
+  assert.equal(p2Rings.length, 2, 'Abyssal Leviathan P2 spawns 2 rings');
+  assert(p2Rings.every(r => r.radius === 44 && r.damage === 1), 'Abyssal Leviathan P2 rings radius=44 dmg=1');
   b.f.damage(lev, 5, 1, { lockdownVolley: true });
-  assert(lev.boss.slowedUntil > b.s.t + 4.0, 'Abyssal Leviathan slowed on counterplay');
+  assert(lev.boss.slowedUntil >= b.s.t + 5.4, 'Abyssal Leviathan slowed 5.5s on counterplay');
 }
 {
   // Spire Overmind psionic-pulse absorbed by Aegis Wall bioShield
@@ -461,6 +481,79 @@ for (const spec of NEW_18_SPECS) {
   u.ability.readyAt = b.s.t;
   b.f.update(0.05);
   assert(u.ability.readyAt > b.s.t, `${spec.id} auto-triggers when ready`);
+}
+
+// 4b. Exhaustive 27/27 Mk-II AI auto-trigger test at realistic engagement distance (NO manual triggerManual / KeyQ)
+const AUTO_ENGAGE_DIST = {
+  'snow-sniper': 420,
+  'winter-gunner': 250,
+  'demolition-trooper': 220,
+  'cooling-trooper': 180,
+  recon: 220,
+  'field-medic': 220,
+  'corner-ambusher': 155,
+  'flamethrower-trooper': 165,
+  'jetpack-infantry': 185,
+  suppressor: 210,
+  grenadier: 230,
+  'shield-trooper': 125,
+  'laser-cannon': 220,
+  'heavy-riveter': 210,
+  'arc-technician': 155,
+  'weapon-specialist': 220,
+  'bounty-hunter': 250,
+  tracker: 230,
+  'chemical-trooper': 140,
+  'heavy-trooper': 210,
+  'drone-operator': 220,
+  'mobile-skirmisher': 185,
+  'platform-defender': 300,
+  'incendiary-trooper': 155,
+  'recovery-trooper': 220,
+  'mine-layer': 220,
+  breacher: 130
+};
+for (const type of Object.keys(setup().cs.ABILITY_SPECS)) {
+  const bx = setup();
+  const u = bx.f.addTroop(52, 300, 400, type);
+  u.cool = 100;
+  u.order = 3;
+  u.anchor = { x: 300, y: 400 };
+  bx.cs.promoteVeteran(u, bx.s);
+  const injuredAlly = bx.f.addTroop(52, 340, 400, 'heavy-trooper');
+  injuredAlly.hp = 2;
+  injuredAlly.cool = 100;
+  injuredAlly.order = 3;
+  injuredAlly.anchor = { x: 340, y: 400 };
+  bx.s.humans = [u, injuredAlly];
+  if (type === 'drone-operator') {
+    bx.w.TriumphAirlessMoonTroopers.attach(u, bx.s, { unit: (x, y, tm, tp) => ({ x, y, team: tm, type: tp, alive: true, hp: 2, cool: 100, angle: 0, order: 0 }), blocked: bx.f.blocked });
+  }
+  const d = AUTO_ENGAGE_DIST[type];
+  assert(d > 0, `Test distance specified for ${type}`);
+  const enemy = { x: 300 + d, y: 400, hp: 50, maxHp: 50, alive: true, type: 'soldier', team: 'alien', cool: 100, angle: Math.PI };
+  bx.s.aliens = [enemy];
+  bx.f.update(0.1);
+  assert(u.ability.readyAt > bx.s.t, `Auto-trigger fired without manual input for ${type} (${u.ability.id}) at ${d}px`);
+}
+
+// 4c. Reinforcement specialists delivered via addTroop() on veteranStart M2/M3 missions gain Mk-II auto-abilities; M1 remains unpromoted
+{
+  const m3 = setup('custom-maritime-twin-basins-m3');
+  const arriving = m3.f.addTroop(52, 300, 400, 'suppressor');
+  assert.equal(arriving.veteran, true, 'addTroop promotes specialist on veteranStart mission');
+  assert.equal(arriving.ability?.id, 'lockdown-volley', 'Arriving Suppressor gets Lockdown Volley');
+  arriving.cool = 100;
+  arriving.order = 3;
+  arriving.anchor = { x: 300, y: 400 };
+  m3.s.humans = [arriving];
+  m3.s.aliens = [{ x: 500, y: 400, hp: 40, maxHp: 40, alive: true, type: 'soldier', team: 'alien', cool: 100, angle: Math.PI }];
+  m3.f.update(0.1);
+  assert(arriving.ability.readyAt > m3.s.t, 'Arriving reinforcement specialist auto-triggers Mk-II ability');
+
+  const m1 = setup('custom-maritime-harbor-watch');
+  const m1Sup = m1.f.addTroop(52, 300, 400, 'suppressor');
+  assert(!m1Sup.veteran && !m1Sup.ability, 'M1 addTroop does not promote specialists without veteranStart');
 }
 
 // 5. Strafe-dash wall/top-edge safety check

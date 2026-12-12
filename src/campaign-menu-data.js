@@ -171,9 +171,9 @@ window.TriumphCampaignMenuData = (() => {
     'abyssal-leviathan': {
       name: 'Abyssal Leviathan',
       image: 'assets/menu/bosses/abyssal-leviathan.png',
-      threat: 'EXTREME',
-      traits: 'Tidal Shell (0.75x dmg) · Arcing Brine Mortars · Summons Siege Spitters',
-      counterplay: 'Stagger & crack shell (1.6x window) via Suppressor Mk-II Lockdown Volley & Grenadier Cluster Mortar.'
+      threat: 'HIGH',
+      traits: 'Tidal Shell (0.85x dmg) · Arcing Brine Mortars · Summons Siege Spitter',
+      counterplay: 'Stagger & crack shell (1.75x / 5.5 s window) via Suppressor Mk-II Lockdown Volley & Grenadier Cluster Mortar.'
     },
     'spire-overmind': {
       name: 'Spire Overmind',
@@ -653,10 +653,10 @@ window.TriumphCampaignMenuData = (() => {
       originPlanet: 'capital',
       image: 'assets/menu/troopers/shield-trooper.png',
       hp: '2 HP (+4 Shield)',
-      range: '245 px',
+      range: '115 px',
       damage: '1 / round',
       cadence: '0.38 s (4.5 s shield reset)',
-      summary: 'Frontline bastion carrying a regenerating 4 HP frontal 120° energy shield at 75% infantry movement speed.',
+      summary: 'Frontline bastion carrying a regenerating 4 HP frontal 120° energy shield at 75% infantry movement speed; 115 px short-range rifle draws them to the front line.',
       mk2: 'Mk-II Aegis Wall (Q): Restores personal shield to full and projects a 90 px bio-shield barrier to nearby allies.'
     },
     'laser-cannon': {
@@ -749,7 +749,7 @@ window.TriumphCampaignMenuData = (() => {
       damage: '2 primary + 2 jump',
       cadence: '1.00 s recharge',
       summary: 'Discharges instant electrical arcs up to 150 px that leap to an adjacent visible enemy within 65 px.',
-      mk2: 'Mk-II Chain Overload (Q): Triggers a 4-hop lightning cascade (2 dmg per target, 65 px jump) across packs.'
+      mk2: 'Mk-II Chain Overload (Q): Triggers a 4-hop lightning cascade (165 px reach, 2 dmg per target, 65 px jump) across packs.'
     },
     'weapon-specialist': {
       id: 'weapon-specialist',
@@ -788,7 +788,7 @@ window.TriumphCampaignMenuData = (() => {
       damage: '1 / round',
       cadence: 'Mark 2 s / lasts 3.5 s',
       summary: 'Paints a visible hostile within 220 px so nearby squadmates focus legal firing lanes onto priority threats.',
-      mk2: 'Mk-II Weakpoint Tag (Q): Tags all visible enemies within 240 px for 5 s, dealing 2 dmg and exposing Mire Hydra.'
+      mk2: 'Mk-II Weakpoint Tag (Q): Tags all visible enemies within 245 px for 5 s, dealing 2 dmg and exposing Mire Hydra.'
     },
     'chemical-trooper': {
       id: 'chemical-trooper',
@@ -801,7 +801,7 @@ window.TriumphCampaignMenuData = (() => {
       damage: '2 delayed toxin',
       cadence: '0.9 s spray / 0.75 s delay',
       summary: 'Coats marsh swarms in a 45° bio-toxin cone that detonates 0.75 s later, refreshing duration on repeat hits.',
-      mk2: 'Mk-II Catalyst Surge (Q): Deals 3 instant acid damage within 130 px and primes fresh toxin doses on survivors.'
+      mk2: 'Mk-II Catalyst Surge (Q): Deals 3 instant acid damage within 150 px and primes fresh toxin doses on survivors.'
     },
     'heavy-trooper': {
       id: 'heavy-trooper',
@@ -919,7 +919,7 @@ window.TriumphCampaignMenuData = (() => {
       damage: '4 / impact',
       cadence: '1.40 s reload',
       summary: 'Point-blank boarding specialist firing devastating 4-damage slugs at 130 px to punch open hull bottlenecks.',
-      mk2: 'Mk-II Hull-Crack Blast (Q): Fires a 4-damage close-range blast (110 px) that shatters boss hull armor.'
+      mk2: 'Mk-II Hull-Crack Blast (Q): Fires a 4-damage close-range blast (140 px) that shatters boss hull armor.'
     }
   });
 

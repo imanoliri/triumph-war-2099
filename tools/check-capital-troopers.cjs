@@ -30,6 +30,25 @@ for(const type of ['shield-trooper','laser-cannon']){const b=arena(type);assert(
 {const b=arena('laser-cannon'),a=foe(600,400);b.s.aliens=[a];b.u.attackMove={x:800,y:400,force:false};b.f.attackMoveStep(b.u,a,.02);assert.equal(b.u.x,400);assert.equal(a.hp,16);assert(b.u.attackMove);}
 {const b=arena('laser-cannon');b.s.aliens=[foe(550,400)];b.s.humans.push({x:100,y:400,type:'commander',id:1,alive:true,hp:1,cool:100,external:{until:1e6}});b.u.order=1;b.elements['#pause'].onclick();for(let i=0;i<50;i++)b.f.update(.02);assert(b.u.x<400,'Follow leader priority');}
 {const b=arena();b.f.damage(b.u,4,0,front);b.f.update(10);assert.equal(b.u.shield.hp,0);assert.equal(b.s.t,0,'Tactical freeze');b.elements['#pause'].onclick();b.f.update(4.5);assert.equal(b.u.shield.hp,4,'Actual update recharge');}
+// Shield Trooper 115px engagement range: does not fire at 180px, advances ahead of soldier in Normal & attackMoveStep, fires at <=115px.
+{const b=arena();assert.equal(b.w.TriumphCapitalTroopers.rules.shieldRange,115,'shieldRange rule is 115px');
+ const enemy=foe(580,400,200);b.s.aliens=[enemy];b.u.order=0;b.u.cool=0;b.f.aimHuman(b.u,enemy,0);assert.equal(b.s.bullets.length,0,'Does not fire at 180px');
+ const soldier=b.f.addTroop(52,400,400,'soldier');soldier.order=0;soldier.cool=0;b.s.humans=[b.u,soldier];
+ b.elements['#pause'].onclick();
+ let shieldFired=false;
+ for(let i=0;i<75;i++){b.f.update(.05);if(b.s.bullets.some(bl=>Math.abs(bl.life-(115/290-.05))<1e-6))shieldFired=true;}
+ assert(b.u.x>soldier.x+40,'Shield Trooper advances ahead of backline soldier under Normal order');
+ assert(Math.hypot(enemy.x-b.u.x,enemy.y-b.u.y)<=115,'Shield Trooper closes within 115px');
+ assert(Math.abs(b.u.angle)<1e-9,'Faces enemy with frontal shield');
+ assert(shieldFired&&enemy.hp<200,'Shield Trooper fires 115px rounds once within range');}
+{const b=arena();const enemy=foe(580,400,200);const soldier=b.f.addTroop(52,400,400,'soldier');soldier.cool=100;
+ b.u.order=2;b.u.attackMove={x:700,y:400,force:false};soldier.order=2;soldier.attackMove={x:700,y:400,force:false};
+ b.s.humans=[b.u,soldier];b.s.aliens=[enemy];
+ b.f.attackMoveStep(b.u,enemy,.05);b.f.attackMoveStep(soldier,enemy,.05);
+ assert(b.u.x>soldier.x,'attackMoveStep advances shield-trooper at 180px while soldier stops to shoot');
+ b.u.x=470;b.u.cool=0;b.s.bullets=[];b.f.attackMoveStep(b.u,enemy,.05);
+ if(b.u.burst&&!b.s.bullets.length){b.s.t=b.u.burst.readyAt;b.u.cool=0;b.f.attackMoveStep(b.u,enemy,.05);}
+ assert(b.s.bullets.length>=1,'attackMoveStep fires once within 115px');assert(Math.abs(b.s.bullets[0].life-115/290)<1e-6,'Shield Trooper bullet life matches 115px');}
 // Profile total, clear placement, enemy pressure/objective preservation and menu-world isolation.
 {const b=fresh();for(const [i,d] of ['veryeasy','easy','normal','hard','veryhard'].entries()){b.elements['#difficulty'].value=d;b.w.triumph.loadCustomMission('custom-capital-district-twelve');const f=b.w.__fixture(),s=f.state;assert.equal(s.humans.length,[15,15,13,11,9][i]);assert.equal(s.humans.filter(u=>u.type==='shield-trooper').length,1);assert.equal(s.humans.filter(u=>u.type==='laser-cannon').length,1);assert.equal(s.customWaves.arrivals.length,[26,36,46,62,78][i]);assert.equal(s.nests.length,4);assert.equal(s.customMission.objective.minimumTime,120);for(const u of s.humans.filter(b.w.TriumphCapitalTroopers.isCapital)){assert(!f.blocked(u.x,u.y));assert(b.w.TriumphNavigation.reachable(s.humans[0],u,f.blocked));}}
  for(const m of b.w.TriumphCustomMissions.list){b.w.triumph.loadCustomMission(m.id);const s=b.w.__fixture().state;s.mode='playing';b.elements['#reinforcements'].onclick();const html=b.elements['#reinforcement-slots'].innerHTML;for(const type of ['shield-trooper','laser-cannon'])assert.equal(html.includes('value="'+type+'"'),m.environment==='Capital');if(m.environment==='Capital')assert(!html.includes('winter-gunner'));b.elements['#reinforcement-close'].onclick();}

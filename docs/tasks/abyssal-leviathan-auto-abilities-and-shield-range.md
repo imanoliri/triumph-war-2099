@@ -1,7 +1,7 @@
 # Rebalance Abyssal Leviathan, ensure all 27 Mk-II trooper abilities auto-trigger reliably, and shorten Shield Trooper attack range to 115px
 
 - Ticket: TRI-117; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `fix/abyssal-leviathan-auto-abilities-and-shield-range`
 
 ## Goal and user-visible outcome
 
@@ -11,10 +11,10 @@
 
 ## Acceptance criteria
 
-- [ ] `src/planet-bosses.js`, `src/custom-missions.js`, `src/campaign-menu-data.js`, and `tools/check-waves23-bosses-mk2.cjs` rebalance Abyssal Leviathan (`BASE_HP: 62`, `ordinary: 0.85`, `broken: 1.75` / `duration: 5.5s`, `minionCap: 1`, `spawnPhase2Minion` interval `14.0s`, aggro `265`, ring radii `42/44`, delays `2.05–2.55s`, damage `1`, intervals `5.0/6.2s`, speed `7/13`) with updated dossier/brief text.
-- [ ] `src/campaign-soldiers.js` and `src/support-lifecycle.js` ensure all 27 Mk-II abilities reliably auto-trigger via `step()` (`AUTO_RANGES` covering full engagement envelopes, `shouldAutoTrigger` handling active/visible targets & telegraphs & self/ally support triggers, and `addTroop` auto-promoting reinforcements on `veteranStart` missions), verified by an exhaustive 27/27 auto-trigger VM test + reinforcement auto-promotion test in `tools/check-waves23-bosses-mk2.cjs`.
-- [ ] `src/capital-troopers.js` adds `shieldRange: 115`; `src/combat.js`, `src/orders.js`, and `game.js` enforce `115px` firing/focus/attack-move/defend-close engagement while keeping `245px` `perceive` sight so Shield Troopers advance ahead of standard soldiers (`tools/check-capital-troopers.cjs` proves non-fire at `180px`, front-line advance ahead of `soldier`, and firing at `<= 115px`); sync copy in `src/campaign-menu-data.js`, `game.js` `showUnits()`, and `index.html`.
-- [ ] `tools/check-capital-troopers.cjs`, `tools/check-waves23-bosses-mk2.cjs`, `tools/check-campaign-soldiers.cjs`, `tools/check-wave2-campaign.cjs`, `tools/check-input.cjs`, and `tools/check-recreation.cjs` all pass with zero changes to immutable original assets.
+- [x] `src/planet-bosses.js`, `src/custom-missions.js`, `src/campaign-menu-data.js`, and `tools/check-waves23-bosses-mk2.cjs` rebalance Abyssal Leviathan (`BASE_HP: 62`, `ordinary: 0.85`, `broken: 1.75` / `duration: 5.5s`, `minionCap: 1`, `spawnPhase2Minion` interval `14.0s`, aggro `265`, ring radii `42/44`, delays `2.05–2.55s`, damage `1`, intervals `5.0/6.2s`, speed `7/13`) with updated dossier/brief text.
+- [x] `src/campaign-soldiers.js` and `src/support-lifecycle.js` ensure all 27 Mk-II abilities reliably auto-trigger via `step()` (`AUTO_RANGES` covering full engagement envelopes, `shouldAutoTrigger` handling active/visible targets & telegraphs & self/ally support triggers, and `addTroop` auto-promoting reinforcements on `veteranStart` missions), verified by an exhaustive 27/27 auto-trigger VM test + reinforcement auto-promotion test in `tools/check-waves23-bosses-mk2.cjs`.
+- [x] `src/capital-troopers.js` adds `shieldRange: 115`; `src/combat.js`, `src/orders.js`, and `game.js` enforce `115px` firing/focus/attack-move/defend-close engagement while keeping `245px` `perceive` sight so Shield Troopers advance ahead of standard soldiers (`tools/check-capital-troopers.cjs` proves non-fire at `180px`, front-line advance ahead of `soldier`, and firing at `<= 115px`); sync copy in `src/campaign-menu-data.js`, `game.js` `showUnits()`, and `index.html`.
+- [x] `tools/check-capital-troopers.cjs`, `tools/check-waves23-bosses-mk2.cjs`, `tools/check-campaign-soldiers.cjs`, `tools/check-wave2-campaign.cjs`, `tools/check-input.cjs`, and `tools/check-recreation.cjs` all pass with zero changes to immutable original assets.
 
 ## Scope and decisions
 
@@ -25,3 +25,4 @@
 
 ## Sessions
 
+- [2026-12-12 / 013](../journal/2026-12-12-013-abyssal-leviathan-auto-abilities-and-shield-range.md)
