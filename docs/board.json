@@ -1981,10 +1981,16 @@
       "id": "TRI-116",
       "title": "Add in-battle unit click inspector and louder music mix with Master/Music/SFX audio controls",
       "task": "docs/tasks/battle-unit-inspector-and-audio-controls.md",
-      "status": "Ready",
-      "reason": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12",
+      "status": "In progress",
+      "reason": "Dispatched approved ticket",
       "questions": [],
-      "approval": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12"
+      "approval": "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12",
+      "worker": {
+        "id": "gameplay-engineer-tri116",
+        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-116",
+        "branch": "feature/battle-unit-inspector-and-audio-controls"
+      },
+      "branch": "feature/battle-unit-inspector-and-audio-controls"
     }
   ],
   "events": [
@@ -7661,6 +7667,15 @@
       "details": [
         "Ready",
         "User requested in-battle unit click inspector and louder music mix with Master/Music/SFX controls on 2026-12-12"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:03:42.937Z",
+      "command": "dispatch",
+      "ticket": "TRI-116",
+      "details": [
+        "../triumph-war-2099-tri-116",
+        "gameplay-engineer-tri116"
       ]
     }
   ]
