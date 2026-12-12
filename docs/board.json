@@ -1997,8 +1997,8 @@
       "id": "TRI-117",
       "title": "Rebalance Abyssal Leviathan, ensure all 27 Mk-II trooper abilities auto-trigger reliably, and shorten Shield Trooper attack range to 115px",
       "task": "docs/tasks/abyssal-leviathan-auto-abilities-and-shield-range.md",
-      "status": "In progress",
-      "reason": "Dispatched approved ticket",
+      "status": "Review",
+      "reason": "Worker commit 45f3fcc; fidelity-auditor APPROVED; check-capital-troopers.cjs, check-campaign-menu.cjs, check-waves23-bosses-mk2.cjs, dev.cjs check exit 0",
       "questions": [],
       "approval": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12",
       "worker": {
@@ -7741,6 +7741,15 @@
       "details": [
         "../triumph-war-2099-tri-117",
         "gameplay-engineer-tri117"
+      ]
+    },
+    {
+      "at": "2026-12-12T23:06:25.197Z",
+      "command": "move",
+      "ticket": "TRI-117",
+      "details": [
+        "Review",
+        "Worker commit 45f3fcc; fidelity-auditor APPROVED; check-capital-troopers.cjs, check-campaign-menu.cjs, check-waves23-bosses-mk2.cjs, dev.cjs check exit 0"
       ]
     }
   ]
