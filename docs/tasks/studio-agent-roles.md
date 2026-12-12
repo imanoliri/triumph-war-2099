@@ -1,7 +1,7 @@
 # Document Triumph Studio agent roles
 
 - Ticket: TRI-109; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `chore/studio-agent-roles`
 
 ## Goal and user-visible outcome
 
@@ -9,9 +9,9 @@ Create a canonical reference (`docs/STUDIO.md`) documenting every Triumph Studio
 
 ## Acceptance criteria
 
-- [ ] `docs/STUDIO.md` documents all 6 `.agents/skills/` studio skills, all 4 `define_subagent` role definitions (`tactical-designer`, `gameplay-engineer`, `map-sprite-artist`, `fidelity-auditor`) with exact flags and prompts, plus `image-generator` and `browser` specialist roles.
-- [ ] `AGENTS.md` and `docs/DIRECTOR.md` reference `docs/STUDIO.md`.
-- [ ] `node tools/dev.cjs test` passes (`exit 0`) with zero original-asset drift.
+- [x] `docs/STUDIO.md` documents all 6 `.agents/skills/` studio skills, all 4 `define_subagent` role definitions (`tactical-designer`, `gameplay-engineer`, `map-sprite-artist`, `fidelity-auditor`) with exact flags and prompts, plus `image-generator` and `browser` specialist roles.
+- [x] `AGENTS.md` and `docs/DIRECTOR.md` reference `docs/STUDIO.md`.
+- [x] `node tools/dev.cjs test` passes (`exit 0`) with zero original-asset drift.
 
 ## Scope and decisions
 
@@ -20,3 +20,4 @@ Create a canonical reference (`docs/STUDIO.md`) documenting every Triumph Studio
 
 ## Sessions
 
+- [2026-12-12 / 001](../journal/2026-12-12-001-studio-agent-roles.md)
