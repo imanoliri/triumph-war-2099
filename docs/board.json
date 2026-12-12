@@ -1901,10 +1901,17 @@
       "id": "TRI-111",
       "title": "Add boss-style trooper portraits and planet roster dossiers",
       "task": "docs/tasks/trooper-portraits-and-roster-dossiers.md",
-      "status": "Ready",
-      "reason": "User requested boss-style trooper portraits and planet roster/trooper dossiers on 2026-12-12",
+      "status": "Done",
+      "reason": "Acceptance reviewed; 35 portraits, planet/mission dossiers, and unit guide art verified; fidelity-auditor APPROVED; dev.cjs test exit 0",
       "questions": [],
-      "approval": "User requested boss-style trooper portraits and planet roster/trooper dossiers on 2026-12-12"
+      "approval": "User requested boss-style trooper portraits and planet roster/trooper dossiers on 2026-12-12",
+      "branch": "feature/trooper-portraits-and-roster-dossiers",
+      "completion": {
+        "evidence": "Acceptance reviewed; 35 portraits, planet/mission dossiers, and unit guide art verified; fidelity-auditor APPROVED; dev.cjs test exit 0",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "1399a9c49361584e3d0c95b2202f9b29e90ec7c3",
+        "squashCommit": "98ebade02d306d914e5a6490112449d611307001"
+      }
     },
     {
       "id": "TRI-112",
@@ -7355,6 +7362,36 @@
         "fidelity-auditor",
         "cac5344fd6fac39f7699e85cd176e84ed6ac31a3",
         "0d6e08b40ab24085dd727685e04f1c460b45fe49"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:34:25.055Z",
+      "command": "dispatch",
+      "ticket": "TRI-111",
+      "details": [
+        "../triumph-war-2099-tri-111",
+        "d299f26a-898b-4b6c-bca0-4d1a97129d73"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:54:51.337Z",
+      "command": "move",
+      "ticket": "TRI-111",
+      "details": [
+        "Review",
+        "Worker commit 1399a9c; fidelity-auditor APPROVED; node tools/dev.cjs test passed exit 0"
+      ]
+    },
+    {
+      "at": "2026-12-12T16:55:00.916Z",
+      "command": "move",
+      "ticket": "TRI-111",
+      "details": [
+        "Done",
+        "Acceptance reviewed; 35 portraits, planet/mission dossiers, and unit guide art verified; fidelity-auditor APPROVED; dev.cjs test exit 0",
+        "fidelity-auditor",
+        "98ebade02d306d914e5a6490112449d611307001",
+        "1399a9c49361584e3d0c95b2202f9b29e90ec7c3"
       ]
     }
   ]
