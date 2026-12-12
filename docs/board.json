@@ -1944,6 +1944,15 @@
         "reviewedImplementationCommit": "f04c4bc4159c29984156289902036b8036a31973",
         "squashCommit": "760574f1b4942ba560da6e25a4320359b3316be4"
       }
+    },
+    {
+      "id": "TRI-114",
+      "title": "Add unique soundtracks for all remaining planets and wire per-planet auto-selection",
+      "task": "docs/tasks/per-planet-soundtracks.md",
+      "status": "Ready",
+      "reason": "User requested per-planet soundtracks on 2026-12-12",
+      "questions": [],
+      "approval": "User requested per-planet soundtracks on 2026-12-12"
     }
   ],
   "events": [
@@ -7503,6 +7512,25 @@
         "fidelity-auditor",
         "760574f1b4942ba560da6e25a4320359b3316be4",
         "f04c4bc4159c29984156289902036b8036a31973"
+      ]
+    },
+    {
+      "at": "2026-12-12T20:28:05.306Z",
+      "command": "create",
+      "ticket": "TRI-114",
+      "details": [
+        "per-planet-soundtracks",
+        "Add unique soundtracks for all remaining planets and wire per-planet auto-selection",
+        "Compose 7 new deterministic planet tracks in tools/compose-soundtrack.cjs, regenerate ROYALTY_FREE_MUSIC preserving ORIGINAL_MUSIC SHA256, wire automatic per-planet track selection in game.js and campaign menus, and verify via check-music.cjs and dev.cjs test"
+      ]
+    },
+    {
+      "at": "2026-12-12T20:28:13.543Z",
+      "command": "move",
+      "ticket": "TRI-114",
+      "details": [
+        "Ready",
+        "User requested per-planet soundtracks on 2026-12-12"
       ]
     }
   ]
