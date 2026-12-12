@@ -1992,6 +1992,15 @@
         "reviewedImplementationCommit": "83d1b43e5685bb0ab8fb398dda2cdf292f8e3dea",
         "squashCommit": "4962eb85fec0451a7d5aca1055ca7f12e13ef320"
       }
+    },
+    {
+      "id": "TRI-117",
+      "title": "Rebalance Abyssal Leviathan, ensure all 27 Mk-II trooper abilities auto-trigger reliably, and shorten Shield Trooper attack range to 115px",
+      "task": "docs/tasks/abyssal-leviathan-auto-abilities-and-shield-range.md",
+      "status": "Ready",
+      "reason": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12",
+      "questions": [],
+      "approval": "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12"
     }
   ],
   "events": [
@@ -7698,6 +7707,25 @@
         "fidelity-auditor",
         "4962eb85fec0451a7d5aca1055ca7f12e13ef320",
         "83d1b43e5685bb0ab8fb398dda2cdf292f8e3dea"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:32:39.911Z",
+      "command": "create",
+      "ticket": "TRI-117",
+      "details": [
+        "abyssal-leviathan-auto-abilities-and-shield-range",
+        "Rebalance Abyssal Leviathan, ensure all 27 Mk-II trooper abilities auto-trigger reliably, and shorten Shield Trooper attack range to 115px",
+        "Abyssal Leviathan nerfed cleanly, all 27 Mk-II abilities auto-trigger reliably including M2/M3 reinforcements, and Shield Troopers close to 115px on the front line"
+      ]
+    },
+    {
+      "at": "2026-12-12T22:32:57.060Z",
+      "command": "move",
+      "ticket": "TRI-117",
+      "details": [
+        "Ready",
+        "User requested Abyssal Leviathan rebalance, universal AI auto-trigger for trooper abilities, and shorter Shield Trooper attack range on 2026-12-12"
       ]
     }
   ]
