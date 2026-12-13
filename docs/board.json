@@ -2013,16 +2013,17 @@
       "id": "TRI-118",
       "title": "Include each planet's full new trooper roster in every planet mission squad and display full enemy bug cards everywhere trooper cards appear",
       "task": "docs/tasks/planet-squads-and-enemy-cards.md",
-      "status": "Review",
-      "reason": "Worker commit 586419b; fidelity-auditor APPROVED; full dev.cjs test exited 0 in worktree",
+      "status": "Done",
+      "reason": "All planet squads deploy every planet specialist, enemy cards render across Star-Map/Planet Hub/Mission Briefings, dev.cjs test & EXE self-check passed; fidelity-auditor APPROVED",
       "questions": [],
       "approval": "User requested full planet specialist squads on every planet level and full enemy bug cards across Star-Map, Planet Hub, and Mission Briefings on 2026-12-13",
-      "worker": {
-        "id": "gameplay-engineer-tri118",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-118",
-        "branch": "feature/planet-squads-and-enemy-cards"
-      },
-      "branch": "feature/planet-squads-and-enemy-cards"
+      "branch": "feature/planet-squads-and-enemy-cards",
+      "completion": {
+        "evidence": "All planet squads deploy every planet specialist, enemy cards render across Star-Map/Planet Hub/Mission Briefings, dev.cjs test & EXE self-check passed; fidelity-auditor APPROVED",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "586419bc9c0d9a17e383fe81c48d776fe1f8f068",
+        "squashCommit": "843759b17f029d53ca1841267d0d5be2d72b9507"
+      }
     }
   ],
   "events": [
@@ -7815,6 +7816,18 @@
       "details": [
         "Review",
         "Worker commit 586419b; fidelity-auditor APPROVED; full dev.cjs test exited 0 in worktree"
+      ]
+    },
+    {
+      "at": "2026-12-13T00:57:30.111Z",
+      "command": "move",
+      "ticket": "TRI-118",
+      "details": [
+        "Done",
+        "All planet squads deploy every planet specialist, enemy cards render across Star-Map/Planet Hub/Mission Briefings, dev.cjs test & EXE self-check passed; fidelity-auditor APPROVED",
+        "fidelity-auditor",
+        "843759b17f029d53ca1841267d0d5be2d72b9507",
+        "586419bc9c0d9a17e383fe81c48d776fe1f8f068"
       ]
     }
   ]
