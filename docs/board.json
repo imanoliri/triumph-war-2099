@@ -2040,6 +2040,15 @@
         "reviewedImplementationCommit": "26a328ac1108c1919929c338dfd984e301f6daa5",
         "squashCommit": "0fc546aa1c1846237315ace8cd30430d452103d5"
       }
+    },
+    {
+      "id": "TRI-120",
+      "title": "Tune default ground and air reinforcements to each planet's specialist roster",
+      "task": "docs/tasks/planet-tuned-default-reinforcements.md",
+      "status": "Ready",
+      "reason": "User requested planet-tuned default reinforcements with special soldiers deployed and pushed on 2026-12-13",
+      "questions": [],
+      "approval": "User requested planet-tuned default reinforcements with special soldiers deployed and pushed on 2026-12-13"
     }
   ],
   "events": [
@@ -7893,6 +7902,25 @@
         "c:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099",
         "0fc546aa1c1846237315ace8cd30430d452103d5",
         "26a328ac1108c1919929c338dfd984e301f6daa5"
+      ]
+    },
+    {
+      "at": "2026-12-13T09:53:30.990Z",
+      "command": "create",
+      "ticket": "TRI-120",
+      "details": [
+        "planet-tuned-default-reinforcements",
+        "Tune default ground and air reinforcements to each planet's specialist roster",
+        "Pre-tune default reinforcement compositions and unconfigured planet eagle deliveries to include every specialist soldier from the active planet's roster"
+      ]
+    },
+    {
+      "at": "2026-12-13T09:53:45.820Z",
+      "command": "move",
+      "ticket": "TRI-120",
+      "details": [
+        "Ready",
+        "User requested planet-tuned default reinforcements with special soldiers deployed and pushed on 2026-12-13"
       ]
     }
   ]
