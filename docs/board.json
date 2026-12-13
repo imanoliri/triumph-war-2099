@@ -2029,16 +2029,17 @@
       "id": "TRI-119",
       "title": "Dock unit inspector off-canvas, scope mission selector by planet, unify planet/briefing card order, and fix specialist reinforcement rallies",
       "task": "docs/tasks/battle-inspector-dock-planet-missions-dossier-order-and-rally.md",
-      "status": "Review",
-      "reason": "Worker commit 26a328ac1108c1919929c338dfd984e301f6daa5; all targeted checks and full dev.cjs test passed in headless VM; awaiting fidelity-auditor and integration",
+      "status": "Done",
+      "reason": "Acceptance reviewed; worker dev.cjs test exit 0, main targeted checks, EXE rebuild & --self-check passed; live browser UI/playtest unverified",
       "questions": [],
       "approval": "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13",
-      "worker": {
-        "id": "653c8c64-0fd4-4cb8-828a-34905d47d884",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-119",
-        "branch": "feature/battle-inspector-dock-planet-missions-dossier-order-and-rally"
-      },
-      "branch": "feature/battle-inspector-dock-planet-missions-dossier-order-and-rally"
+      "branch": "feature/battle-inspector-dock-planet-missions-dossier-order-and-rally",
+      "completion": {
+        "evidence": "Acceptance reviewed; worker dev.cjs test exit 0, main targeted checks, EXE rebuild & --self-check passed; live browser UI/playtest unverified",
+        "reviewer": "c:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099",
+        "reviewedImplementationCommit": "26a328ac1108c1919929c338dfd984e301f6daa5",
+        "squashCommit": "0fc546aa1c1846237315ace8cd30430d452103d5"
+      }
     }
   ],
   "events": [
@@ -7880,6 +7881,18 @@
       "details": [
         "Review",
         "Worker commit 26a328ac1108c1919929c338dfd984e301f6daa5; all targeted checks and full dev.cjs test passed in headless VM; awaiting fidelity-auditor and integration"
+      ]
+    },
+    {
+      "at": "2026-12-13T09:42:19.706Z",
+      "command": "move",
+      "ticket": "TRI-119",
+      "details": [
+        "Done",
+        "Acceptance reviewed; worker dev.cjs test exit 0, main targeted checks, EXE rebuild & --self-check passed; live browser UI/playtest unverified",
+        "c:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099",
+        "0fc546aa1c1846237315ace8cd30430d452103d5",
+        "26a328ac1108c1919929c338dfd984e301f6daa5"
       ]
     }
   ]

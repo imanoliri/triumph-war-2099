@@ -4,7 +4,7 @@
 - Date: 2026-12-13 (Europe/Berlin); session 003 across all features that day
 - Branch: `feature/battle-inspector-dock-planet-missions-dossier-order-and-rally`
 - Starting commit: `c286adf7c400400f86f43fdf9889fb3e4037ffeb`
-- Status: ready for review
+- Status: done (squash-merged into `main` at `0fc546aa1c1846237315ace8cd30430d452103d5`)
 
 ## Starting context
 
@@ -66,4 +66,4 @@ Prepared worktree `triumph-war-2099-tri-119` on `feature/battle-inspector-dock-p
 
 ## Next action / handoff
 
-- Commit scoped changes on `feature/battle-inspector-dock-planet-missions-dossier-order-and-rally` and report Review readiness to the director (do not merge or push).
+- Integrated onto `main` at squash commit `0fc546aa1c1846237315ace8cd30430d452103d5` (from worker commit `26a328ac1108c1919929c338dfd984e301f6daa5`), rebuilt `dist/TriumphWar2099.exe` (`38,181,376` bytes, `--self-check` `files=1397 sprites=995 maps=9 customTerrains=44 src=39`), and verified targeted suites + `dev.cjs check` + `check-windows-exe` on `main`. Ready for player playtesting in `dist/TriumphWar2099.exe` or `node serve.cjs`.
