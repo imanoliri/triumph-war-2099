@@ -2013,8 +2013,8 @@
       "id": "TRI-118",
       "title": "Include each planet's full new trooper roster in every planet mission squad and display full enemy bug cards everywhere trooper cards appear",
       "task": "docs/tasks/planet-squads-and-enemy-cards.md",
-      "status": "In progress",
-      "reason": "Dispatched approved ticket",
+      "status": "Review",
+      "reason": "Worker commit 586419b; fidelity-auditor APPROVED; full dev.cjs test exited 0 in worktree",
       "questions": [],
       "approval": "User requested full planet specialist squads on every planet level and full enemy bug cards across Star-Map, Planet Hub, and Mission Briefings on 2026-12-13",
       "worker": {
@@ -7806,6 +7806,15 @@
       "details": [
         "../triumph-war-2099-tri-118",
         "gameplay-engineer-tri118"
+      ]
+    },
+    {
+      "at": "2026-12-13T00:44:20.081Z",
+      "command": "move",
+      "ticket": "TRI-118",
+      "details": [
+        "Review",
+        "Worker commit 586419b; fidelity-auditor APPROVED; full dev.cjs test exited 0 in worktree"
       ]
     }
   ]
