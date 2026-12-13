@@ -2072,6 +2072,15 @@
         "reviewedImplementationCommit": "21aad0cd4e751e3595da9304755004cae11b072e",
         "squashCommit": "2b6aa794d9af8dde9c2f7639d32697f5a677e9e9"
       }
+    },
+    {
+      "id": "TRI-122",
+      "title": "Custom Mission Interactive Level Toolkit",
+      "task": "docs/tasks/custom-map-elements-toolkit.md",
+      "status": "Ready",
+      "reason": "User approved engine interactive map-element toolkit upgrade on 2026-12-13",
+      "questions": [],
+      "approval": "User approved engine interactive map-element toolkit upgrade on 2026-12-13"
     }
   ],
   "events": [
@@ -8023,6 +8032,25 @@
         "director",
         "2b6aa794d9af8dde9c2f7639d32697f5a677e9e9",
         "21aad0cd4e751e3595da9304755004cae11b072e"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:05:11.068Z",
+      "command": "create",
+      "ticket": "TRI-122",
+      "details": [
+        "custom-map-elements-toolkit",
+        "Custom Mission Interactive Level Toolkit",
+        "Custom missions declaratively support doors, props, cannons, growplants, crystal, pickups, laser gates, paired telepads, and biome floor hazards with full VM regressions and zero baseline rendering diff"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:05:23.436Z",
+      "command": "move",
+      "ticket": "TRI-122",
+      "details": [
+        "Ready",
+        "User approved engine interactive map-element toolkit upgrade on 2026-12-13"
       ]
     }
   ]
