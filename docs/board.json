@@ -2008,6 +2008,15 @@
         "reviewedImplementationCommit": "45f3fcc8ad1af64144619498c42dce721e66a541",
         "squashCommit": "5db508ddc21ab2831f82299aac5385ac501f526b"
       }
+    },
+    {
+      "id": "TRI-118",
+      "title": "Include each planet's full new trooper roster in every planet mission squad and display full enemy bug cards everywhere trooper cards appear",
+      "task": "docs/tasks/planet-squads-and-enemy-cards.md",
+      "status": "Ready",
+      "reason": "User requested full planet specialist squads on every planet level and full enemy bug cards across Star-Map, Planet Hub, and Mission Briefings on 2026-12-13",
+      "questions": [],
+      "approval": "User requested full planet specialist squads on every planet level and full enemy bug cards across Star-Map, Planet Hub, and Mission Briefings on 2026-12-13"
     }
   ],
   "events": [
@@ -7763,6 +7772,25 @@
         "fidelity-auditor",
         "5db508ddc21ab2831f82299aac5385ac501f526b",
         "45f3fcc8ad1af64144619498c42dce721e66a541"
+      ]
+    },
+    {
+      "at": "2026-12-13T00:02:25.680Z",
+      "command": "create",
+      "ticket": "TRI-118",
+      "details": [
+        "planet-squads-and-enemy-cards",
+        "Include each planet's full new trooper roster in every planet mission squad and display full enemy bug cards everywhere trooper cards appear",
+        "Every planet mission (except Stealth Silent Return & M1..M9) deploys all specialists of that planet and Star-Map, Planet Hub, and Mission Briefings render full painted enemy bug cards with demos"
+      ]
+    },
+    {
+      "at": "2026-12-13T00:02:38.662Z",
+      "command": "move",
+      "ticket": "TRI-118",
+      "details": [
+        "Ready",
+        "User requested full planet specialist squads on every planet level and full enemy bug cards across Star-Map, Planet Hub, and Mission Briefings on 2026-12-13"
       ]
     }
   ]
