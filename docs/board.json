@@ -2088,6 +2088,15 @@
         "reviewedImplementationCommit": "465f0858d8c7ec2ae04d5c87b70ac36e26e20fcc",
         "squashCommit": "7f64dbc444c9df3ec69cc3177e074713b080e907"
       }
+    },
+    {
+      "id": "TRI-123",
+      "title": "Pilot Snow Planet Trilogy Overhaul",
+      "task": "docs/tasks/pilot-snow-trilogy-overhaul.md",
+      "status": "Ready",
+      "reason": "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13",
+      "questions": [],
+      "approval": "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13"
     }
   ],
   "events": [
@@ -8088,6 +8097,25 @@
         "director",
         "7f64dbc444c9df3ec69cc3177e074713b080e907",
         "465f0858d8c7ec2ae04d5c87b70ac36e26e20fcc"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:45:20.699Z",
+      "command": "create",
+      "ticket": "TRI-123",
+      "details": [
+        "pilot-snow-trilogy-overhaul",
+        "Pilot Snow Planet Trilogy Overhaul",
+        "Rebuild Snow M2/M3 terrains with architectural and glacial art, enrich Snow M1, wire interactive map elements across all 3 Snow missions, sync catalogue/docs, and pass all VM and terrain checks"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:45:36.561Z",
+      "command": "move",
+      "ticket": "TRI-123",
+      "details": [
+        "Ready",
+        "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13"
       ]
     }
   ]
