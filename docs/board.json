@@ -2077,10 +2077,17 @@
       "id": "TRI-122",
       "title": "Custom Mission Interactive Level Toolkit",
       "task": "docs/tasks/custom-map-elements-toolkit.md",
-      "status": "Ready",
-      "reason": "User approved engine interactive map-element toolkit upgrade on 2026-12-13",
+      "status": "Done",
+      "reason": "Director verified diff, src/map-elements.js, targeted checks, full worker dev.cjs test (144 scripts), and ORIGINAL_MUSIC SHA256; squash-merged",
       "questions": [],
-      "approval": "User approved engine interactive map-element toolkit upgrade on 2026-12-13"
+      "approval": "User approved engine interactive map-element toolkit upgrade on 2026-12-13",
+      "branch": "feature/custom-map-elements-toolkit",
+      "completion": {
+        "evidence": "Director verified diff, src/map-elements.js, targeted checks, full worker dev.cjs test (144 scripts), and ORIGINAL_MUSIC SHA256; squash-merged",
+        "reviewer": "director",
+        "reviewedImplementationCommit": "465f0858d8c7ec2ae04d5c87b70ac36e26e20fcc",
+        "squashCommit": "7f64dbc444c9df3ec69cc3177e074713b080e907"
+      }
     }
   ],
   "events": [
@@ -8051,6 +8058,36 @@
       "details": [
         "Ready",
         "User approved engine interactive map-element toolkit upgrade on 2026-12-13"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:05:48.956Z",
+      "command": "dispatch",
+      "ticket": "TRI-122",
+      "details": [
+        "../triumph-war-2099-tri-122",
+        "11647781-01c2-4194-8d97-98789c1bb102"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:43:45.906Z",
+      "command": "move",
+      "ticket": "TRI-122",
+      "details": [
+        "Review",
+        "Worker commit 465f085; check-map-elements, check-rendering, check-project, check-custom-support & full dev.cjs test (144 scripts) passed"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:43:47.166Z",
+      "command": "move",
+      "ticket": "TRI-122",
+      "details": [
+        "Done",
+        "Director verified diff, src/map-elements.js, targeted checks, full worker dev.cjs test (144 scripts), and ORIGINAL_MUSIC SHA256; squash-merged",
+        "director",
+        "7f64dbc444c9df3ec69cc3177e074713b080e907",
+        "465f0858d8c7ec2ae04d5c87b70ac36e26e20fcc"
       ]
     }
   ]
