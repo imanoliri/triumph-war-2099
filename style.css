@@ -1,4 +1,4 @@
-*{box-sizing:border-box}body{margin:0;background:#070b07;color:#a6b79a;font:13px Consolas,monospace;display:grid;min-height:100vh;place-items:center}main{width:min(100vw,1120px);padding:14px}canvas{display:block;width:100%;aspect-ratio:4/3;background:#111;image-rendering:pixelated;border:1px solid #36522b;outline:none}main > section:not(.campaign-shell){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px}main > section:not(.campaign-shell) > span{flex:1;min-width:260px;font-size:11px}button,select{background:#172313;color:#b2e095;border:1px solid #456737;padding:8px 12px;font:inherit;cursor:pointer}button:hover{background:#29421f}dialog{background:#111d0e;color:#c1d4b7;border:1px solid #6b9a4a;max-width:650px;padding:28px}dialog::backdrop{background:#000b}h2{color:#7bdd45}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{padding:10px;text-align:left;border-bottom:1px solid #35482e}label{display:block;margin:15px 0}p{line-height:1.6}.muted{color:#83947a;font-size:11px}
+*{box-sizing:border-box}body{margin:0;background:#070b07;color:#a6b79a;font:13px Consolas,monospace;display:grid;min-height:100vh;place-items:center}main{width:min(100vw,1340px);padding:12px 14px}canvas{display:block;width:100%;aspect-ratio:4/3;background:#111;image-rendering:pixelated;border:1px solid #36522b;outline:none}main > section:not(.campaign-shell){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px}main > section:not(.campaign-shell) > span{flex:1;min-width:260px;font-size:11px}button,select{background:#172313;color:#b2e095;border:1px solid #456737;padding:8px 12px;font:inherit;cursor:pointer}button:hover{background:#29421f}dialog{background:#111d0e;color:#c1d4b7;border:1px solid #6b9a4a;max-width:650px;padding:28px}dialog::backdrop{background:#000b}h2{color:#7bdd45}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{padding:10px;text-align:left;border-bottom:1px solid #35482e}label{display:block;margin:15px 0}p{line-height:1.6}.muted{color:#83947a;font-size:11px}
 
 #game{touch-action:none;user-select:none;cursor:crosshair}
 
@@ -83,7 +83,8 @@
 
 .cm-hub-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
 .cm-hub-hero{display:flex;flex-direction:column;gap:10px}
-.cm-hub-track{border:1px solid #2b4527;background:#09100a;padding:10px;max-height:540px;overflow-y:auto}
+.cm-hub-hero .cm-hero-tall img{max-height:210px;object-fit:cover}
+.cm-hub-track{border:1px solid #2b4527;background:#09100a;padding:10px;max-height:360px;overflow-y:auto}
 .cm-track-list{display:flex;flex-direction:column;gap:6px;border-left:2px solid #2f522c;padding-left:10px}
 .cm-mission-row{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:8px 10px;background:#0e1710;border:1px solid #2b4229}
 .cm-mission-row:hover{background:#152518;border-color:var(--mission-accent,#80d658)}
@@ -124,6 +125,8 @@
 .cm-thumb-role{font-size:9px;color:#93b689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm-new-badge{font-size:8px;font-weight:bold;letter-spacing:.6px;padding:1px 5px;background:rgba(229,189,96,.18);border:1px solid #e5bd60;color:#ffe69a;white-space:nowrap}
 
+.cm-dossier-overview{display:flex;flex-direction:column;gap:10px}
+.cm-dossier-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#0c150e;border:1px solid #2b4527}
 .cm-dossier-section{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid #263f24}
 .cm-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .cm-trooper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
@@ -182,12 +185,17 @@
 .cm-footer-note{font-size:11px;color:#a8c19e}
 .cm-deploy-btn{padding:10px 18px;font-size:13px}
 
-/* In-Battle Unit Inspector (TRI-116) */
-.unit-inspector{margin-top:8px;padding:10px 12px;border:1px solid #416838;background:linear-gradient(180deg,#111d11,#0a120b);display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}
+/* In-Battle Unit Inspector Dock (TRI-116 / TRI-119) */
+.battle-stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+.inspector-dock{border:1px solid #36522b;background:#0b130c;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.inspector-dock-head{font-size:11px;font-weight:bold;letter-spacing:1.1px;color:#8cb082;border-bottom:1px solid #263f24;padding-bottom:6px}
+.inspector-dock-empty{margin:0;font-size:11px;line-height:1.45;color:#83947a}
+.inspector-dock-empty[hidden]{display:none}
+.unit-inspector{padding:9px;border:1px solid #416838;background:linear-gradient(180deg,#111d11,#0a120b);display:flex;flex-direction:column;gap:8px;min-width:0}
 .unit-inspector[hidden]{display:none}
 .unit-inspector[data-kind="enemy"]{border-color:#8a3b30;background:linear-gradient(180deg,#1f1011,#0f0a0b)}
 .unit-inspector[data-kind="boss"]{border-color:#e07b39;background:linear-gradient(180deg,#26140c,#110a08)}
-.ui-portrait-wrap{width:72px;height:42px;border:1px solid #3c5f35;background:#070c08;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ui-portrait-wrap{width:100%;aspect-ratio:16/9;border:1px solid #3c5f35;background:#070c08;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .unit-inspector[data-kind="enemy"] .ui-portrait-wrap{border-color:#7d3b32}
 .unit-inspector[data-kind="boss"] .ui-portrait-wrap{border-color:#c96e35}
 .ui-portrait{width:100%;height:100%;object-fit:cover;display:block}
@@ -222,6 +230,9 @@
 .audio-mute{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#b8cca9}
 .audio-actions{margin-top:10px;display:flex;justify-content:flex-end}
 
+@media (max-width:1020px){
+ .battle-stage{grid-template-columns:1fr}
+}
 @media (max-width:860px){
  .cm-starmap-grid,.cm-hub-grid,.cm-mission-grid{grid-template-columns:1fr}
  .cm-starmap-canvas{min-height:320px}

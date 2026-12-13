@@ -1,7 +1,7 @@
 # Dock unit inspector off-canvas, scope mission selector by planet, unify planet/briefing card order, and fix specialist reinforcement rallies
 
 - Ticket: TRI-119; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/battle-inspector-dock-planet-missions-dossier-order-and-rally`
 
 ## Goal and user-visible outcome
 
@@ -12,12 +12,12 @@
 
 ## Acceptance criteria
 
-- [ ] `src/rendering.js` (`drawSelection`) removes the `inputState.inspected` ring (`#6ee7ff` / `#ffaa44` / `#ff6e6e`) and floating `HP ` label pill, plus unused `inspectedLabel` / `inspectedMaxHp` helpers, while keeping normal green selection ellipses, commander ring, and red focus-attack ring identical to `tools/check-rendering.cjs` baseline.
-- [ ] `index.html`, `style.css`, and `game.js` wrap `.battlefield` and `<aside class="inspector-dock">` in `.battle-stage` (side-by-side `minmax(0,1fr) 280px` at desktop width, collapsing cleanly at `<=1020px`), toggle `#unit-inspector-empty` alongside `#unit-inspector` in `updateCommandPanel()`, preserve all CSS invariants checked by `tools/check-campaign-menu.cjs`, and keep `tools/check-input.cjs` baseline parity intact.
-- [ ] `index.html` groups `<select id="mission">` into 14 per-planet `<optgroup>`s; `src/campaign-menu.js` exposes `syncMissionSelect(missionId)` (safe no-op on mock `#mission` objects in VM tests) that scopes `#mission` to only the active planet's missions plus `__switch_planet__` (which opens Star-Map and restores the active mission value); `game.js` guards `__switch_planet__` and invokes `syncMissionSelect` in `originalBegin` and `loadCustomMission`.
-- [ ] `src/campaign-menu.js` and `style.css` extract shared `buildDossierOverview()` used by both `renderPlanetHub()` and `renderMissionMenu()` so Allied Troopers (`.cm-allied-dossiers`) ALWAYS appear before Hostile Bugs (`.cm-enemy-dossiers`) across Star-Map, Planet Hub, and Mission Briefings, with tighter Planet Hub hero/track sizing so the dossier overview is readily visible.
-- [ ] `src/input.js` (`assignRally`), `src/support-lifecycle.js` (`s.drops`), `src/rally.js` + `game.js` (`revision` / `navigationRevision`), and `navigation.js` (`field(goal)`) enable planet specialists and configured non-commando Air drops to rally reliably (including near walls/corners) while keeping `commando`, `commander`, `combat-drone`, and `convoy-crawler` excluded.
-- [ ] `tools/check-battle-inspector.cjs`, `tools/check-campaign-menu.cjs`, new `tools/check-rally-specialists.cjs` (wired into `tools/dev.cjs`), `tools/check-rendering.cjs`, `tools/check-input.cjs`, `tools/check-recreation.cjs`, `tools/check-unit-demos.cjs`, `tools/check-project.cjs`, and full `node tools/dev.cjs test` pass (`exit 0`) with immutable original assets untouched.
+- [x] `src/rendering.js` (`drawSelection`) removes the `inputState.inspected` ring (`#6ee7ff` / `#ffaa44` / `#ff6e6e`) and floating `HP ` label pill, plus unused `inspectedLabel` / `inspectedMaxHp` helpers, while keeping normal green selection ellipses, commander ring, and red focus-attack ring identical to `tools/check-rendering.cjs` baseline.
+- [x] `index.html`, `style.css`, and `game.js` wrap `.battlefield` and `<aside class="inspector-dock">` in `.battle-stage` (side-by-side `minmax(0,1fr) 280px` at desktop width, collapsing cleanly at `<=1020px`), toggle `#unit-inspector-empty` alongside `#unit-inspector` in `updateCommandPanel()`, preserve all CSS invariants checked by `tools/check-campaign-menu.cjs`, and keep `tools/check-input.cjs` baseline parity intact.
+- [x] `index.html` groups `<select id="mission">` into 14 per-planet `<optgroup>`s; `src/campaign-menu.js` exposes `syncMissionSelect(missionId)` (safe no-op on mock `#mission` objects in VM tests) that scopes `#mission` to only the active planet's missions plus `__switch_planet__` (which opens Star-Map and restores the active mission value); `game.js` guards `__switch_planet__` and invokes `syncMissionSelect` in `originalBegin` and `loadCustomMission`.
+- [x] `src/campaign-menu.js` and `style.css` extract shared `buildDossierOverview()` used by both `renderPlanetHub()` and `renderMissionMenu()` so Allied Troopers (`.cm-allied-dossiers`) ALWAYS appear before Hostile Bugs (`.cm-enemy-dossiers`) across Star-Map, Planet Hub, and Mission Briefings, with tighter Planet Hub hero/track sizing so the dossier overview is readily visible.
+- [x] `src/input.js` (`assignRally`), `src/support-lifecycle.js` (`s.drops`), `src/rally.js` + `game.js` (`revision` / `navigationRevision`), and `navigation.js` (`field(goal)`) enable planet specialists and configured non-commando Air drops to rally reliably (including near walls/corners) while keeping `commando`, `commander`, `combat-drone`, and `convoy-crawler` excluded.
+- [x] `tools/check-battle-inspector.cjs`, `tools/check-campaign-menu.cjs`, new `tools/check-rally-specialists.cjs` (wired into `tools/dev.cjs`), `tools/check-rendering.cjs`, `tools/check-input.cjs`, `tools/check-recreation.cjs`, `tools/check-unit-demos.cjs`, `tools/check-project.cjs`, and full `node tools/dev.cjs test` pass (`exit 0`) with immutable original assets untouched.
 
 ## Scope and decisions
 
@@ -29,3 +29,4 @@
 - Exclusions: Never modify `assets/images/*`, `assets/maps/*`, `assets/original-*`, `assets/audio/catalog.json`, or `ORIGINAL_MUSIC` line-1 SHA256. Never modify `LifeOS`. Never mutate `s`, `api.state()`, or `#command-hint` tested by `tools/check-input.cjs`.
 
 ## Sessions
+- [2026-12-13 / 003](../journal/2026-12-13-003-battle-inspector-dock-planet-missions-dossier-order-and-rally.md)

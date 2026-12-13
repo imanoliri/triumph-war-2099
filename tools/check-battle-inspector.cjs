@@ -9,7 +9,7 @@ const commands = [];
 const patchedPrefix = fixturePrefix
   .replace(
     "const ctx=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});",
-    "const ctx=new Proxy({}, {get:(o,k)=>Object.hasOwn(o,k)?o[k]:(...args)=>commands.push([k,...args]),set:(o,k,v)=>(o[k]=v,true)});"
+    "const ctx=new Proxy({}, {get:(o,k)=>Object.hasOwn(o,k)?o[k]:(...args)=>commands.push([k,...args]),set:(o,k,v)=>(commands.push(['set',k,v]),o[k]=v,true)});"
   )
   .replace(
     'window.__fixture=()=>({state:s,',
@@ -30,8 +30,15 @@ const inspectorEl = {
   getAttribute(k) { return inspectorAttrs.get(k) ?? null; },
   removeAttribute(k) { inspectorAttrs.delete(k); }
 };
+const emptyEl = { hidden: false };
 const origQS = sandbox.document.querySelector;
-sandbox.document.querySelector = id => (id === '#unit-inspector' ? inspectorEl : origQS(id));
+sandbox.document.querySelector = id => (id === '#unit-inspector' ? inspectorEl : id === '#unit-inspector-empty' ? emptyEl : origQS(id));
+
+const html = fs.readFileSync('index.html', 'utf8');
+assert(html.includes('<div class="battle-stage">'), 'index.html wraps battlefield and inspector dock in .battle-stage');
+assert(html.includes('<aside class="inspector-dock"'), 'index.html defines .inspector-dock beside battlefield');
+assert(html.includes('id="unit-inspector-empty"'), 'index.html defines #unit-inspector-empty');
+assert(!html.split('<nav class="command-panel"')[1].split('</nav>')[0].includes('id="unit-inspector"'), 'index.html removes #unit-inspector from .command-panel');
 
 // Load campaign-menu-data.js just like index.html does so dossiers/portraits resolve.
 vm.runInContext(fs.readFileSync('src/campaign-menu-data.js', 'utf8'), sandbox);
@@ -56,10 +63,11 @@ function tickFrame() {
   sandbox.nextFrame(timestamp + 16);
 }
 
-// 1. Briefing hides inspector.
+// 1. Briefing hides inspector and shows empty prompt.
 api.loadCustomMission('custom-maritime-twin-basins-m3');
 tickFrame();
 assert.equal(inspectorEl.hidden, true, 'Inspector stays hidden during briefing');
+assert.equal(emptyEl.hidden, false, 'Empty prompt stays visible during briefing');
 
 // Enter playing mode (tactical pause).
 elements['#start'].onclick();
@@ -98,6 +106,7 @@ s.nests = [nest];
 clickCanvas(200, 200);
 assert.equal(f.inputState.inspected, soldier);
 assert.equal(inspectorEl.hidden, false);
+assert.equal(emptyEl.hidden, true);
 assert.equal(inspectorEl.getAttribute('data-kind'), 'ally');
 assert(inspectorEl.innerHTML.includes('Soldier'));
 assert(inspectorEl.innerHTML.includes('HP 1/1'));
@@ -162,15 +171,17 @@ assert.equal(inspectorEl.getAttribute('data-kind'), 'enemy');
 assert(inspectorEl.innerHTML.includes('Krate Nest'));
 assert(inspectorEl.innerHTML.includes('HP 30'));
 
-// Click empty ground -> clears inspected and hides #unit-inspector
+// Click empty ground -> clears inspected, hides #unit-inspector and shows empty prompt
 clickCanvas(900, 600);
 assert.equal(f.inputState.inspected, null);
 assert.equal(inspectorEl.hidden, true);
+assert.equal(emptyEl.hidden, false);
 
 // Multi-unit drag selection -> shows squad composition summary
 dragCanvas(180, 170, 340, 230);
 tickFrame();
 assert.equal(inspectorEl.hidden, false);
+assert.equal(emptyEl.hidden, true);
 assert(inspectorEl.innerHTML.includes('SQUAD (3):'), 'Multi-unit selection renders squad composition');
 assert(inspectorEl.innerHTML.includes('Soldier') && inspectorEl.innerHTML.includes('Shield Trooper') && inspectorEl.innerHTML.includes('Snow Sniper'));
 
@@ -180,21 +191,21 @@ assert.equal(f.inputState.inspected, cmd);
 clickCanvas(580, 260);
 assert.equal(f.inputState.inspected, siegeSpitter, 'Commander mode click on enemy inspects enemy');
 
-// draw() executes cleanly for friendly, enemy, boss, nest, and dead/removed targets.
-for (const [label, target, expectedColor] of [
-  ['friendly', shieldTrooper, '#6ee7ff'],
-  ['enemy', siegeSpitter, '#ff6e6e'],
-  ['boss', boss, '#ffaa44'],
-  ['nest', nest, '#ff6e6e']
+// draw() executes cleanly without drawing on-canvas inspection rings or floating HP labels.
+for (const [label, target] of [
+  ['friendly', shieldTrooper],
+  ['enemy', siegeSpitter],
+  ['boss', boss],
+  ['nest', nest]
 ]) {
   f.inputState.inspected = target;
   commands.length = 0;
   f.draw();
-  assert(commands.some(c => c[0] === 'fillText' && String(c[1]).includes('HP ')), 'drawSelection pill drawn for ' + label);
-  assert(commands.some(c => c[0] === 'arc'), 'drawSelection ring drawn for ' + label);
+  assert(!commands.some(c => c[0] === 'fillText' && String(c[1]).includes('HP ')), 'draw() must NOT draw floating HP label for ' + label);
+  assert(!commands.some(c => c[0] === 'set' && c[1] === 'strokeStyle' && ['#6ee7ff', '#ffaa44', '#ff6e6e'].includes(c[2])), 'draw() must NOT draw inspection ring for ' + label);
 }
 
-// Dead/removed inspected unit is skipped cleanly by draw() and hides inspector.
+// Dead/removed inspected unit is skipped cleanly by draw(), hides inspector, and shows empty prompt.
 boss.hp = 0;
 boss.alive = false;
 f.inputState.inspected = boss;
@@ -205,6 +216,7 @@ commands.length = 0;
 f.draw();
 tickFrame();
 assert.equal(inspectorEl.hidden, true, 'Dead inspected unit hides inspector');
+assert.equal(emptyEl.hidden, false, 'Dead inspected unit restores empty prompt');
 assert(!commands.some(c => c[0] === 'fillText' && String(c[1]).includes('ABYSSAL LEVIATHAN')), 'Dead inspected unit skips pill draw');
 
 // loadMission / reset clears inspected.
@@ -213,5 +225,6 @@ api.loadMission(1);
 assert.equal(sandbox.window.__fixture().inputState.inspected, null, 'loadMission resets inputState.inspected');
 tickFrame();
 assert.equal(inspectorEl.hidden, true, 'Briefing after loadMission keeps inspector hidden');
+assert.equal(emptyEl.hidden, false, 'Briefing after loadMission keeps empty prompt visible');
 
-console.log('Passed in-battle unit click inspector checks: friendly/specialist/commander/drone/bug/custom/boss/nest clicks, widened boss radius, empty ground clear, squad composition strip, commander-mode enemy inspect, draw() pill/ring clamping, dead target skip and mission reset.');
+console.log('Passed docked unit inspector checks: friendly/specialist/commander/drone/bug/custom/boss/nest clicks, widened boss radius, empty ground clear, empty-state toggle, squad composition strip, commander-mode enemy inspect, zero on-canvas ring/HP overlay, dead target skip and mission reset.');

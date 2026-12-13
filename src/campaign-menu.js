@@ -2,6 +2,7 @@
 // Concept A Orbital Sector Star-Map Landing Page, Planet Hubs & Per-Mission Main Menus.
 window.TriumphCampaignMenu = (() => {
   const STORAGE_KEY = 'triumph_completed_missions_v1';
+  let activeSyncMissionSelect = null;
   const CUSTOM_ENEMY_NAMES = Object.freeze({
     'brace-beetle': 'Brace Beetle (Frontal Shield)',
     'signal-moth': 'Signal Moth (Pack Coordinator)',
@@ -317,6 +318,39 @@ window.TriumphCampaignMenu = (() => {
       selectedMissionId: '0',
       hasDeployed: false
     };
+    let activeMissionId = String(missionSelect?.value && missionSelect.value !== '__switch_planet__' ? missionSelect.value : '0');
+
+    function syncMissionSelect(missionId) {
+      const id = String(missionId ?? activeMissionId ?? state.selectedMissionId ?? '0');
+      if (id === '__switch_planet__') return null;
+      const planet = data.getPlanetForMission(id);
+      activeMissionId = id;
+      if (openMenuBtn) {
+        openMenuBtn.title = `Open Planetary Star-Map & Mission Briefing (${planet.name})`;
+      }
+      if (missionSelect && typeof missionSelect.appendChild === 'function' && typeof document?.createElement === 'function') {
+        missionSelect.innerHTML = '';
+        const planetGroup = el('optgroup', {
+          label: `${planet.name} · ${planet.biomeLabel}`
+        }, planet.missions.map(mid => {
+          const theme = buildThemeForMission(mid);
+          const tag = theme.boss ? ' [Boss]' : theme.veterans?.length ? ' [Mk-II]' : '';
+          return el('option', {
+            value: String(mid),
+            text: `${theme.code}. ${theme.title}${tag}`,
+            selected: String(mid) === id
+          });
+        }));
+        const switchGroup = el('optgroup', { label: 'Switch planet' }, [
+          el('option', { value: '__switch_planet__', text: 'Change planet (Star-Map)…' })
+        ]);
+        missionSelect.appendChild(planetGroup);
+        missionSelect.appendChild(switchGroup);
+        missionSelect.value = id;
+      }
+      return planet;
+    }
+    activeSyncMissionSelect = syncMissionSelect;
 
     function markVictory(missionId) {
       if (!missionId && missionId !== 0) return;
@@ -565,6 +599,80 @@ window.TriumphCampaignMenu = (() => {
         : {});
     }
 
+    function buildDossierOverview({ scope, planet, troopers, coreTroopers, veterans, enemies, hasMissionSpecificEnemies, isCoreFallback }) {
+      const summaryBar = el('div', { className: 'cm-dossier-summary' }, [
+        el('span', {
+          className: 'cm-kv-label',
+          text: scope === 'planet' ? `${planet.name.toUpperCase()} FORCE & THREAT DOSSIER` : 'MISSION FORCE & THREAT DOSSIER'
+        }),
+        el('div', { className: 'cm-pill-row' }, [
+          el('span', { className: 'cm-pill cm-pill-accent', text: `ALLIED TROOPERS (${troopers.length})` }),
+          el('span', { className: 'cm-pill cm-pill-warn', text: `HOSTILE BUGS (${enemies.length})` })
+        ])
+      ]);
+
+      const alliedCards = troopers.map(t => {
+        const isVet = Boolean(scope === 'mission' && veterans?.has?.(t.id));
+        const badge = scope === 'planet'
+          ? (planet.id === 'khora-prime' ? 'SPECIALIST' : `NEW ON ${planet.name.toUpperCase()}`)
+          : isCoreFallback
+            ? 'CORE SQUAD'
+            : (planet.id === 'khora-prime' && !isVet ? 'NEW · DESERT' : `NEW · ${planet.name.toUpperCase()}`);
+        return buildTrooperCard(t, badge, isVet);
+      });
+
+      const alliedSection = el('section', {
+        className: 'cm-dossier-section cm-allied-dossiers',
+        style: `--mission-accent:${planet.accent}`
+      }, [
+        el('div', { className: 'cm-section-head' }, [
+          el('span', {
+            className: 'cm-kv-label',
+            text: scope === 'planet' ? 'ALLIED TROOPERS · PLANET SPECIALIST DOSSIERS' : 'ALLIED TROOPERS · MISSION SQUAD DOSSIERS'
+          }),
+          el('span', {
+            className: 'cm-muted',
+            text: scope === 'planet'
+              ? `${troopers.length} specialist${troopers.length === 1 ? '' : 's'} deployed`
+              : (isCoreFallback ? 'Standard colonial strike squad' : 'Active theater specialists & Mk-II loadout')
+          })
+        ]),
+        el('div', { className: 'cm-trooper-grid' }, alliedCards),
+        !isCoreFallback && coreTroopers?.length
+          ? buildCoreStrip(coreTroopers, scope === 'planet' ? 'SHARED FORCES' : 'SHARED FORCES IN MISSION')
+          : null
+      ]);
+
+      const enemySection = enemies?.length
+        ? el('section', {
+          className: 'cm-dossier-section cm-enemy-dossiers',
+          style: `--mission-accent:${planet.accent}`
+        }, [
+          el('div', { className: 'cm-section-head' }, [
+            el('span', {
+              className: 'cm-kv-label',
+              text: scope === 'planet'
+                ? 'HOSTILE BUGS ON THIS PLANET · FIELD DOSSIER'
+                : (hasMissionSpecificEnemies ? 'HOSTILE BUGS · NEW ENEMY TYPES' : 'HOSTILE BUGS · REGIONAL ENEMY TYPES')
+            }),
+            el('span', {
+              className: 'cm-muted',
+              text: scope === 'planet'
+                ? `${enemies.length} hostile bug type${enemies.length === 1 ? '' : 's'} tracked`
+                : `${enemies.length} ${hasMissionSpecificEnemies ? 'active' : 'regional'} hostile bug signature${enemies.length === 1 ? '' : 's'}`
+            })
+          ]),
+          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, enemies.map(e => buildEnemyCard(e)))
+        ])
+        : null;
+
+      return el('div', { className: 'cm-dossier-overview', style: `--mission-accent:${planet.accent}` }, [
+        summaryBar,
+        alliedSection,
+        enemySection
+      ]);
+    }
+
     function renderPlanetHub() {
       const planet = data.getPlanet(state.selectedPlanetId);
       if (!planet.missions.includes(state.selectedMissionId)) {
@@ -590,8 +698,7 @@ window.TriumphCampaignMenu = (() => {
             el('span', { className: 'cm-badge', text: `${planet.missions.length} OPERATIONS · ${done} CLEARED` })
           ])
         ]),
-        el('p', { className: 'cm-desc', text: planet.description }),
-        buildCoreStrip(planetTroopers.core, 'SHARED FORCES')
+        el('p', { className: 'cm-desc', text: planet.description })
       ]);
 
       const missionCards = planet.missions.map(mid => {
@@ -640,33 +747,22 @@ window.TriumphCampaignMenu = (() => {
         })
       ]);
 
-      const specialistBadge = planet.id === 'khora-prime' ? 'SPECIALIST' : `NEW ON ${planet.name.toUpperCase()}`;
-      const specialistSection = el('section', { className: 'cm-dossier-section', style: `--mission-accent:${planet.accent}` }, [
-        el('div', { className: 'cm-section-head' }, [
-          el('span', { className: 'cm-kv-label', text: 'PLANET SPECIALIST TROOPERS · FIELD DOSSIER' }),
-          el('span', { className: 'cm-muted', text: `${planetTroopers.specialists.length} specialist${planetTroopers.specialists.length === 1 ? '' : 's'} deployed` })
-        ]),
-        el('div', { className: 'cm-trooper-grid' }, planetTroopers.specialists.map(sp =>
-          buildTrooperCard(sp, specialistBadge, false)
-        ))
-      ]);
-
       const planetEnemies = data.getPlanetEnemies(planet.id);
-      const enemySection = planetEnemies.length
-        ? el('section', { className: 'cm-dossier-section cm-enemy-dossiers', style: `--mission-accent:${planet.accent}` }, [
-          el('div', { className: 'cm-section-head' }, [
-            el('span', { className: 'cm-kv-label', text: 'HOSTILE BUGS ON THIS PLANET · FIELD DOSSIER' }),
-            el('span', { className: 'cm-muted', text: `${planetEnemies.length} hostile bug type${planetEnemies.length === 1 ? '' : 's'} tracked` })
-          ]),
-          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, planetEnemies.map(e => buildEnemyCard(e)))
-        ])
-        : null;
+      const dossierOverview = buildDossierOverview({
+        scope: 'planet',
+        planet,
+        troopers: planetTroopers.specialists,
+        coreTroopers: planetTroopers.core,
+        veterans: null,
+        enemies: planetEnemies,
+        hasMissionSpecificEnemies: false,
+        isCoreFallback: false
+      });
 
       return el('div', { className: 'cm-frame' }, [
         header,
         el('div', { className: 'cm-hub-grid' }, [leftCol, rightCol]),
-        specialistSection,
-        enemySection,
+        dossierOverview,
         footer
       ]);
     }
@@ -753,36 +849,21 @@ window.TriumphCampaignMenu = (() => {
 
       const missionEnemies = data.getMissionEnemies(theme.id, { customMission: customResolved });
       const displayEnemies = missionEnemies.length ? missionEnemies : data.getPlanetEnemies(planet.id);
-      const enemyDossierSection = displayEnemies.length
-        ? el('section', { className: 'cm-dossier-section cm-enemy-dossiers' }, [
-          el('div', { className: 'cm-section-head' }, [
-            el('span', { className: 'cm-kv-label', text: missionEnemies.length ? 'HOSTILE BUG INTEL · NEW ENEMY TYPES' : 'PLANET HOSTILE BUG INTEL · REGIONAL ENEMY TYPES' }),
-            el('span', { className: 'cm-muted', text: `${displayEnemies.length} ${missionEnemies.length ? 'active' : 'regional'} hostile bug signature${displayEnemies.length === 1 ? '' : 's'}` })
-          ]),
-          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, displayEnemies.map(e => buildEnemyCard(e)))
-        ])
-        : null;
-
       const missionTroopers = data.getMissionTroopers(theme.id, {
         customMission: customResolved,
         difficulty: diff
       });
-      const activeList = missionTroopers.specialists.length ? missionTroopers.specialists : missionTroopers.core;
-      const dossierCards = activeList.map(t => {
-        const isVet = missionTroopers.veterans.has(t.id);
-        const badge = missionTroopers.specialists.length
-          ? (isVet ? `NEW · ${planet.name.toUpperCase()}` : planet.id === 'khora-prime' ? 'NEW · DESERT' : `NEW · ${planet.name.toUpperCase()}`)
-          : 'CORE SQUAD';
-        return buildTrooperCard(t, badge, isVet);
+      const isCoreFallback = !missionTroopers.specialists.length;
+      const dossierOverview = buildDossierOverview({
+        scope: 'mission',
+        planet,
+        troopers: isCoreFallback ? missionTroopers.core : missionTroopers.specialists,
+        coreTroopers: missionTroopers.core,
+        veterans: missionTroopers.veterans,
+        enemies: displayEnemies,
+        hasMissionSpecificEnemies: missionEnemies.length > 0,
+        isCoreFallback
       });
-      const missionDossierSection = el('section', { className: 'cm-dossier-section cm-mission-dossiers' }, [
-        el('div', { className: 'cm-section-head' }, [
-          el('span', { className: 'cm-kv-label', text: 'MISSION SQUAD & SPECIALIST DOSSIERS' }),
-          el('span', { className: 'cm-muted', text: missionTroopers.specialists.length ? 'Active theater specialists & Mk-II loadout' : 'Standard colonial strike squad' })
-        ]),
-        el('div', { className: 'cm-trooper-grid' }, dossierCards),
-        missionTroopers.specialists.length ? buildCoreStrip(missionTroopers.core, 'SHARED FORCES IN MISSION') : null
-      ]);
 
       const footer = el('footer', { className: 'cm-footer' }, [
         el('button', {
@@ -811,8 +892,7 @@ window.TriumphCampaignMenu = (() => {
         banner,
         el('div', { className: 'cm-mission-grid' }, [visualCard, intelCard]),
         fullBriefBox,
-        enemyDossierSection,
-        missionDossierSection,
+        dossierOverview,
         footer
       ]);
     }
@@ -864,6 +944,7 @@ window.TriumphCampaignMenu = (() => {
     function deploySelected() {
       window.TriumphUnitDemos?.unmountAll?.(shell);
       const id = String(state.selectedMissionId);
+      syncMissionSelect(id);
       if (missionSelect) missionSelect.value = id;
       if (window.TriumphCustomMissions?.get(id)) {
         window.triumph?.loadCustomMission(id);
@@ -938,6 +1019,17 @@ window.TriumphCampaignMenu = (() => {
       }, 600);
     }
 
+    missionSelect?.addEventListener?.('change', () => {
+      if (missionSelect.value === '__switch_planet__') {
+        missionSelect.value = activeMissionId;
+        openStarMap();
+        return;
+      }
+      syncMissionSelect(missionSelect.value);
+    });
+
+    syncMissionSelect(activeMissionId);
+
     if (!options.startHidden) {
       openStarMap();
     }
@@ -947,6 +1039,7 @@ window.TriumphCampaignMenu = (() => {
       openPlanet,
       openMissionMenu,
       deploySelected,
+      syncMissionSelect,
       close,
       markVictory,
       getState: () => ({ ...state, completed: [...completed], hidden: shell.hidden })
@@ -961,5 +1054,5 @@ window.TriumphCampaignMenu = (() => {
     }
   }
 
-  return Object.freeze({ init, renderRadarCanvas });
+  return Object.freeze({ init, renderRadarCanvas, syncMissionSelect: missionId => activeSyncMissionSelect?.(missionId) });
 })();

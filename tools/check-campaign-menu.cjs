@@ -20,6 +20,16 @@ assert.ok(
   html.indexOf('src/campaign-menu-data.js') < html.indexOf('src/campaign-menu.js'),
   'campaign-menu-data.js and campaign-menu.js load after game.js'
 );
+{
+  const missionSelectHtml = html.match(/<select id="mission"[^>]*>([\s\S]*?)<\/select>/)?.[1] || '';
+  const groups = [...missionSelectHtml.matchAll(/<optgroup label="([^"]+)">([\s\S]*?)<\/optgroup>/g)];
+  assert.equal(groups.length, 14, 'Static index.html #mission groups missions into 14 planet optgroups');
+  const staticValues = [];
+  for (const [, , body] of groups) {
+    for (const [, val] of body.matchAll(/<option value="([^"]+)">/g)) staticValues.push(val);
+  }
+  assert.equal(staticValues.length, 55, 'Static index.html #mission preserves all 55 mission options');
+}
 assert.ok(!/(?:^|\}|\s)section\s*\{/.test(css), 'style.css does not contain unscoped section{ rule');
 assert.ok(!/(?:^|\}|\s)section\s+span\s*\{/.test(css), 'style.css does not contain unscoped section span{ cascade leak');
 assert.ok(css.includes('main > section:not(.campaign-shell){'), 'style.css scopes footer toolbar section rule');
@@ -59,6 +69,8 @@ function makeElement(tag, initial = {}) {
     },
     setAttribute(k, v) {
       attrs.set(k, String(v));
+      if (k === 'value') this.value = String(v);
+      if (k === 'label') this.label = String(v);
       if (k === 'data-planet-id') this.datasetPlanetId = String(v);
       if (k === 'data-mission-id') this.datasetMissionId = String(v);
       if (k === 'data-action') this.datasetAction = String(v);
@@ -74,6 +86,9 @@ function makeElement(tag, initial = {}) {
       const list = listeners.get(type) || [];
       list.push(fn);
       listeners.set(type, list);
+    },
+    dispatchEvent(evt) {
+      for (const fn of listeners.get(evt?.type) || []) fn(evt);
     },
     click() {
       this.onclick?.();
@@ -340,6 +355,12 @@ assert.ok(starmapNewBadges.length >= 3, 'Star-Map Intel Panel renders NEW specia
 
 const enterBtn = findAll(shell, n => n.datasetAction === 'enter-planet')[0];
 assert.ok(enterBtn, 'Enter planet CTA rendered');
+{
+  const preOrder = findAll(shell, () => true);
+  const specIdx = preOrder.findIndex(n => (n.className || '').includes('cm-starmap-specialists'));
+  const enemyIdx = preOrder.findIndex(n => (n.className || '').includes('cm-starmap-enemies'));
+  assert.ok(specIdx >= 0 && enemyIdx > specIdx, 'Star-Map Intel Panel renders Allied Specialists before Hostile Bugs');
+}
 enterBtn.click();
 assert.equal(ctrl.getState().view, 'planet', 'Navigates to Khora Prime campaign hub');
 const demoApi = box.window.TriumphUnitDemos;
@@ -548,4 +569,74 @@ box.document.querySelector('#units-close').onclick();
   assert.equal(ctx2.sandbox.window.TriumphUnitDemos.activeCount(), 0, 'Closing #unit-guide unmounts active demo');
 }
 
-console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss + 35 trooper + 8 enemy PNGs, 55/55 per-mission themes, live radar & deployment transitions.');
+// 6. Verify unified Allied -> Hostile dossier order across Star-Map, Planet Hub, and Mission Briefings
+{
+  function assertAlliedBeforeHostile(label) {
+    const pre = findAll(shell, () => true);
+    const alliedSec = pre.findIndex(n => (n.className || '').includes('cm-allied-dossiers'));
+    const enemySec = pre.findIndex(n => (n.className || '').includes('cm-enemy-dossiers'));
+    const summaryIdx = pre.findIndex(n => (n.className || '').includes('cm-dossier-summary'));
+    const overviewIdx = pre.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
+    assert.ok(overviewIdx >= 0, `${label}: renders unified .cm-dossier-overview`);
+    assert.ok(summaryIdx > overviewIdx, `${label}: renders .cm-dossier-summary inside overview`);
+    assert.ok(alliedSec > summaryIdx, `${label}: renders .cm-allied-dossiers after summary`);
+    assert.ok(enemySec > alliedSec, `${label}: renders .cm-enemy-dossiers AFTER .cm-allied-dossiers`);
+    const trooperIndices = pre.map((n, i) => (n.getAttribute?.('data-trooper-id') ? i : -1)).filter(i => i >= 0);
+    const enemyIndices = pre.map((n, i) => (n.getAttribute?.('data-enemy-id') ? i : -1)).filter(i => i >= 0);
+    assert.ok(trooperIndices.length > 0 && enemyIndices.length > 0, `${label}: has both trooper and enemy dossier cards`);
+    assert.ok(Math.max(...trooperIndices) < Math.min(...enemyIndices), `${label}: ALL Allied Trooper cards precede ALL Hostile Bug cards`);
+  }
+
+  ctrl.openPlanet('khora-prime');
+  assertAlliedBeforeHostile('Planet Hub Khora Prime');
+  ctrl.openPlanet('snow');
+  assertAlliedBeforeHostile('Planet Hub Cryon');
+
+  for (const [mid, label] of [
+    ['0', 'Briefing Khora Prime M1'],
+    ['custom-snow-whiteout-signal', 'Briefing Cryon M1'],
+    ['custom-snow-ice-teeth-m3', 'Briefing Cryon M3 Boss'],
+    ['custom-floating-habitats-dock-chain-m2', 'Briefing Aetheris M2']
+  ]) {
+    ctrl.openMissionMenu(mid);
+    assertAlliedBeforeHostile(label);
+  }
+}
+
+// 7. Verify dynamic syncMissionSelect scopes #mission to active planet + __switch_planet__ and restores value on Star-Map switch
+{
+  const dynMissionSelect = makeElement('select', { value: '0' });
+  const prevQS = box.document.querySelector;
+  box.document.querySelector = id => (id === '#mission' ? dynMissionSelect : prevQS(id));
+  const dynCtrl = menuApi.init({ disablePolling: true, startHidden: true });
+
+  const initialGroups = dynMissionSelect.children.filter(c => c.tagName === 'OPTGROUP');
+  assert.equal(initialGroups.length, 2, 'Dynamic #mission has 2 optgroups (active planet + Switch planet)');
+  assert.equal(initialGroups[0].label, 'Khora Prime · Original Campaign + Desert');
+  const khoraOpts = initialGroups[0].children.map(o => o.value);
+  assert.deepEqual(khoraOpts, [...menuData.getPlanet('khora-prime').missions], 'Khora Prime #mission contains ONLY Khora Prime missions');
+  assert.equal(initialGroups[1].children[0].value, '__switch_planet__');
+  assert.equal(dynMissionSelect.value, '0');
+  assert.ok(openMenuBtn.title.includes('Khora Prime'), '#open-menu title includes active planet name');
+
+  // Switch to Cryon mission via loadCustomMission -> game.js triggers syncMissionSelect
+  box.window.triumph.loadCustomMission('custom-snow-ice-teeth-m3');
+  const cryonGroups = dynMissionSelect.children.filter(c => c.tagName === 'OPTGROUP');
+  assert.equal(cryonGroups.length, 2);
+  assert.equal(cryonGroups[0].label, 'Cryon · Snow');
+  assert.deepEqual(cryonGroups[0].children.map(o => o.value), [...menuData.getPlanet('snow').missions], 'Cryon #mission contains ONLY Cryon missions');
+  assert.equal(dynMissionSelect.value, 'custom-snow-ice-teeth-m3');
+  assert.ok(openMenuBtn.title.includes('Cryon'), '#open-menu title updates to Cryon');
+
+  // Selecting __switch_planet__ restores active mission value and opens Star-Map
+  shell.hidden = true;
+  dynMissionSelect.value = '__switch_planet__';
+  dynMissionSelect.dispatchEvent({ type: 'change', target: dynMissionSelect });
+  assert.equal(dynMissionSelect.value, 'custom-snow-ice-teeth-m3', 'Selecting __switch_planet__ restores active mission value');
+  assert.equal(shell.hidden, false, 'Selecting __switch_planet__ opens campaign shell');
+  assert.equal(dynCtrl.getState().view, 'starmap', 'Selecting __switch_planet__ opens Star-Map view');
+
+  box.document.querySelector = prevQS;
+}
+
+console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss + 35 trooper + 8 enemy PNGs, 55/55 per-mission themes, planet-scoped #mission selector, unified Allied->Hostile dossier order, live radar & deployment transitions.');
