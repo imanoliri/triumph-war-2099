@@ -2024,6 +2024,15 @@
         "reviewedImplementationCommit": "586419bc9c0d9a17e383fe81c48d776fe1f8f068",
         "squashCommit": "843759b17f029d53ca1841267d0d5be2d72b9507"
       }
+    },
+    {
+      "id": "TRI-119",
+      "title": "Dock unit inspector off-canvas, scope mission selector by planet, unify planet/briefing card order, and fix specialist reinforcement rallies",
+      "task": "docs/tasks/battle-inspector-dock-planet-missions-dossier-order-and-rally.md",
+      "status": "Ready",
+      "reason": "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13",
+      "questions": [],
+      "approval": "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13"
     }
   ],
   "events": [
@@ -7828,6 +7837,25 @@
         "fidelity-auditor",
         "843759b17f029d53ca1841267d0d5be2d72b9507",
         "586419bc9c0d9a17e383fe81c48d776fe1f8f068"
+      ]
+    },
+    {
+      "at": "2026-12-13T09:00:29.953Z",
+      "command": "create",
+      "ticket": "TRI-119",
+      "details": [
+        "battle-inspector-dock-planet-missions-dossier-order-and-rally",
+        "Dock unit inspector off-canvas, scope mission selector by planet, unify planet/briefing card order, and fix specialist reinforcement rallies",
+        "Remove on-canvas soldier overlay/blue ring, dock #unit-inspector beside battlefield, scope #mission to current planet, unify Allied Troopers -> Hostile Bugs dossier order across Planet Hub and Mission Briefings, and fix rally points for specialist & configured reinforcements"
+      ]
+    },
+    {
+      "at": "2026-12-13T09:00:49.918Z",
+      "command": "move",
+      "ticket": "TRI-119",
+      "details": [
+        "Ready",
+        "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13"
       ]
     }
   ]
