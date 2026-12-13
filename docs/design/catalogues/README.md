@@ -1,6 +1,6 @@
 # Reusable design catalogues
 
-Open [browsable catalogue](catalogue.html), or inspect [structured records](catalogue.json). This is a design library, independent of mission construction. It does not configure the runtime. Twelve generic layout IDs, 34 implemented human entries, one explicitly deferred Field Medic, rejected/historical alternatives, seven existing enemy roles, six proposed enemies and all 45 map alternatives remain editable and cross-linked.
+Open [browsable catalogue](catalogue.html), or inspect [structured records](catalogue.json). For the explicit 5-layer spatial archetype, interactive element, set-piece, mission loop, and non-tube art grammar catalogue (with the 13-planet overhaul matrix), see the [5-Layer Level Design Pattern Catalogue](../level-design-catalogue/README.md) ([interactive view](../level-design-catalogue/catalogue.html)). This is a design library, independent of mission construction. It does not configure the runtime. Twelve generic layout IDs, 34 implemented human entries, one explicitly deferred Field Medic, rejected/historical alternatives, seven existing enemy roles, six proposed enemies and all 45 map alternatives remain editable and cross-linked.
 
 ## Authoring and evidence
 

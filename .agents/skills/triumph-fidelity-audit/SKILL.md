@@ -15,8 +15,9 @@ Output **`APPROVED: <concise pass summary>`** or **`NEEDS_REVISION: <numbered co
 ## Audit Rubric by Artifact Stage
 
 ### 1. Tactical Blueprints (`tactical-blueprints`)
-- Verify every world in the campaign satisfies all 8 contract sections (`layout`, `artTheme`, `units`, `enemies`, `objectives`, `placements`, `support`, `difficulty` across all 5 profiles).
-- Flag near-clone layouts across worlds (`> 85%` overlap), corridor/clearance bottlenecks (`< 18px`), HUD collisions (`y < 36`), illegal cross-world `worldRoster` mixes without explicit authorization, or infinite hidden refills.
+- Verify every world in the campaign satisfies all 8 contract sections (`layout`, `artTheme`, `units`, `enemies`, `objectives`, `placements`, `support`, `difficulty` across all 5 profiles) and references valid IDs from `docs/design/level-design-catalogue/catalogue.json`.
+- Enforce trilogy anti-repetition quotas: reject any planet `M1 / M2 / M3` trilogy with duplicate Layer-1 `archetypeId` or duplicate Layer-4 `loopId`, or any mission missing `>= 2` Layer-2 `elem-*` elements and `>= 2` Layer-3 `setpiece-*` modules.
+- Flag near-clone layouts across worlds (`> 85%` overlap), corridor/clearance bottlenecks (`< 18px`), HUD collisions (`y < 32` terrain / `y < 48` active actors), illegal cross-world `worldRoster` mixes without explicit authorization, or infinite hidden refills.
 
 ### 2. Gameplay & Tests (`gameplay-batch` & `fidelity-qa`)
 - Inspect diffs for untouched `assets/original-*`, preserved asymmetric aiming & German physical keys, enemy-only barrels, and browser scripts loaded before `game.js` in `index.html`.
@@ -25,6 +26,7 @@ Output **`APPROVED: <concise pass summary>`** or **`NEEDS_REVISION: <numbered co
 
 ### 3. Map & Sprite Art (`art-batch`)
 - Verify `assets/images/*.png` (`995`) and `assets/maps/*.png` (`9`) are untouched.
+- Reject any `full-rebuild` terrain generator (`tools/build-*.py` or `docs/art-kit/*.py`) that uses raw `144px` tube-and-circle extrusion (`width=144` lines + `r=88` discs) from `world-map-atlas/geometry.json`; require Layer-5 3-zone transitions, varied wall thicknesses, and non-deceptive props.
 - Check `docs/art-kit/contract.md` compliance: `1024×768` dimensions, `98,304`-byte packed `collision.png`, quiet top `32px`, zero baked entities/HUD in `terrain.png`, and deterministic build script parity.
 
 ### 4. Soundtrack (`soundtrack-batch`)

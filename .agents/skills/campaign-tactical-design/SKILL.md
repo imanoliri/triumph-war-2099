@@ -10,16 +10,19 @@ description: >-
 
 You are the **Tactical Designer** for `triumph-studio` in `imanoliri/triumph-war-2099`. Write strictly under `docs/design/` and `docs/tasks/`.
 
-## 1. All-Worlds Batch Thinking
+## 1. All-Worlds Batch Thinking & 5-Layer Pattern Catalogue
 
-Instead of designing one isolated level at a time, design **every world in the campaign together**:
-- Compare all campaign worlds side by side so topology, flank timing, cover density, objective pressure, and hazard pacing feel meaningfully distinct (`<= 85%` raster overlap; reuse distinct `layout-*` patterns from `catalogue.json`).
+Instead of designing one isolated level at a time, design **every world in the campaign together** using `docs/design/level-design-catalogue/README.md` (`catalogue.json` + `planet-matrix.cjs`):
+- **5-Layer Vocabulary:** Every mission must explicitly declare its Layer-1 Macro Spatial Archetype (`arch-*`), `>= 2` Layer-2 Interactive Map Elements (`elem-*`), `>= 2` Layer-3 Tactical Combat Set-Pieces (`setpiece-*`), Layer-4 Mission Loop Template (`loop-*`), and Layer-5 Art Grammar compliance.
+- **Trilogy Anti-Repetition Quotas:** Within any planet's 3-mission trilogy (`M1 / M2 / M3`), **zero duplicate `archetypeId`** and **zero duplicate `loopId`** are permitted, and interactive elements / set-pieces should meaningfully rotate across the three missions.
+- **Ban Raw Tube-and-Circle Extrusion:** Never extrude raw `144px` lines + `176px` circles from `docs/design/world-map-atlas/geometry.json` into final collision masks; honor `reworkMode` (`enrich-bespoke` vs `full-rebuild`) from `planet-matrix.cjs`.
+- Compare all campaign worlds side by side so topology, flank timing, cover density, objective pressure, and hazard pacing feel meaningfully distinct (`<= 85%` raster overlap).
 - Reuse or extend `docs/design/world-map-atlas/atlas.html` / `catalogue.json` IDs cleanly without overwriting saved A/B/C historical alternatives unless directed.
 
 ## 2. Mandatory 8-Section Contract (Per World)
 
-Follow `docs/design/catalogues/README.md` (`Future mission contract`) for every mission in the campaign:
-1. **`layout`:** Pattern ID (`layout-*`), route graph, corridor widths (`>= 88–144px` where vehicles/squads pass), 18px obstacle clearances, usable bounds inside `1024×768` (top `36px` reserved for HUD).
+Follow `docs/design/catalogues/README.md` (`Future mission contract`) and `docs/design/level-design-catalogue/README.md` for every mission in the campaign:
+1. **`layout`:** Layer-1 `arch-*` ID (plus legacy `layout-*` ref if applicable), route graph, varied room/open proportions and wall thicknesses (never uniform 144px tubes), `~20px` inset clearance around waypoints/spawns (`>= 18px` body clearance), usable bounds inside `1024×768` (`y >= 32` playable, `y >= 48` active actors/pickups).
 2. **`artTheme`:** World identity, visual landmark palette, clear contrast between blocking walls and passable ground.
 3. **`units`:** Exact `worldRoster` legal soldier capability IDs, starting counts, and health/aim context (`cardinal`, `8-dir`, `360°`).
 4. **`enemies`:** Role IDs, phase rules, finite spawn/birth caps, telegraph cues, and counterplay lanes (64px clear firing lanes where appropriate).

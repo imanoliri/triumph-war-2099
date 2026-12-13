@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triumph 5-Layer Level Design Pattern Catalogue</title>
+<style>
+  html{color-scheme:dark;scroll-behavior:auto}
+  body{margin:0;background:#0e1720;color:#e1e8ee;font:15px/1.55 system-ui,-apple-system,sans-serif}
+  header,main{max-width:1280px;margin:auto;padding:24px}
+  header{border-bottom:1px solid #2b4557}
+  h1{font-size:32px;line-height:1.15;margin:6px 0 10px}
+  h2{margin:40px 0 12px;color:#aee0dd;border-bottom:1px solid #223847;padding-bottom:6px}
+  h3{margin:0 0 8px;color:#f3f7fa}
+  a{color:#8fd5ed;text-decoration:none}
+  a:hover{text-decoration:underline}
+  nav{display:flex;gap:14px;flex-wrap:wrap;position:sticky;top:0;background:#0e1720;padding:12px 24px;z-index:2;border-bottom:1px solid #2b4557}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  input[type="search"]{width:min(460px,100%);font:inherit;background:#192c3b;color:#fff;border:1px solid #53a2be;border-radius:6px;padding:10px 12px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filter-btn{background:#162735;color:#cde4ee;border:1px solid #355469;border-radius:6px;padding:7px 11px;cursor:pointer;font:13px/1.2 system-ui}
+  .filter-btn.active{background:#24485d;border-color:#78d2e8;color:#fff;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  article{background:#15232f;border:1px solid #2e4a5d;border-radius:10px;padding:18px;scroll-margin-top:70px}
+  .id{font-family:monospace;font-size:12px;color:#8cc0c9;margin:2px 0 6px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-family:monospace;margin-right:6px;background:#203647;color:#f6cd90}
+  .tag.impl{background:#1b3b34;color:#7be382}
+  .tag.plan{background:#3a2847;color:#d6a7ff}
+  .tag.rebuild{background:#3d2522;color:#ff9e85}
+  .tag.bespoke{background:#1c3b47;color:#7edcf6}
+  .svg-box{margin:10px 0;background:#0d1720;border:1px solid #284152;border-radius:6px;overflow:hidden}
+  .svg-box svg{display:block;width:100%;height:auto}
+  .scroll{overflow:auto;border:1px solid #2e4a5d;border-radius:8px}
+  table{border-collapse:collapse;width:100%;min-width:980px;font-size:13px}
+  th,td{border:1px solid #284152;padding:9px 10px;text-align:left;vertical-align:top}
+  th{background:#1b2e3d;color:#aee0dd;position:sticky;top:0}
+  tr:nth-child(even) td{background:#121f2a}
+  .hidden{display:none!important}
+  ul{margin:6px 0;padding-left:20px}
+  .summary-bar{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#9fc2cf}
+</style>
+</head>
+<body>
+<header>
+  <p class="tag">TRI-121 · 5-Layer Level Design Pattern Catalogue · Zero Runtime Changes</p>
+  <h1>5-Layer Level Design Architecture</h1>
+  <p>Explicit spatial archetypes, interactive map elements, combat set-pieces, mission loops, and non-tube environmental art grammar. Every 3-mission planet trilogy enforces zero duplicate macro archetypes and zero duplicate mission loops.</p>
+  <div class="summary-bar" id="summary-bar"></div>
+  <div class="controls">
+    <input id="search" type="search" aria-label="Search patterns, elements, set-pieces, loops, worlds or IDs" placeholder="Filter by world, mission ID, element ID (e.g. elem-telepad), archetype, or rule...">
+    <div class="filters" id="layer-filters">
+      <button type="button" class="filter-btn active" data-layer="all">All Layers</button>
+      <button type="button" class="filter-btn" data-layer="layer-1-archetype">L1 Archetypes</button>
+      <button type="button" class="filter-btn" data-layer="layer-2-element">L2 Elements</button>
+      <button type="button" class="filter-btn" data-layer="layer-3-setpiece">L3 Set-Pieces</button>
+      <button type="button" class="filter-btn" data-layer="layer-4-loop">L4 Loops</button>
+      <button type="button" class="filter-btn" data-layer="layer-5-art-grammar">L5 Art Grammar</button>
+      <button type="button" class="filter-btn" data-layer="planet-matrix">13-Planet Matrix</button>
+    </div>
+  </div>
+</header>
+<nav>
+  <a href="#layer-1">L1: 10 Archetypes</a>
+  <a href="#layer-2">L2: 13 Elements</a>
+  <a href="#layer-3">L3: 12 Set-Pieces</a>
+  <a href="#layer-4">L4: 9 Loops</a>
+  <a href="#layer-5">L5: Art Grammar</a>
+  <a href="#matrix">13-Planet Overhaul Matrix</a>
+  <a href="README.md">Contract README</a>
+  <a href="catalogue.json">catalogue.json</a>
+  <a href="../catalogues/catalogue.html">Legacy TRI-096 Catalogue</a>
+</nav>
+<main>
+  <section id="layer-1" data-section-layer="layer-1-archetype">
+    <h2>Layer 1 — 10 Macro Spatial Archetypes</h2>
+    <p>Distinct macro topologies with explicit room/open ratios, varied wall thicknesses, 3-zone progression, and 240&times;160 schematics.</p>
+    <div class="grid" id="archetype-cards"></div>
+  </section>
+
+  <section id="layer-2" data-section-layer="layer-2-element">
+    <h2>Layer 2 — 13 Interactive Map Elements</h2>
+    <p>10 implemented engine elements with exact recovered object IDs + 3 planned TRI-122 mechanics (<code>elem-laser-gate</code>, <code>elem-telepad</code>, <code>elem-floor-hazard</code>).</p>
+    <div class="grid" id="element-cards"></div>
+  </section>
+
+  <section id="layer-3" data-section-layer="layer-3-setpiece">
+    <h2>Layer 3 — 12 Tactical Combat Set-Pieces</h2>
+    <p>Reusable encounter modules pairing interactive elements, specialist roster synergies, and concrete anti-failure checks.</p>
+    <div class="grid" id="setpiece-cards"></div>
+  </section>
+
+  <section id="layer-4" data-section-layer="layer-4-loop">
+    <h2>Layer 4 — 9 Mission Loop Templates</h2>
+    <p>Pacing beats and objective structures mapped cleanly to <code>src/custom-missions.js</code> victory/defeat rules.</p>
+    <div class="grid" id="loop-cards"></div>
+  </section>
+
+  <section id="layer-5" data-section-layer="layer-5-art-grammar">
+    <h2>Layer 5 — Environmental Storytelling &amp; Art Grammar</h2>
+    <p>Hard art-direction rules banning uniform 144px tube-and-circle extrusion while preserving 1024&times;768 HUD exclusion and 98,304-byte collision parity.</p>
+    <div class="grid" id="grammar-cards"></div>
+  </section>
+
+  <section id="matrix" data-section-layer="planet-matrix">
+    <h2>13-Planet Overhaul Matrix (40 Missions)</h2>
+    <p>Covers all 13 expedition worlds &times; M1/M2/M3 (39) plus Desert <code>custom-desert-beneath-dunes</code>. Zero duplicate archetype or loop inside any planet trilogy.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Planet</th>
+            <th>Slot</th>
+            <th>Mission ID / Terrain ID</th>
+            <th>Rework Mode</th>
+            <th>Archetype (L1)</th>
+            <th>Loop (L4)</th>
+            <th>Elements (L2)</th>
+            <th>Set-Pieces (L3)</th>
+            <th>Tactical Overhaul Notes</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const data = /*CATALOGUE_DATA*/;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allItems = [
+  ...data.archetypes,
+  ...data.elements,
+  ...data.setPieces,
+  ...data.loops,
+  ...data.artGrammar.rules
+];
+const itemMap = new Map(allItems.map(item => [item.id, item]));
+const link = id => {
+  const item = itemMap.get(id);
+  return `<a href="#${esc(id)}" title="${esc(id)}">${esc(item ? item.name : id)}</a>`;
+};
+const links = ids => (ids || []).map(link).join(', ');
+const field = (label, val) => val ? `<p><strong>${esc(label)}:</strong> ${esc(val)}</p>` : '';
+
+document.getElementById('summary-bar').innerHTML = [
+  `L1 Archetypes: <strong>${data.archetypes.length}</strong>`,
+  `L2 Elements: <strong>${data.elements.length}</strong>`,
+  `L3 Set-Pieces: <strong>${data.setPieces.length}</strong>`,
+  `L4 Loops: <strong>${data.loops.length}</strong>`,
+  `L5 Grammar Rules: <strong>${data.artGrammar.rules.length}</strong>`,
+  `Matrix Missions: <strong>${data.planetMatrix.length}</strong>`
+].map(s => `<span>${s}</span>`).join('');
+
+document.getElementById('archetype-cards').innerHTML = data.archetypes.map(a =>
+  `<article id="${esc(a.id)}" data-layer="${esc(a.layer)}">` +
+  `<h3>${esc(a.name)}</h3><p class="id">${esc(a.id)}</p>` +
+  `<div class="svg-box">${a.svg}</div>` +
+  field('Inspiration', a.inspiration) +
+  field('Room / Open Proportions', a.roomOpenProportions) +
+  field('Wall Thickness Rules', a.wallThicknessRules) +
+  field('Multi-Zone Progression', a.multiZoneProgression) +
+  field('Anti-Pattern Notes', a.antiPatternNotes) +
+  `</article>`
+).join('');
+
+document.getElementById('element-cards').innerHTML = data.elements.map(e =>
+  `<article id="${esc(e.id)}" data-layer="${esc(e.layer)}">` +
+  `<h3>${esc(e.name)}</h3><p class="id">${esc(e.id)}</p>` +
+  `<p><span class="tag ${e.status === 'implemented-engine' ? 'impl' : 'plan'}">${esc(e.status)}</span>` +
+  (e.objectIds.length ? `<span class="tag">Object IDs: ${esc(e.objectIds.join(', '))}</span>` : `<span class="tag">Custom TRI-122</span>`) +
+  `</p>` +
+  (e.additionalObjectIds?.length ? field('Related Object IDs', e.additionalObjectIds.join(', ')) : '') +
+  (e.linkedTerminalIds?.length ? field('Linked Terminals', e.linkedTerminalIds.join(', ')) : '') +
+  field('Clearance Rules', e.clearanceRules) +
+  field('Tactical Counterplay', e.tacticalCounterplay) +
+  `</article>`
+).join('');
+
+document.getElementById('setpiece-cards').innerHTML = data.setPieces.map(sp =>
+  `<article id="${esc(sp.id)}" data-layer="${esc(sp.layer)}" data-ids="${esc([sp.id, ...(sp.requiredElements || [])].join(' '))}">` +
+  `<h3>${esc(sp.name)}</h3><p class="id">${esc(sp.id)}</p>` +
+  `<div class="svg-box">${sp.svg}</div>` +
+  `<p><strong>Required Elements:</strong> ${links(sp.requiredElements)}</p>` +
+  field('Roster Synergies', sp.rosterSynergies) +
+  field('Failure Modes', sp.failureModes) +
+  `</article>`
+).join('');
+
+document.getElementById('loop-cards').innerHTML = data.loops.map(l =>
+  `<article id="${esc(l.id)}" data-layer="${esc(l.layer)}" data-ids="${esc([l.id, ...(l.recommendedArchetypes || [])].join(' '))}">` +
+  `<h3>${esc(l.name)}</h3><p class="id">${esc(l.id)}</p>` +
+  `<p><strong>Pacing Beats:</strong></p><ul>${l.pacingBeats.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` +
+  field('Objective Structure', l.objectiveStructure) +
+  `<p><strong>Recommended Archetypes:</strong> ${links(l.recommendedArchetypes)}</p>` +
+  field('Anti-Repetition Note', l.antiRepetitionNote) +
+  `</article>`
+).join('');
+
+document.getElementById('grammar-cards').innerHTML = data.artGrammar.rules.map(r =>
+  `<article id="${esc(r.id)}" data-layer="layer-5-art-grammar" data-ids="${esc(r.id)}">` +
+  `<h3>${esc(r.name)}</h3><p class="id">${esc(r.id)}</p>` +
+  field('Rule', r.rule) +
+  field('Rationale', r.rationale) +
+  `</article>`
+).join('');
+
+document.getElementById('matrix-rows').innerHTML = data.planetMatrix.map(row =>
+  `<tr data-planet="${esc(row.planetId)}" data-mode="${esc(row.reworkMode)}" data-ids="${esc([row.missionId, row.terrainId, row.archetypeId, row.loopId, ...row.interactiveElements, ...row.setPieces].join(' '))}">` +
+  `<td><strong>${esc(row.planetName)}</strong><br><span class="id">${esc(row.planetId)}</span></td>` +
+  `<td><strong>${esc(row.slot)}</strong></td>` +
+  `<td><code>${esc(row.missionId)}</code><br><small>terrain: <code>${esc(row.terrainId)}</code></small></td>` +
+  `<td><span class="tag ${row.reworkMode === 'enrich-bespoke' ? 'bespoke' : 'rebuild'}">${esc(row.reworkMode)}</span></td>` +
+  `<td>${link(row.archetypeId)}</td>` +
+  `<td>${link(row.loopId)}</td>` +
+  `<td>${links(row.interactiveElements)}</td>` +
+  `<td>${links(row.setPieces)}</td>` +
+  `<td>${esc(row.tacticalNotes)}</td>` +
+  `</tr>`
+).join('');
+
+let activeLayer = 'all';
+const matchesQuery = (el, q) => {
+  if (!q) return true;
+  const text = (el.textContent + ' ' + (el.getAttribute('data-ids') || '') + ' ' + (el.id || '')).toLowerCase();
+  return text.includes(q);
+};
+const applyFilter = () => {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  document.querySelectorAll('section[data-section-layer]').forEach(sec => {
+    const layer = sec.getAttribute('data-section-layer');
+    sec.classList.toggle('hidden', activeLayer !== 'all' && activeLayer !== layer);
+  });
+  document.querySelectorAll('article[data-layer]').forEach(card => {
+    card.classList.toggle('hidden', !matchesQuery(card, q));
+  });
+  document.querySelectorAll('#matrix-rows tr').forEach(tr => {
+    tr.classList.toggle('hidden', !matchesQuery(tr, q));
+  });
+};
+
+document.getElementById('search').oninput = applyFilter;
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    activeLayer = btn.getAttribute('data-layer');
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    applyFilter();
+  };
+});
+</script>
+</body>
+</html>
