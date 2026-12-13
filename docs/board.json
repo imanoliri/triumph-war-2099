@@ -2056,6 +2056,15 @@
         "reviewedImplementationCommit": "c54f939bc0a327179fd710770a94be6230c8d394",
         "squashCommit": "b719761777ddc8abad612aaeb692bb400a46a259"
       }
+    },
+    {
+      "id": "TRI-121",
+      "title": "Level Design Pattern Catalogue",
+      "task": "docs/tasks/level-design-pattern-catalogue.md",
+      "status": "Ready",
+      "reason": "User approved 5-layer level design pattern catalogue and pilot rollout on 2026-12-13",
+      "questions": [],
+      "approval": "User approved 5-layer level design pattern catalogue and pilot rollout on 2026-12-13"
     }
   ],
   "events": [
@@ -7958,6 +7967,25 @@
         "c:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099",
         "b719761777ddc8abad612aaeb692bb400a46a259",
         "c54f939bc0a327179fd710770a94be6230c8d394"
+      ]
+    },
+    {
+      "at": "2026-12-13T17:55:46.956Z",
+      "command": "create",
+      "ticket": "TRI-121",
+      "details": [
+        "level-design-pattern-catalogue",
+        "Level Design Pattern Catalogue",
+        "Explicit 5-layer level design pattern catalogue, 13-planet overhaul matrix, and Triumph Studio skill/doc updates pass checks"
+      ]
+    },
+    {
+      "at": "2026-12-13T17:56:00.840Z",
+      "command": "move",
+      "ticket": "TRI-121",
+      "details": [
+        "Ready",
+        "User approved 5-layer level design pattern catalogue and pilot rollout on 2026-12-13"
       ]
     }
   ]
