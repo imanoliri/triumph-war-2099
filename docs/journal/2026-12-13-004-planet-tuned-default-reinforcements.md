@@ -4,7 +4,7 @@
 - Date: 2026-12-13 (Europe/Berlin); session 004 across all features that day
 - Branch: `feature/planet-tuned-default-reinforcements`
 - Starting commit: `928fdf47f17f54ac0d448a21906881a6f9d0b9ba`
-- Status: ready for review
+- Status: done (squash-merged into `main` at `b719761777ddc8abad612aaeb692bb400a46a259`)
 
 ## Starting context
 
@@ -51,4 +51,4 @@
 
 ## Next action / handoff
 
-- Director review and squash-merge of `feature/planet-tuned-default-reinforcements` into `main` (ticket `TRI-120`).
+- Integrated onto `main` at squash commit `b719761777ddc8abad612aaeb692bb400a46a259` (from worker commit `c54f939bc0a327179fd710770a94be6230c8d394`), rebuilt `dist/TriumphWar2099.exe` (`38,181,888` bytes, `--self-check` `files=1397 sprites=995 maps=9 customTerrains=44 src=39`), and verified targeted suites + `dev.cjs check` + `check-windows-exe` on `main`. Ready for player playtesting in `dist/TriumphWar2099.exe` or `node serve.cjs`.

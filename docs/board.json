@@ -2045,16 +2045,17 @@
       "id": "TRI-120",
       "title": "Tune default ground and air reinforcements to each planet's specialist roster",
       "task": "docs/tasks/planet-tuned-default-reinforcements.md",
-      "status": "Review",
-      "reason": "Worker commit c54f939bc0a327179fd710770a94be6230c8d394; full dev.cjs test exit 0; awaiting audit and squash-merge",
+      "status": "Done",
+      "reason": "Acceptance reviewed; worker dev.cjs test exit 0, main targeted checks, EXE rebuild & --self-check passed; live browser UI/playtest unverified",
       "questions": [],
       "approval": "User requested planet-tuned default reinforcements with special soldiers deployed and pushed on 2026-12-13",
-      "worker": {
-        "id": "150f16a4-26ba-423d-bfc3-ced1d8d3cd38",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-120",
-        "branch": "feature/planet-tuned-default-reinforcements"
-      },
-      "branch": "feature/planet-tuned-default-reinforcements"
+      "branch": "feature/planet-tuned-default-reinforcements",
+      "completion": {
+        "evidence": "Acceptance reviewed; worker dev.cjs test exit 0, main targeted checks, EXE rebuild & --self-check passed; live browser UI/playtest unverified",
+        "reviewer": "c:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099",
+        "reviewedImplementationCommit": "c54f939bc0a327179fd710770a94be6230c8d394",
+        "squashCommit": "b719761777ddc8abad612aaeb692bb400a46a259"
+      }
     }
   ],
   "events": [
@@ -7945,6 +7946,18 @@
       "details": [
         "Review",
         "Worker commit c54f939bc0a327179fd710770a94be6230c8d394; full dev.cjs test exit 0; awaiting audit and squash-merge"
+      ]
+    },
+    {
+      "at": "2026-12-13T10:25:16.528Z",
+      "command": "move",
+      "ticket": "TRI-120",
+      "details": [
+        "Done",
+        "Acceptance reviewed; worker dev.cjs test exit 0, main targeted checks, EXE rebuild & --self-check passed; live browser UI/playtest unverified",
+        "c:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099",
+        "b719761777ddc8abad612aaeb692bb400a46a259",
+        "c54f939bc0a327179fd710770a94be6230c8d394"
       ]
     }
   ]
