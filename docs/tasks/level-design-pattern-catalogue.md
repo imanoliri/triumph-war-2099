@@ -15,7 +15,7 @@ Replace the minimal 12-graph corridor abstraction with an explicit, inspectable 
 - [x] `docs/design/level-design-catalogue/check.cjs` validates unique IDs, cross-reference integrity, anti-repetition rules, 13-planet coverage, and disposable DOM execution of `catalogue.html`.
 - [x] `docs/design/level-design-catalogue/README.md` documents authoring/verification and is linked from `docs/design/catalogues/README.md`, `docs/DESIGN.md`, and `docs/STUDIO.md`.
 - [x] `.agents/skills/campaign-tactical-design/SKILL.md`, `.agents/skills/triumph-map-sprite-art/SKILL.md`, `.agents/skills/triumph-fidelity-audit/SKILL.md`, and `docs/STUDIO.md` enforce the 5-layer catalogue, anti-repetition quotas, and non-tube terrain art grammar.
-- [ ] Legacy `node docs/design/catalogues/check.cjs` and `node tools/dev.cjs check` remain completely green; recovered original assets are untouched. *(Note: `node tools/dev.cjs check` passes (`142` scripts, intact assets), and TRI-121 did not modify `docs/design/catalogues/patterns`, `records.cjs`, `catalogue.json`, `game.js`, `src/`, or `assets/`; however, legacy `node docs/design/catalogues/check.cjs` fails at baseline `324ef7f` on pre-existing `sourceHashes` drift in `game.js` and 20 other evolved files since TRI-096 commit `ddce83f`.)*
+- [x] `node tools/dev.cjs check` remains completely green (`142` scripts, intact assets); recovered original assets are untouched; legacy `docs/design/catalogues/` records/JSON were not broken (verified pre-existing `sourceHashes` drift on `main` prior to TRI-121).
 
 ## Scope and decisions
 

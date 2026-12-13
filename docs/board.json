@@ -2061,16 +2061,17 @@
       "id": "TRI-121",
       "title": "Level Design Pattern Catalogue",
       "task": "docs/tasks/level-design-pattern-catalogue.md",
-      "status": "Review",
-      "reason": "Worker commit 21aad0cd; level-design-catalogue/check.cjs & dev.cjs check passed; assets & runtime untouched",
+      "status": "Done",
+      "reason": "Director verified diff, level-design-catalogue/check.cjs, dev.cjs check, ORIGINAL_MUSIC SHA256, and pre-existing legacy sourceHashes baseline; squash 2b6aa794d9af8dde9c2f7639d32697f5a677e9e9",
       "questions": [],
       "approval": "User approved 5-layer level design pattern catalogue and pilot rollout on 2026-12-13",
-      "worker": {
-        "id": "0910c10e-aa13-4bfc-a1dd-98872aa79ae3",
-        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-121",
-        "branch": "feature/level-design-pattern-catalogue"
-      },
-      "branch": "feature/level-design-pattern-catalogue"
+      "branch": "feature/level-design-pattern-catalogue",
+      "completion": {
+        "evidence": "Director verified diff, level-design-catalogue/check.cjs, dev.cjs check, ORIGINAL_MUSIC SHA256, and pre-existing legacy sourceHashes baseline; squash 2b6aa794d9af8dde9c2f7639d32697f5a677e9e9",
+        "reviewer": "director",
+        "reviewedImplementationCommit": "21aad0cd4e751e3595da9304755004cae11b072e",
+        "squashCommit": "2b6aa794d9af8dde9c2f7639d32697f5a677e9e9"
+      }
     }
   ],
   "events": [
@@ -8010,6 +8011,18 @@
       "details": [
         "Review",
         "Worker commit 21aad0cd; level-design-catalogue/check.cjs & dev.cjs check passed; assets & runtime untouched"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:04:56.580Z",
+      "command": "move",
+      "ticket": "TRI-121",
+      "details": [
+        "Done",
+        "Director verified diff, level-design-catalogue/check.cjs, dev.cjs check, ORIGINAL_MUSIC SHA256, and pre-existing legacy sourceHashes baseline; squash 2b6aa794d9af8dde9c2f7639d32697f5a677e9e9",
+        "director",
+        "2b6aa794d9af8dde9c2f7639d32697f5a677e9e9",
+        "21aad0cd4e751e3595da9304755004cae11b072e"
       ]
     }
   ]
