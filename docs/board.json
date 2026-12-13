@@ -2093,10 +2093,17 @@
       "id": "TRI-123",
       "title": "Pilot Snow Planet Trilogy Overhaul",
       "task": "docs/tasks/pilot-snow-trilogy-overhaul.md",
-      "status": "Ready",
-      "reason": "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13",
+      "status": "Done",
+      "reason": "Director verified diff, fidelity-auditor APPROVED, check-wave1-terrains (8/8 SHA256), check-pilot-snow-trilogy, check-rendering, ORIGINAL_MUSIC SHA256, and full dev.cjs test; squash 0921db05fc5281f7785397fe2631b9ae2b225be4",
       "questions": [],
-      "approval": "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13"
+      "approval": "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13",
+      "branch": "feature/pilot-snow-trilogy-overhaul",
+      "completion": {
+        "evidence": "Director verified diff, fidelity-auditor APPROVED, check-wave1-terrains (8/8 SHA256), check-pilot-snow-trilogy, check-rendering, ORIGINAL_MUSIC SHA256, and full dev.cjs test; squash 0921db05fc5281f7785397fe2631b9ae2b225be4",
+        "reviewer": "director",
+        "reviewedImplementationCommit": "7a8b04ff06c6b444eef206f0275ddad6308a82c1",
+        "squashCommit": "0921db05fc5281f7785397fe2631b9ae2b225be4"
+      }
     }
   ],
   "events": [
@@ -8116,6 +8123,36 @@
       "details": [
         "Ready",
         "User approved pilot Snow trilogy overhaul using TRI-121 catalogue and TRI-122 interactive toolkit on 2026-12-13"
+      ]
+    },
+    {
+      "at": "2026-12-13T18:46:02.334Z",
+      "command": "dispatch",
+      "ticket": "TRI-123",
+      "details": [
+        "../triumph-war-2099-tri-123",
+        "eb5261ce-23ae-45be-a037-2cc9eb10dba7"
+      ]
+    },
+    {
+      "at": "2026-12-13T19:20:51.486Z",
+      "command": "move",
+      "ticket": "TRI-123",
+      "details": [
+        "Review",
+        "Worker commit 7a8b04ff; fidelity-auditor APPROVED; director checks and worker full dev.cjs test passed"
+      ]
+    },
+    {
+      "at": "2026-12-13T19:20:52.767Z",
+      "command": "move",
+      "ticket": "TRI-123",
+      "details": [
+        "Done",
+        "Director verified diff, fidelity-auditor APPROVED, check-wave1-terrains (8/8 SHA256), check-pilot-snow-trilogy, check-rendering, ORIGINAL_MUSIC SHA256, and full dev.cjs test; squash 0921db05fc5281f7785397fe2631b9ae2b225be4",
+        "director",
+        "0921db05fc5281f7785397fe2631b9ae2b225be4",
+        "7a8b04ff06c6b444eef206f0275ddad6308a82c1"
       ]
     }
   ]
