@@ -5,11 +5,11 @@ window.TriumphAirlessMoonTroopers=(()=>{
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const living=u=>u&&u.alive&&u.hp>0;
  function initialize(u){if(u.type==='heavy-trooper'){u.hp=rules.heavyHP;u.maxHp=rules.heavyHP;}}
- function attach(u,s,{unit,blocked}){
+ function attach(u,s,{unit,blocked,line=window.TriumphNavigation?.line}){
   if(u.type!=='drone-operator'||u.droneInitialized||!living(u))return;
   u.droneInitialized=true;
   // Same legal landing point is a safe fallback in narrow corridors; no flight/teleport.
-  const point=[{x:u.x-16,y:u.y},{x:u.x,y:u.y+16},{x:u.x,y:u.y}].find(p=>p.x>=12&&p.x<=1012&&p.y>=38&&p.y<=752&&!blocked(p.x,p.y))||u;
+  const point=[{x:u.x-16,y:u.y},{x:u.x+16,y:u.y},{x:u.x,y:u.y+16},{x:u.x,y:u.y-16},{x:u.x,y:u.y}].find(p=>p.x>=12&&p.x<=1012&&p.y>=38&&p.y<=752&&!blocked(p.x,p.y)&&(!line||line(u,p,blocked)))||u;
   const d=unit(point.x,point.y,'human','combat-drone');Object.assign(d,{hp:rules.droneHP,maxHp:rules.droneHP,grenades:0,object:52});Object.defineProperty(d,'operator',{value:u});Object.defineProperty(u,'drone',{value:d});s.humans.push(d);
  }
  function cleanup(u){if(u.type==='drone-operator'&&u.drone){u.drone.alive=false;u.drone.hp=0;u.drone.focusTarget=null;u.drone.attackMove=null;}if(u.type==='combat-drone'){u.alive=false;u.hp=0;}}

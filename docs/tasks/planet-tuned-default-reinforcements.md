@@ -1,7 +1,7 @@
 # Tune default ground and air reinforcements to each planet's specialist roster
 
 - Ticket: TRI-120; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/planet-tuned-default-reinforcements`
 
 ## Goal and user-visible outcome
 
@@ -11,9 +11,9 @@
 
 ## Acceptance criteria
 
-- [ ] `src/support-lifecycle.js` adds `defaultPlanetComposition(type)`, updates `composition(type)` to fall back to `defaultPlanetComposition(type)` without mutating `s.reinforcementCompositions` until Save, and updates `reinforce(type, option)` with strict precedence (`configured || explicitOption || customSupportPayload || planetDefault || null`) and `usesCompositionSlots = Boolean(configured || planetDefault)`.
-- [ ] Original Missions 1–9 keep `payload: null` (`soldier` / `commando`), `custom-flash-silent-return` keeps `air` defaulting to `commando`, and every custom planet mission across all 14 worlds spawns all specialists from its planet roster on unconfigured `reinforce('troops')` (promoting Mk-II specialists on M2/M3 and obeying `reinforcementCapSlot` caps).
-- [ ] `tools/check-custom-support.cjs` (Dunes `maxAliens = 1` cap check) and `tools/check-reinforcement-menu.cjs` (Original 1–9 default parity, all 14 custom planet pre-selections, unconfigured specialist carrier delivery + Mk-II promotion, and `custom-flash-silent-return` air isolation) pass, alongside `tools/check-rally-specialists.cjs`, `tools/check-recreation.cjs`, `tools/check-input.cjs`, and full `node tools/dev.cjs test` (`exit 0`) with immutable original assets untouched.
+- [x] `src/support-lifecycle.js` adds `defaultPlanetComposition(type)`, updates `composition(type)` to fall back to `defaultPlanetComposition(type)` without mutating `s.reinforcementCompositions` until Save, and updates `reinforce(type, option)` with strict precedence (`configured || explicitOption || customSupportPayload || planetDefault || null`) and `usesCompositionSlots = Boolean(configured || planetDefault)`.
+- [x] Original Missions 1–9 keep `payload: null` (`soldier` / `commando`), `custom-flash-silent-return` keeps `air` defaulting to `commando`, and every custom planet mission across all 14 worlds spawns all specialists from its planet roster on unconfigured `reinforce('troops')` (promoting Mk-II specialists on M2/M3 and obeying `reinforcementCapSlot` caps).
+- [x] `tools/check-custom-support.cjs` (Dunes `maxAliens = 1` cap check) and `tools/check-reinforcement-menu.cjs` (Original 1–9 default parity, all 14 custom planet pre-selections, unconfigured specialist carrier delivery + Mk-II promotion, and `custom-flash-silent-return` air isolation) pass, alongside `tools/check-rally-specialists.cjs`, `tools/check-recreation.cjs`, `tools/check-input.cjs`, and full `node tools/dev.cjs test` (`exit 0`) with immutable original assets untouched.
 
 ## Scope and decisions
 
@@ -22,3 +22,4 @@
 - Exclusions: Never modify `assets/images/*`, `assets/maps/*`, `assets/original-*`, `assets/audio/catalog.json`, or `ORIGINAL_MUSIC` line-1 SHA256. Never modify `LifeOS` or Original Missions 1–9 reinforcement behavior.
 
 ## Sessions
+- [2026-12-13 / 004](../journal/2026-12-13-004-planet-tuned-default-reinforcements.md)

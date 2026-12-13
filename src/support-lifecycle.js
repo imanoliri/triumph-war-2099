@@ -3,7 +3,23 @@
 window.TriumphSupportLifecycle={create({getState,original,W,H,random:rnd,paths,navigation,blocked,staticBlocked,unit,initializeTroop,infantryType,assignRally,sound,burst,dist,kill,damage,fire,emitAcousticEvent}){
 const troopNames={'mine-layer':'Mine-layer',breacher:'Breacher','incendiary-trooper':'Incendiary Trooper','recovery-trooper':'Recovery Trooper','mobile-skirmisher':'Mobile Skirmisher','platform-defender':'Platform Defender','heavy-trooper':'Heavy Trooper','drone-operator':'Drone Operator',tracker:'Tracker','chemical-trooper':'Chemical Trooper','demolition-trooper':'Demolition Trooper','cooling-trooper':'Cooling Trooper',soldier:'Infantry',commando:'Commando','snow-sniper':'Snow sniper','winter-gunner':'Winter Gunner','shield-trooper':'Shield Trooper','laser-cannon':'Laser Cannon',suppressor:'Suppressor',grenadier:'Grenadier','corner-ambusher':'Corner Ambusher',recon:'Recon','field-medic':'Field Medic','flamethrower-trooper':'Flamethrower Trooper','jetpack-infantry':'Jetpack Infantry','heavy-riveter':'Heavy Riveter','arc-technician':'Arc Technician','weapon-specialist':'Weapon Specialist','bounty-hunter':'Bounty Hunter','rider-scout':'Rider scout','dune-guard':'Dune guard','field-mechanic':'Field mechanic'};
 function compositionRoster(){const m=getState().customMission;const base=m?.worldRoster||['soldier','commando'];const extra=Array.isArray(m?.extraRoster)?m.extraRoster:[];return [...new Set([...base,...extra])].filter(type=>troopNames[type]);}
-function composition(type){const s=getState(),roster=compositionRoster(),fallback=roster.includes(type==='air'?'commando':'soldier')?(type==='air'?'commando':'soldier'):roster[0];return [...(s.reinforcementCompositions?.[type]||Array(5).fill(fallback))];}
+function defaultPlanetComposition(type){
+ const s=getState(),roster=compositionRoster(),fallback=roster.includes(type==='air'?'commando':'soldier')?(type==='air'?'commando':'soldier'):roster[0];
+ if(!s.customMission||(type==='air'&&s.customMission.id==='custom-flash-silent-return'))return Array(5).fill(fallback);
+ const specialists=roster.filter(t=>!['soldier','commando'].includes(t));
+ if(!specialists.length)return Array(5).fill(fallback);
+ const slots=[];
+ for(const sp of specialists)if(slots.length<5)slots.push(sp);
+ if(type==='air'){
+  if(roster.includes('commando')&&slots.length<5)slots.push('commando');
+  for(let i=0;slots.length<5;i++)slots.push(specialists[i%specialists.length]);
+ }else{
+  for(let i=0;slots.length<4;i++)slots.push(specialists[i%specialists.length]);
+  if(slots.length<5)slots.push(roster.includes('soldier')?'soldier':specialists[slots.length%specialists.length]);
+ }
+ return slots;
+}
+function composition(type){return [...(getState().reinforcementCompositions?.[type]||defaultPlanetComposition(type))];}
 function setComposition(type,payload){const roster=compositionRoster();if(!['troops','air'].includes(type)||!Array.isArray(payload)||payload.length!==5||!payload.every(t=>roster.includes(t)))return false;getState().reinforcementCompositions[type]=[...payload];return true;}
 function randomDirection(object){const mask=original.objects[object]?.movement?.direction>>>0,dirs=[];for(let i=0;i<32;i++)if(mask&(1<<i))dirs.push(i);return -(dirs[Math.floor(rnd()*dirs.length)]||0)*Math.PI/16;}
 function supportPosition(create){const s=getState();const helper=s.supportHelpers[create.parent];const pad=s.telepads[Math.floor(rnd()*s.telepads.length)];return {x:(helper?.x??pad?.x??W/2)+create.x,y:(helper?.y??pad?.y??H/2)+create.y};}
@@ -17,13 +33,16 @@ function reinforcementStatus(type){const s=getState();const item={troops:'Ground
  return infantryCall&&countTroops()+reservedTroops()>=s.rules.maxAliens?{rule:null,reason:'TROOPS FULL · WAIT FOR SPACE'}:{rule,reason:null};}
 function reinforcementRule(type){return reinforcementStatus(type).rule;}
 function reinforce(type,option){const s=getState();const rule=reinforcementRule(type);if(!rule)return false;for(const sample of rule.sounds)sound(sample,.55);
-const customSupportPayload=s.customMission?.support?.find(item=>item.type===type&&item.payload)?.payload;
 const configured=['troops','air'].includes(type)?s.reinforcementCompositions?.[type]:null;
-const payload=configured|| (Array.isArray(option)?option:(option?.payload||customSupportPayload||null));
+const explicitOption=Array.isArray(option)?option:(option?.payload||null);
+const customSupportPayload=s.customMission?.support?.find(item=>item.type===type&&item.payload)?.payload||null;
+const planetDefault=(!configured&&!explicitOption&&!customSupportPayload&&['troops','air'].includes(type)&&s.customMission&&!(type==='air'&&s.customMission.id==='custom-flash-silent-return')&&compositionRoster().some(t=>!['soldier','commando'].includes(t)))?defaultPlanetComposition(type):null;
+const payload=configured||explicitOption||customSupportPayload||planetDefault||null;
 const payloadCopy=payload?(Array.isArray(payload)?[...payload]:[payload]):null;
+const usesCompositionSlots=Boolean(configured||planetDefault);
 let troopIndex=0;
-for(const create of rule.creates){const pos=supportPosition(create);if(create.name==='Troop'){const troopType=payloadCopy&&payloadCopy.length>0?payloadCopy[configured?troopIndex++%payloadCopy.length:0]:(type==='air'?'commando':'soldier');addTroop(create.object,pos.x,pos.y,troopType,['troops','tank','blitz'].includes(type),!!configured);continue;}if(create.name==='Tank'||create.name==='ground bot'){const u=unit(pos.x,pos.y,'human',create.name==='Tank'?'tank':'robot');u.object=create.object;u.hp=create.name==='ground bot'?7:8;Object.assign(u,groundArrival(pos.x,pos.y));s.humans.push(u);if(['troops','tank','blitz'].includes(type))assignRally(u);if(create.name==='ground bot')sound(49,.45);continue;}if(create.name==='player SPAWN shield'){burst(pos.x,pos.y,24,'#86ccff');continue;}
-const kind=create.name==='Troop Carrier'?'carrier':create.name==='Air Support'?'air':create.name==='zipline creator'?'infiltration':null;if(kind){const r={...pos,object:create.object,kind,rallyEligible:['troops','tank','blitz'].includes(type),age:0,nextDrop:Math.ceil(s.t+1e-6),fireCool:0,grenadeCool:0,angle:randomDirection(create.object),path:paths.path(create.object,pos.x,pos.y),entered:false,payload:payloadCopy?[...payloadCopy]:null,...(configured?{compositionSlot:true,...(type==='air'?{repeatPayload:true}:{})}:{}),dropIndex:0};if(kind==='air'&&!flightEntersMap(r,r.angle))r.angle=Math.atan2(H/2-r.y,W/2-r.x);s.reinforcements.push(r);if(kind==='carrier')sound(18,.4);}}
+for(const create of rule.creates){const pos=supportPosition(create);if(create.name==='Troop'){const troopType=payloadCopy&&payloadCopy.length>0?payloadCopy[usesCompositionSlots?troopIndex++%payloadCopy.length:0]:(type==='air'?'commando':'soldier');addTroop(create.object,pos.x,pos.y,troopType,['troops','tank','blitz'].includes(type),usesCompositionSlots);continue;}if(create.name==='Tank'||create.name==='ground bot'){const u=unit(pos.x,pos.y,'human',create.name==='Tank'?'tank':'robot');u.object=create.object;u.hp=create.name==='ground bot'?7:8;Object.assign(u,groundArrival(pos.x,pos.y));s.humans.push(u);if(['troops','tank','blitz'].includes(type))assignRally(u);if(create.name==='ground bot')sound(49,.45);continue;}if(create.name==='player SPAWN shield'){burst(pos.x,pos.y,24,'#86ccff');continue;}
+const kind=create.name==='Troop Carrier'?'carrier':create.name==='Air Support'?'air':create.name==='zipline creator'?'infiltration':null;if(kind){const r={...pos,object:create.object,kind,rallyEligible:['troops','tank','blitz'].includes(type),age:0,nextDrop:Math.ceil(s.t+1e-6),fireCool:0,grenadeCool:0,angle:randomDirection(create.object),path:paths.path(create.object,pos.x,pos.y),entered:false,payload:payloadCopy?[...payloadCopy]:null,...(usesCompositionSlots?{compositionSlot:true,...(type==='air'?{repeatPayload:true}:{})}:{}),dropIndex:0};if(kind==='air'&&!flightEntersMap(r,r.angle))r.angle=Math.atan2(H/2-r.y,W/2-r.x);s.reinforcements.push(r);if(kind==='carrier')sound(18,.4);}}
 return true;}
 function supportDrop(r,kind){const s=getState();const object=kind==='zipline'?389:109,metadata=Object.values(original.objects[object].animations[0])[0];let troopType='commando';if(r.payload){if(!r.repeatPayload&&r.dropIndex>=r.payload.length)return;troopType=r.payload[r.dropIndex++%r.payload.length];}s.drops.push({x:r.x,y:r.y,object,angle:r.angle,age:0,frames:metadata.frames.length,duration:metadata.frames.length/Math.max(1,metadata.speed/2),zipline:kind==='zipline',thrown:false,troopType,...(r.compositionSlot?{compositionSlot:true}:{})});}
 function supportExplosion(x,y,owner=0){const s=getState();burst(x,y,45);sound(23,.35);for(const a of s.aliens)if(a.alive&&dist(a,{x,y})<65)damage(a,12,owner);for(const n of s.nests)if(n.hp>0&&dist(n,{x,y})<70){n.hp-=2;if(emitAcousticEvent)emitAcousticEvent({x:n.x,y:n.y},280);}if(emitAcousticEvent)emitAcousticEvent({x,y},280);}
@@ -41,5 +60,5 @@ function hasRespawnSupport(){const s=getState();return s.humans.some(u=>u.alive&
 function respawnCommander(u){const s=getState();const origin=u.spawn||{x:90,y:260+u.id*35},p=navigation?.destination(origin,origin,blocked)||origin;u.alive=true;u.hp=1;u.x=p.x;u.y=p.y;u.weapon=0;u.weaponTime=0;u.selecting=false;u.external=null;u.ai=null;u.patrol=null;u.cool=.25;u.shieldUntil=s.t+.6;u.respawn=0;burst(u.x,u.y,24,'#bbdd99');}
 function initialize(s,support){s.reinforcementCompositions={troops:null,air:null};s.reinforcements=[];s.drops=[];s.support=support;s.supportHelpers={};s.telepads=s.support.telepads.filter(i=>i.x>0&&i.x<W&&i.y>35&&i.y<H);for(const h of s.support.helpers)s.supportHelpers[h.object]={...h,path:paths.path(h.object,h.x,h.y),angle:randomDirection(h.object)};s.padClock=0;}
 function stepReturn(u,dt){u.respawn=Math.max(0,(u.respawn??10)-dt);if(u.respawn<=0&&hasRespawnSupport())respawnCommander(u);}
-return {compositionRoster,composition,setComposition,troopNames,initialize,stepReturn,groundArrival,flightEntersMap,addTroop,reinforcementStatus,reinforcementRule,reinforce,supportExplosion,updateSupport,hasRespawnSupport,respawnCommander};
+return {compositionRoster,defaultPlanetComposition,composition,setComposition,troopNames,initialize,stepReturn,groundArrival,flightEntersMap,addTroop,reinforcementStatus,reinforcementRule,reinforce,supportExplosion,updateSupport,hasRespawnSupport,respawnCommander};
 }};
