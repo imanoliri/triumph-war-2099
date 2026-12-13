@@ -2045,8 +2045,8 @@
       "id": "TRI-120",
       "title": "Tune default ground and air reinforcements to each planet's specialist roster",
       "task": "docs/tasks/planet-tuned-default-reinforcements.md",
-      "status": "In progress",
-      "reason": "Dispatched approved ticket",
+      "status": "Review",
+      "reason": "Worker commit c54f939bc0a327179fd710770a94be6230c8d394; full dev.cjs test exit 0; awaiting audit and squash-merge",
       "questions": [],
       "approval": "User requested planet-tuned default reinforcements with special soldiers deployed and pushed on 2026-12-13",
       "worker": {
@@ -7936,6 +7936,15 @@
       "details": [
         "../triumph-war-2099-tri-120",
         "150f16a4-26ba-423d-bfc3-ced1d8d3cd38"
+      ]
+    },
+    {
+      "at": "2026-12-13T10:18:19.232Z",
+      "command": "move",
+      "ticket": "TRI-120",
+      "details": [
+        "Review",
+        "Worker commit c54f939bc0a327179fd710770a94be6230c8d394; full dev.cjs test exit 0; awaiting audit and squash-merge"
       ]
     }
   ]
