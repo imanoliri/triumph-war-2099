@@ -8,7 +8,7 @@ const b=JSON.parse(fs.readFileSync('docs/design/relay-breaker-maps/proposals.jso
 assert.equal(s.terrainId,'switchback-mesa');assert.equal(s.originalMap.index,7);
 assert.equal(s.mask.length,98304);assert.notEqual(Buffer.from(s.mask).toString('base64'),s.originalMap.mask);
 assert.equal(s.props.length+s.doors.length+s.cannons.length,0);
-const points=[...b.starts.commanders,...b.starts.soldiers,...b.bugs,...b.nests,[580,180],[580,580],...b.relays,...b.support,b.plasma];
+const points=[...b.starts.commanders,...b.starts.soldiers.slice(2),b.starts.soldiers[0],b.starts.soldiers[1],...b.bugs,...b.nests,[580,180],[580,580],...b.relays,...b.support,b.plasma];
 assert.equal(points.length,27);
 const actual=[...s.humans,...s.aliens,...s.nests,...s.terminals,...s.pickups].map(p=>[p.x,p.y]);
 assert.deepEqual(JSON.parse(JSON.stringify(actual)),points);

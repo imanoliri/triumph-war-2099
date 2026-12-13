@@ -331,6 +331,10 @@ assert.deepEqual(
 );
 const orbImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
 assert.ok(orbImgs.length >= 3, 'Star-Map Intel Panel renders painted trooper portrait thumbnails');
+const orbEnemyImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/enemies\/.+\.png$/.test(n.getAttribute('src') || ''));
+assert.deepEqual(orbEnemyImgs.map(i => i.getAttribute('src')).sort(), ['assets/menu/enemies/desert-worm.png', 'assets/menu/enemies/redbug.png'], 'Star-Map Intel Panel renders painted enemy bug thumbnails');
+const orbEnemyThumbs = findAll(shell, n => (n.className || '').includes('cm-thumb-card-enemy'));
+assert.equal(orbEnemyThumbs.length, 2, 'Star-Map Intel Panel renders .cm-thumb-card-enemy cards');
 const starmapNewBadges = findAll(shell, n => n.className === 'cm-new-badge' && /NEW/.test(n.textContent || ''));
 assert.ok(starmapNewBadges.length >= 3, 'Star-Map Intel Panel renders NEW specialist badges');
 
@@ -343,33 +347,31 @@ assert.ok(demoApi, 'TriumphUnitDemos loaded in campaign menu fixture');
 const khoraHubDemos = findAll(shell, n => n.tagName === 'CANVAS' && (n.className || '').includes('cm-demo-canvas'));
 assert.deepEqual(
   khoraHubDemos.map(c => c.getAttribute('data-demo-unit')).sort(),
-  ['dune-guard', 'field-mechanic', 'rider-scout'],
-  'Khora Prime Planet Hub mounts live combat demos for all specialist cards'
+  ['desert-worm', 'dune-guard', 'field-mechanic', 'redbug', 'rider-scout'],
+  'Khora Prime Planet Hub mounts live combat demos for all specialist and enemy cards'
 );
-assert.equal(demoApi.activeCount(), 3, 'activeCount rises for Planet Hub specialist demos');
+assert.equal(demoApi.activeCount(), 5, 'activeCount rises for Planet Hub specialist + enemy demos');
 const coreMiniBtns = findAll(shell, n => (n.className || '').includes('cm-core-mini'));
 assert.ok(coreMiniBtns.length >= 4, 'Shared Forces strip renders clickable buttons');
 coreMiniBtns[0].click();
-assert.equal(demoApi.activeCount(), 4, 'Clicking Shared Forces unit mounts inline preview demo');
+assert.equal(demoApi.activeCount(), 6, 'Clicking Shared Forces unit mounts inline preview demo');
 coreMiniBtns[0].click();
-assert.equal(demoApi.activeCount(), 3, 'Clicking same Shared Forces unit again collapses inline demo');
-const enemyMiniBtns = findAll(shell, n => (n.className || '').includes('cm-enemy-mini'));
-assert.ok(enemyMiniBtns.length >= 2, 'Hostile Signatures strip renders clickable buttons');
-enemyMiniBtns[0].click();
-assert.equal(demoApi.activeCount(), 4, 'Clicking Hostile Signature mounts inline preview demo');
-enemyMiniBtns[0].click();
-assert.equal(demoApi.activeCount(), 3, 'Clicking same Hostile Signature again collapses inline demo');
+assert.equal(demoApi.activeCount(), 5, 'Clicking same Shared Forces unit again collapses inline demo');
+const khoraHubEnemyCards = findAll(shell, n => (n.className || '').includes('cm-enemy-card'));
+assert.equal(khoraHubEnemyCards.length, 2, 'Khora Prime Planet Hub renders full .cm-enemy-card cards');
 const khoraHubImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
 assert.ok(khoraHubImgs.length >= 8, 'Khora Prime Planet Hub renders specialist + shared force trooper portraits');
 const khoraHubEnemyImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/enemies\/.+\.png$/.test(n.getAttribute('src') || ''));
-assert.deepEqual(khoraHubEnemyImgs.map(i => i.getAttribute('src')).sort(), ['assets/menu/enemies/desert-worm.png', 'assets/menu/enemies/redbug.png'], 'Khora Prime Planet Hub renders HOSTILE SIGNATURES enemy portraits');
+assert.deepEqual(khoraHubEnemyImgs.map(i => i.getAttribute('src')).sort(), ['assets/menu/enemies/desert-worm.png', 'assets/menu/enemies/redbug.png'], 'Khora Prime Planet Hub renders full enemy card portraits');
 
-// Verify non-Khora planet hub shows NEW ON <PLANET> specialist badges, Mk-II callouts & HOSTILE SIGNATURES
+// Verify non-Khora planet hub shows NEW ON <PLANET> specialist badges, Mk-II callouts & full enemy cards
 ctrl.openPlanet('snow');
 const snowHubImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/troopers\/.+\.png$/.test(n.getAttribute('src') || ''));
 assert.ok(snowHubImgs.length >= 4, 'Cryon Planet Hub renders painted trooper portraits');
+const snowHubEnemyCards = findAll(shell, n => (n.className || '').includes('cm-enemy-card'));
+assert.deepEqual(snowHubEnemyCards.map(c => c.getAttribute('data-enemy-id')).sort(), ['brace-beetle', 'brood-courier'], 'Cryon Planet Hub mounts full .cm-enemy-card cards');
 const snowHubEnemyImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/enemies\/.+\.png$/.test(n.getAttribute('src') || ''));
-assert.deepEqual(snowHubEnemyImgs.map(i => i.getAttribute('src')).sort(), ['assets/menu/enemies/brace-beetle.png', 'assets/menu/enemies/brood-courier.png'], 'Cryon Planet Hub renders HOSTILE SIGNATURES enemy portraits');
+assert.deepEqual(snowHubEnemyImgs.map(i => i.getAttribute('src')).sort(), ['assets/menu/enemies/brace-beetle.png', 'assets/menu/enemies/brood-courier.png'], 'Cryon Planet Hub renders full enemy card portraits');
 const snowNewBadges = findAll(shell, n => n.className === 'cm-new-badge' && n.textContent === 'NEW ON CRYON');
 assert.equal(snowNewBadges.length, 2, 'Cryon Planet Hub renders NEW ON CRYON specialist badges');
 ctrl.openPlanet('khora-prime');
@@ -424,6 +426,36 @@ assert.deepEqual(floatM2EnemyImgs.map(i => i.getAttribute('src')).sort(), ['asse
 ctrl.openMissionMenu('custom-desert-beneath-dunes');
 const dunesEnemyImgs = findAll(shell, n => n.tagName === 'IMG' && /^assets\/menu\/enemies\/.+\.png$/.test(n.getAttribute('src') || ''));
 assert.deepEqual(dunesEnemyImgs.map(i => i.getAttribute('src')), ['assets/menu/enemies/desert-worm.png'], 'Beneath the Dunes Mission Briefing renders desert-worm portrait');
+
+// Verify M1 Mission Briefings render full .cm-enemy-card cards via planet fallback without altering getMissionEnemies()
+for (const m1Check of [
+  { id: 'custom-snow-whiteout-signal', expected: ['brace-beetle', 'brood-courier'] },
+  { id: 'custom-volcanic-forge-strike', expected: ['brace-beetle', 'siege-spitter'] },
+  { id: 'custom-jungle-canopy-recon', expected: ['signal-moth', 'tether-hunter'] }
+]) {
+  assert.equal(menuData.getMissionEnemies(m1Check.id).length, 0, `${m1Check.id} keeps getMissionEnemies() empty`);
+  ctrl.openMissionMenu(m1Check.id);
+  const fallbackEnemyCards = findAll(shell, n => (n.className || '').includes('cm-enemy-card'));
+  assert.deepEqual(fallbackEnemyCards.map(c => c.getAttribute('data-enemy-id')).sort(), m1Check.expected, `${m1Check.id} Mission Briefing renders planet fallback enemy cards`);
+}
+
+// Verify every non-stealth custom mission on every planet deploys all specialists in PLANETS[].roster
+for (const planet of menuData.PLANETS) {
+  const expectedSpecs = menuData.getPlanetTroopers(planet.id).specialists.map(sp => sp.id);
+  for (const mid of planet.missions) {
+    if (mid === 'custom-flash-silent-return' || /^\d+$/.test(mid)) continue;
+    for (const diff of ['veryeasy', 'easy', 'normal', 'hard', 'veryhard']) {
+      box.document.querySelector('#difficulty').value = diff;
+      box.window.triumph.loadCustomMission(mid);
+      const s = box.window.__fixture().state;
+      for (const specId of expectedSpecs) {
+        assert.ok(s.humans.some(u => u.type === specId), `${planet.id} ${mid} (${diff}) deploys specialist ${specId}`);
+      }
+    }
+  }
+}
+box.document.querySelector('#difficulty').value = 'normal';
+
 ctrl.openMissionMenu('custom-snow-ice-teeth-m3');
 const deployBossBtn = findAll(shell, n => n.datasetAction === 'deploy-mission')[0];
 deployBossBtn.click();

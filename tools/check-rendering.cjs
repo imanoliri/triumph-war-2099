@@ -11,7 +11,7 @@ fixture=replaceOnce(fixture,'window.__fixture=()=>({state:s,','window.__fixture=
 function load(old){return new Function('require','module','__dirname','baseline',fixture+'\nreturn {sandbox,handlers,elements,commands};')(require,{},__dirname,old?baseline:null);}
 function capture(box,setup){const b=box.sandbox,f=b.window.__fixture();setup?.(f,box);box.commands.length=0;f.draw();return JSON.parse(JSON.stringify(box.commands));}
 let total=0;
-for(const mission of [1,3,7,'custom-rocks-relay','custom-desert-beneath-dunes']){
+for(const mission of [1,3,7,'custom-flash-silent-return','custom-desert-beneath-dunes']){
  const boxes=[load(true),load(false)];for(const box of boxes){const api=box.sandbox.window.triumph;typeof mission==='number'?api.loadMission(mission):api.loadCustomMission(mission);}
  for(const mode of ['briefing','tactical','playing','victory','defeat']){
   const results=boxes.map(box=>capture(box,(f,{elements:e})=>{f.state.t=2.35;if(mode==='tactical'){f.state.mode='playing';if(!box.sandbox.window.triumph.state().paused)e['#pause'].onclick();}else{f.state.mode=mode;if(mode==='playing'&&box.sandbox.window.triumph.state().paused)e['#pause'].onclick();}}));assert.deepEqual(results[1],results[0],mission+' '+mode);assert(results[0].some(c=>c[1]==='drawImage'),'Images drawn');assert(results[0].some(c=>c[1]==='fillText'),'HUD drawn');total++;

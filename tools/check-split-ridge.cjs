@@ -8,7 +8,7 @@ const a=JSON.parse(fs.readFileSync('docs/design/relay-breaker-maps/proposals.jso
 assert.equal(s.terrainId,'split-ridge');assert.equal(s.originalMap.index,7);
 assert.equal(s.mask.length,98304);assert.notEqual(Buffer.from(s.mask).toString('base64'),s.originalMap.mask);
 assert.equal(s.props.length+s.doors.length+s.cannons.length,0);
-const points=[...a.starts.commanders,...a.starts.soldiers,...a.bugs,...a.nests,[656,160],[656,600],...a.relays,...a.support,a.plasma];
+const points=[...a.starts.commanders,...a.starts.soldiers.slice(2),a.starts.soldiers[0],a.starts.soldiers[1],...a.bugs,...a.nests,[656,160],[656,600],...a.relays,...a.support,a.plasma];
 assert.equal(points.length,27);
 const actual=[...s.humans,...s.aliens,...s.nests,...s.terminals,...s.pickups].map(p=>[p.x,p.y]);
 assert.deepEqual(JSON.parse(JSON.stringify(actual)),points);

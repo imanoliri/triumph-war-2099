@@ -177,33 +177,6 @@ window.TriumphCampaignMenu = (() => {
     return { buttons, preview, toggle };
   }
 
-  function buildEnemyStrip(enemies) {
-    if (!enemies?.length) return null;
-    const ctrl = buildStripPreviewController();
-    const strip = el('div', { className: 'cm-enemy-strip' }, enemies.map(e => {
-      const btn = el('button', {
-        type: 'button',
-        className: 'cm-enemy-mini',
-        'data-enemy-id': e.id,
-        'aria-pressed': 'false',
-        title: `Preview ${e.name} combat demo`,
-        onClick: () => ctrl.toggle(e.id, e.name.toUpperCase(), btn)
-      }, [
-        el('img', { className: 'cm-enemy-mini-art', src: e.image, alt: `${e.name} portrait`, loading: 'lazy' }),
-        el('div', { className: 'cm-enemy-mini-info' }, [
-          el('div', { className: 'cm-enemy-mini-top' }, [
-            el('strong', { text: e.name }),
-            el('span', { className: 'cm-enemy-mini-threat', text: e.threat })
-          ]),
-          el('small', { text: `${e.role} · ${e.hp} · ▶ Demo` })
-        ])
-      ]);
-      ctrl.buttons.push(btn);
-      return btn;
-    }));
-    return el('div', { className: 'cm-enemy-strip-wrap' }, [strip, ctrl.preview]);
-  }
-
   function buildCoreStrip(coreTroopers, labelText = 'SHARED FORCES') {
     if (!coreTroopers?.length) return null;
     const ctrl = buildStripPreviewController();
@@ -518,6 +491,20 @@ window.TriumphCampaignMenu = (() => {
         ])
       ));
 
+      const planetEnemies = data.getPlanetEnemies(planet.id);
+      const starmapEnemies = el('div', { className: 'cm-starmap-enemies' }, planetEnemies.map(en =>
+        el('div', { className: 'cm-thumb-card cm-thumb-card-enemy', 'data-enemy-id': en.id }, [
+          el('img', { className: 'cm-thumb-art', src: en.image, alt: `${en.name} portrait`, loading: 'lazy' }),
+          el('div', { className: 'cm-thumb-meta' }, [
+            el('div', { className: 'cm-thumb-top' }, [
+              el('strong', { text: en.name }),
+              el('span', { className: 'cm-enemy-thumb-badge', text: en.threat })
+            ]),
+            el('span', { className: 'cm-thumb-role cm-enemy-role', text: en.role })
+          ])
+        ])
+      ));
+
       const intelPanel = el('aside', {
         className: 'cm-intel-panel',
         style: `--mission-accent:${planet.accent}`
@@ -542,6 +529,10 @@ window.TriumphCampaignMenu = (() => {
           el('span', { className: 'cm-kv-label', text: 'NEW ON THIS PLANET' }),
           starmapSpecialists
         ]),
+        planetEnemies.length ? el('div', { className: 'cm-kv-col' }, [
+          el('span', { className: 'cm-kv-label', text: 'HOSTILE BUGS ON THIS PLANET' }),
+          starmapEnemies
+        ]) : null,
         el('div', { className: 'cm-kv-col' }, [
           el('span', { className: 'cm-kv-label', text: 'STANDARD FORCES' }),
           el('div', { className: 'cm-pill-row' }, planetTroopers.core.map(c => el('span', { className: 'cm-pill', text: c.name })))
@@ -662,12 +653,12 @@ window.TriumphCampaignMenu = (() => {
 
       const planetEnemies = data.getPlanetEnemies(planet.id);
       const enemySection = planetEnemies.length
-        ? el('section', { className: 'cm-dossier-section cm-enemy-strip-section', style: `--mission-accent:${planet.accent}` }, [
+        ? el('section', { className: 'cm-dossier-section cm-enemy-dossiers', style: `--mission-accent:${planet.accent}` }, [
           el('div', { className: 'cm-section-head' }, [
-            el('span', { className: 'cm-kv-label', text: 'HOSTILE SIGNATURES · NEW ENEMY BUGS' }),
-            el('span', { className: 'cm-muted', text: `${planetEnemies.length} hostile signature${planetEnemies.length === 1 ? '' : 's'} tracked` })
+            el('span', { className: 'cm-kv-label', text: 'HOSTILE BUGS ON THIS PLANET · FIELD DOSSIER' }),
+            el('span', { className: 'cm-muted', text: `${planetEnemies.length} hostile bug type${planetEnemies.length === 1 ? '' : 's'} tracked` })
           ]),
-          buildEnemyStrip(planetEnemies)
+          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, planetEnemies.map(e => buildEnemyCard(e)))
         ])
         : null;
 
@@ -761,13 +752,14 @@ window.TriumphCampaignMenu = (() => {
       ]);
 
       const missionEnemies = data.getMissionEnemies(theme.id, { customMission: customResolved });
-      const enemyDossierSection = missionEnemies.length
+      const displayEnemies = missionEnemies.length ? missionEnemies : data.getPlanetEnemies(planet.id);
+      const enemyDossierSection = displayEnemies.length
         ? el('section', { className: 'cm-dossier-section cm-enemy-dossiers' }, [
           el('div', { className: 'cm-section-head' }, [
-            el('span', { className: 'cm-kv-label', text: 'HOSTILE BUG INTEL · NEW ENEMY TYPES' }),
-            el('span', { className: 'cm-muted', text: `${missionEnemies.length} active hostile bug signature${missionEnemies.length === 1 ? '' : 's'}` })
+            el('span', { className: 'cm-kv-label', text: missionEnemies.length ? 'HOSTILE BUG INTEL · NEW ENEMY TYPES' : 'PLANET HOSTILE BUG INTEL · REGIONAL ENEMY TYPES' }),
+            el('span', { className: 'cm-muted', text: `${displayEnemies.length} ${missionEnemies.length ? 'active' : 'regional'} hostile bug signature${displayEnemies.length === 1 ? '' : 's'}` })
           ]),
-          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, missionEnemies.map(e => buildEnemyCard(e)))
+          el('div', { className: 'cm-trooper-grid cm-enemy-grid' }, displayEnemies.map(e => buildEnemyCard(e)))
         ])
         : null;
 

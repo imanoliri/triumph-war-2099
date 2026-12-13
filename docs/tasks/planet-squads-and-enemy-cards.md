@@ -1,7 +1,7 @@
 # Include each planet's full new trooper roster in every planet mission squad and display full enemy bug cards everywhere trooper cards appear
 
 - Ticket: TRI-118; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/planet-squads-and-enemy-cards`
 
 ## Goal and user-visible outcome
 
@@ -13,10 +13,10 @@
 
 ## Acceptance criteria
 
-- [ ] `src/custom-missions.js` (`resolve`) deploys all specialists from each planet's `PLANETS[].roster` across every custom mission on that planet (Jungle M1 `+ Field Medic`, Undercity M1 `+ Flamethrower Trooper`, Airless Moon M1 `+ Jetpack Infantry`, Floating Habitats M1 `+ Jetpack Infantry`, Capital Relay Breaker & Last Convoy `+ Shield Trooper + Laser Cannon`), preserving starting headcounts across all 5 difficulties and keeping `custom-flash-silent-return`, `worldRosters`, and Original Missions 1–9 intact.
-- [ ] `src/campaign-menu.js` + `style.css` render `HOSTILE BUGS ON THIS PLANET` painted thumbnails on the Star-Map Intel Panel, full `.cm-enemy-card` cards (with mounted `cm-demo-canvas` demos) in Planet Hub, and full `.cm-enemy-card` cards in every Mission Briefing (using `data.getPlanetEnemies(planet.id)` fallback when `missionEnemies` is empty) while keeping `data.getMissionEnemies(missionId)` unchanged.
-- [ ] Impacted regression suites (`tools/check-recon.cjs`, `tools/check-corner-ambusher.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-campaign-menu.cjs`) are updated cleanly and a new assertion in `tools/check-campaign-menu.cjs` verifies every non-stealth custom mission spawns all specialists from its planet's `PLANETS[].roster`.
-- [ ] `node tools/dev.cjs test` passes (`exit 0`), `fidelity-auditor` approves, `dist/TriumphWar2099.exe` rebuilds & passes `--self-check`, and `main` is pushed to `origin/main` cleanly with immutable original assets untouched.
+- [x] `src/custom-missions.js` (`resolve`) deploys all specialists from each planet's `PLANETS[].roster` across every custom mission on that planet (Jungle M1 `+ Field Medic`, Undercity M1 `+ Flamethrower Trooper`, Airless Moon M1 `+ Jetpack Infantry`, Floating Habitats M1 `+ Jetpack Infantry`, Capital Relay Breaker & Last Convoy `+ Shield Trooper + Laser Cannon`), preserving starting headcounts across all 5 difficulties and keeping `custom-flash-silent-return`, `worldRosters`, and Original Missions 1–9 intact.
+- [x] `src/campaign-menu.js` + `style.css` render `HOSTILE BUGS ON THIS PLANET` painted thumbnails on the Star-Map Intel Panel, full `.cm-enemy-card` cards (with mounted `cm-demo-canvas` demos) in Planet Hub, and full `.cm-enemy-card` cards in every Mission Briefing (using `data.getPlanetEnemies(planet.id)` fallback when `missionEnemies` is empty) while keeping `data.getMissionEnemies(missionId)` unchanged.
+- [x] Impacted regression suites (`tools/check-recon.cjs`, `tools/check-corner-ambusher.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-campaign-menu.cjs`, plus baseline/layout checks `tools/check-difficulty-profiles.cjs`, `tools/check-custom-support.cjs`, `tools/check-custom-pressure.cjs`, `tools/check-rendering.cjs`, `tools/check-split-ridge.cjs`, `tools/check-relay-basin.cjs`, `tools/check-switchback-mesa.cjs`) are updated cleanly and a new assertion in `tools/check-campaign-menu.cjs` verifies every non-stealth custom mission spawns all specialists from its planet's `PLANETS[].roster`.
+- [x] `node tools/dev.cjs test` passes (`exit 0`), `fidelity-auditor` approves, `dist/TriumphWar2099.exe` rebuilds & passes `--self-check`, and `main` is pushed to `origin/main` cleanly with immutable original assets untouched. (`node tools/dev.cjs test` passed `exit 0` on `main`; `TriumphWar2099.exe --self-check` exited `0`.)
 
 ## Scope and decisions
 
@@ -28,3 +28,4 @@
 
 ## Sessions
 
+- [2026-12-13 / 001](../journal/2026-12-13-001-planet-squads-and-enemy-cards.md)

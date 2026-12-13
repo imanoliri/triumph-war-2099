@@ -390,6 +390,7 @@ for (const spec of WAVE3_SPECS) {
   const rosters = b.w.TriumphCustomMissions.worldRosters;
   assert.deepEqual(Array.from(rosters['Airless Moon']), ['soldier', 'heavy-trooper', 'drone-operator', 'commando']);
   assert.deepEqual(Array.from(rosters['Floating Habitats']), ['soldier', 'mobile-skirmisher', 'platform-defender', 'commando']);
+  const jetpackM1 = new Set(['custom-airless-moon-outpost-strike', 'custom-floating-habitats-station-strike']);
   for (const m1Id of [
     'custom-toxic-marsh-containment-strike',
     'custom-airless-moon-outpost-strike',
@@ -397,17 +398,18 @@ for (const spec of WAVE3_SPECS) {
     'custom-abandoned-ruin-terraces',
     'custom-orbital-derelict-relay-strike'
   ]) {
+    const expectsJetpack = jetpackM1.has(m1Id);
     api.loadCustomMission(m1Id);
     const s = b.w.__fixture().state;
     assert.equal(s.customId, m1Id);
     assert(!s.customMission.veteranStart, `${m1Id}: M1 has no veteranStart`);
-    assert(!s.customMission.extraRoster, `${m1Id}: M1 has no extraRoster`);
     assert(!s.customMission.boss, `${m1Id}: M1 has no boss`);
     assert(!s.humans.some(u => u.veteran), `${m1Id}: M1 units not promoted`);
-    assert(!s.humans.some(u => u.type === 'jetpack-infantry'), `${m1Id}: M1 has no jetpack-infantry`);
+    assert.equal(Boolean(s.customMission.extraRoster?.includes('jetpack-infantry')), expectsJetpack, `${m1Id}: M1 extraRoster jetpack-infantry=${expectsJetpack}`);
+    assert.equal(s.humans.some(u => u.type === 'jetpack-infantry'), expectsJetpack, `${m1Id}: M1 deploys jetpack-infantry=${expectsJetpack}`);
     s.mode = 'playing';
     b.elements['#reinforcements'].onclick();
-    assert(!b.elements['#reinforcement-slots'].innerHTML.includes('value="jetpack-infantry"'), `${m1Id}: M1 menu excludes jetpack-infantry`);
+    assert.equal(b.elements['#reinforcement-slots'].innerHTML.includes('value="jetpack-infantry"'), expectsJetpack, `${m1Id}: M1 menu jetpack-infantry=${expectsJetpack}`);
     b.elements['#reinforcement-close'].onclick();
   }
 }

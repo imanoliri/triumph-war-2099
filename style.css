@@ -112,8 +112,11 @@
 .cm-brief-strip p{margin:0 0 4px}
 .cm-brief-strip p:last-child{margin:0}
 
-.cm-starmap-specialists{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.cm-starmap-specialists,.cm-starmap-enemies{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
 .cm-thumb-card{display:flex;align-items:center;gap:7px;background:#0a120b;border:1px solid #2e4a2b;padding:4px 6px}
+.cm-thumb-card-enemy{background:#140d0e;border-color:#7d382d}
+.cm-thumb-card-enemy .cm-thumb-art{border-color:#8a3f33}
+.cm-enemy-thumb-badge{font-size:8px;font-weight:bold;letter-spacing:.5px;padding:1px 4px;background:rgba(219,92,70,.2);border:1px solid #db5c46;color:#ffc4b8;white-space:nowrap}
 .cm-thumb-art{width:56px;height:32px;aspect-ratio:16/9;object-fit:cover;flex:0 0 56px;border:1px solid #3a5c35}
 .cm-thumb-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .cm-thumb-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
