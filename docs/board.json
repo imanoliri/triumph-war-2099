@@ -2029,10 +2029,16 @@
       "id": "TRI-119",
       "title": "Dock unit inspector off-canvas, scope mission selector by planet, unify planet/briefing card order, and fix specialist reinforcement rallies",
       "task": "docs/tasks/battle-inspector-dock-planet-missions-dossier-order-and-rally.md",
-      "status": "Ready",
-      "reason": "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13",
+      "status": "In progress",
+      "reason": "Dispatched approved ticket",
       "questions": [],
-      "approval": "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13"
+      "approval": "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13",
+      "worker": {
+        "id": "653c8c64-0fd4-4cb8-828a-34905d47d884",
+        "checkout": "C:\\Users\\imanol-KS53\\Documents\\Imanol\\Github_projects\\triumph-war-2099-tri-119",
+        "branch": "feature/battle-inspector-dock-planet-missions-dossier-order-and-rally"
+      },
+      "branch": "feature/battle-inspector-dock-planet-missions-dossier-order-and-rally"
     }
   ],
   "events": [
@@ -7856,6 +7862,15 @@
       "details": [
         "Ready",
         "User requested off-canvas unit inspector without blue ring, planet-scoped mission selector, unified Planet Hub/Mission Briefing card order, and working reinforcement rally points on 2026-12-13"
+      ]
+    },
+    {
+      "at": "2026-12-13T09:02:57.180Z",
+      "command": "dispatch",
+      "ticket": "TRI-119",
+      "details": [
+        "../triumph-war-2099-tri-119",
+        "653c8c64-0fd4-4cb8-828a-34905d47d884"
       ]
     }
   ]
