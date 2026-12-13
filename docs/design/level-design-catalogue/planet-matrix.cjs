@@ -13,9 +13,9 @@ const planetMatrix = [
     reworkMode: 'enrich-bespoke',
     archetypeId: 'arch-canyon-outpost',
     loopId: 'loop-survivor-extraction',
-    interactiveElements: ['elem-door-unlocked', 'elem-plasma-cannon', 'elem-barrel-canister', 'elem-tactical-pickups'],
-    setPieces: ['setpiece-sniper-gallery-vs-elbow', 'setpiece-turret-overwatch'],
-    tacticalNotes: 'Enrich existing station apron & landing pad geometry; add unlocked station doors, plasma turret overwatch on north shelf, and canisters along south regroup.'
+    interactiveElements: ['elem-plasma-cannon', 'elem-barrel-canister', 'elem-barrel-drum', 'elem-floor-hazard', 'elem-tactical-pickups'],
+    setPieces: ['setpiece-turret-overwatch', 'setpiece-hazard-crossroads', 'setpiece-sniper-gallery-vs-elbow'],
+    tacticalNotes: 'Preserve whiteout-signal mask, 4 nests, 3 finite eagles & extraction pad; add west-apron plasma cannon (250,385), 3 north/south choke canisters/drums, 2 cryo floor hazards on fast north shoulder (103px safe bypass), and south detour grenade + flame pickups.'
   },
   {
     planetId: 'snow',
@@ -24,11 +24,11 @@ const planetMatrix = [
     missionId: 'custom-snow-glacier-fork-m2',
     terrainId: 'snow-glacier-fork',
     reworkMode: 'full-rebuild',
-    archetypeId: 'arch-tiered-bastion',
-    loopId: 'loop-split-front-assault',
-    interactiveElements: ['elem-breakable-wall', 'elem-floor-hazard', 'elem-barrel-drum', 'elem-tactical-pickups'],
-    setPieces: ['setpiece-breach-flank', 'setpiece-hazard-crossroads'],
-    tacticalNotes: 'Replace 144px tube-and-circle fork with stepped glacier bastion shelves, cryo-vent floor hazards, and breakable ice bulkheads linking north/south relays.'
+    archetypeId: 'arch-compound-breach',
+    loopId: 'loop-vault-heist',
+    interactiveElements: ['elem-door-unlocked', 'elem-breakable-wall', 'elem-laser-gate', 'elem-telepad', 'elem-growplant', 'elem-barrel-canister', 'elem-barrel-drum', 'elem-tactical-pickups'],
+    setPieces: ['setpiece-breach-flank', 'setpiece-laser-lock-gauntlet', 'setpiece-telepad-pincer', 'setpiece-growplant-race'],
+    tacticalNotes: 'Full rebuild into 3-zone Polar Research Compound: west staging apron, multi-room facility (North Bio-Lab with sec-override & growplants, Central Hall with door 427, South Armory behind breakable wall 301 & telepad), and laser-gated East Vault sealing vault-core, blitz pickup & Brood Courier.'
   },
   {
     planetId: 'snow',
@@ -39,9 +39,9 @@ const planetMatrix = [
     reworkMode: 'full-rebuild',
     archetypeId: 'arch-cavern-to-sanctum',
     loopId: 'loop-two-stage-boss-siege',
-    interactiveElements: ['elem-door-locked', 'elem-laser-gate', 'elem-barrel-canister', 'elem-tactical-pickups'],
-    setPieces: ['setpiece-fortified-boss-sanctum', 'setpiece-laser-lock-gauntlet'],
-    tacticalNotes: 'Replace tubes with carved glacial teeth galleries opening into Cryo Matriarch sanctum with ice-pillar kite cover and security airlock gauntlet.'
+    interactiveElements: ['elem-plasma-cannon', 'elem-laser-gate', 'elem-breakable-wall', 'elem-telepad', 'elem-floor-hazard', 'elem-barrel-canister', 'elem-barrel-drum', 'elem-tactical-pickups'],
+    setPieces: ['setpiece-fortified-boss-sanctum', 'setpiece-turret-overwatch', 'setpiece-telepad-pincer', 'setpiece-laser-lock-gauntlet'],
+    tacticalNotes: 'Full rebuild into 3-zone Glacier Cryo-Citadel: Ice-Crag Gorge -> Outer Bailey with 2 plasma cannons, 2 pre-gate eagles, citadel-gate terminal, breakable ice flank (301) & Bailey-to-Perch sniper telepad -> laser-gated Cryo-Sanctum boss arena with crystal kite pillars & cryo flank hazards.'
   },
 
   // 2. Volcanic (Ignis)

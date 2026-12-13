@@ -1,0 +1,112 @@
+<svg viewBox="0 0 512 384" width="1024" height="768" role="img" aria-label="Snow M1 Whiteout Signal Blueprint" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#183244" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <!-- Background: Passable Arctic Floor -->
+  <rect width="512" height="384" fill="#102535"/>
+  <rect width="512" height="384" fill="url(#grid)"/>
+
+  <!-- HUD Strip (y < 32 world -> y < 16 svg) -->
+  <rect x="0" y="0" width="512" height="16" fill="#0b1721" stroke="#2c556e" stroke-width="0.8"/>
+  <text x="8" y="11" fill="#8fd5ed" font-size="8.5" font-family="monospace" font-weight="bold">SNOW M1: WHITEOUT SIGNAL (enrich-bespoke) · arch-canyon-outpost · loop-survivor-extraction</text>
+  <rect x="0" y="16" width="512" height="8" fill="#152b3b" opacity="0.45"/>
+  <text x="415" y="22.5" fill="#6396ad" font-size="6" font-family="monospace">HUD SAFE y&gt;=48</text>
+
+  <!-- Zone Shading (Non-blocking landmarks) -->
+  <!-- West Extraction Apron -->
+  <circle cx="60" cy="195" r="40" fill="#1a3b4e" stroke="#62e38f" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <text x="27" y="151" fill="#62e38f" font-size="6.5" font-family="monospace">EXTRACT (120,390) r=80</text>
+  <!-- Station Relay Apron -->
+  <rect x="395" y="72.5" width="70" height="52.5" rx="3" fill="#1b3a4f" stroke="#53d6c8" stroke-width="1"/>
+  <text x="397" y="69" fill="#53d6c8" font-size="6" font-family="monospace">STATION RELAY</text>
+
+  <!-- Immutable Blocked Glacier Ridges (1:2 scale) -->
+  <!-- [290, 260, 740, 470] -> x=145, y=130, w=225, h=105 -->
+  <rect x="145" y="130" width="225" height="105" rx="4" fill="#2c495e" stroke="#7fb3ce" stroke-width="1.5"/>
+  <text x="218" y="185" fill="#9bc9e0" font-size="7" font-family="monospace">CENTRAL RIDGE (SOLID)</text>
+  <!-- [430, 510, 630, 590] -> x=215, y=255, w=100, h=40 -->
+  <rect x="215" y="255" width="100" height="40" rx="3" fill="#2c495e" stroke="#7fb3ce" stroke-width="1.5"/>
+  <text x="234" y="278" fill="#9bc9e0" font-size="6.5" font-family="monospace">SOUTH RIDGE</text>
+  <!-- [795, 280, 915, 390] -> x=397.5, y=140, w=60, h=55 -->
+  <rect x="397.5" y="140" width="60" height="55" rx="3" fill="#2c495e" stroke="#7fb3ce" stroke-width="1.5"/>
+  <text x="404" y="170" fill="#9bc9e0" font-size="6" font-family="monospace">E. RIDGE</text>
+
+  <!-- Tactical Route Paths -->
+  <path d="M60 195 L110 100 L422.5 102.5 L480 225 L380 325 L110 325 L60 195" fill="none" stroke="#3997a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>
+  <!-- North Safe Bypass Rim indicator -->
+  <path d="M125 60 L400 60" fill="none" stroke="#62e38f" stroke-width="1" stroke-dasharray="3 2" opacity="0.75"/>
+  <text x="200" y="55" fill="#62e38f" font-size="6" font-family="monospace">103px SAFE NORTH BYPASS RIM</text>
+
+  <!-- NEW: 2 Cryo Floor Hazards (365,195) & (605,195) r=44 -> r=22 svg -->
+  <circle cx="182.5" cy="97.5" r="22" fill="#6ee7ff" fill-opacity="0.22" stroke="#9cf3ff" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="163" y="99" fill="#9cf3ff" font-size="5.5" font-family="monospace">CRYO r=44</text>
+  <circle cx="302.5" cy="97.5" r="22" fill="#6ee7ff" fill-opacity="0.22" stroke="#9cf3ff" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="283" y="99" fill="#9cf3ff" font-size="5.5" font-family="monospace">CRYO r=44</text>
+
+  <!-- NEW: Mountable Plasma Cannon (250, 385) -> (125, 192.5) -->
+  <path d="M125 192.5 L35 125 L35 260 Z" fill="#53d6c8" fill-opacity="0.12"/>
+  <circle cx="125" cy="192.5" r="6" fill="#53d6c8" stroke="#ffffff" stroke-width="1"/>
+  <text x="103" y="206" fill="#8fd5ed" font-size="5.8" font-family="monospace">CANNON (250,385)</text>
+
+  <!-- NEW: 3 Enemy-Only Props (Canisters & Drum) -->
+  <rect x="244.5" y="109.5" width="6" height="6" fill="#ff9e44" stroke="#fff" stroke-width="0.6"/>
+  <text x="231" y="124" fill="#ffb86c" font-size="5.5" font-family="monospace">CAN (495,225)</text>
+  <rect x="262" y="314.5" width="6" height="6" fill="#ff9e44" stroke="#fff" stroke-width="0.6"/>
+  <text x="247" y="309" fill="#ffb86c" font-size="5.5" font-family="monospace">CAN (530,635)</text>
+  <circle cx="384" cy="260" r="4.5" fill="#ff5e3a" stroke="#fff" stroke-width="0.6"/>
+  <text x="360" y="252" fill="#ff8466" font-size="5.5" font-family="monospace">DRUM (768,520)</text>
+
+  <!-- NEW: Detour Pickups (Grenade & Flame) -->
+  <polygon points="170,275 174,280 170,285 166,280" fill="#ffd27d" stroke="#fff" stroke-width="0.6"/>
+  <text x="148" y="272" fill="#ffd27d" font-size="5.5" font-family="monospace">GREN (340,560)</text>
+  <polygon points="182.5,305 186.5,310 182.5,315 178.5,310" fill="#ff7f50" stroke="#fff" stroke-width="0.6"/>
+  <text x="163" y="324" fill="#ff9d76" font-size="5.5" font-family="monospace">FLAME (365,620)</text>
+
+  <!-- Existing Untouched Terminals, Eagles, Rescue Party, Nests, Spawns -->
+  <rect x="418.5" y="98.5" width="8" height="8" fill="#53d6c8" stroke="#fff" stroke-width="0.8"/>
+  <text x="401" y="94" fill="#ffffff" font-size="5.5" font-family="monospace">RELAY (845,205)</text>
+  <!-- Rescue party -->
+  <circle cx="415" cy="107.5" r="2.2" fill="#a8ff9e"/>
+  <circle cx="432.5" cy="107.5" r="2.2" fill="#a8ff9e"/>
+  <circle cx="447.5" cy="107.5" r="2.2" fill="#a8ff9e"/>
+
+  <!-- Support Eagles (3) & Plasma -->
+  <circle cx="122.5" cy="100" r="4.5" fill="#f6d55c" stroke="#222" stroke-width="0.6"/>
+  <text x="101" y="92" fill="#f6d55c" font-size="5.5" font-family="monospace">EAGLE+PLASMA</text>
+  <circle cx="142.5" cy="325" r="4.5" fill="#f6d55c" stroke="#222" stroke-width="0.6"/>
+  <text x="126" y="337" fill="#f6d55c" font-size="5.5" font-family="monospace">EAGLE (285,650)</text>
+  <circle cx="472.5" cy="122.5" r="4.5" fill="#f6d55c" stroke="#222" stroke-width="0.6"/>
+  <text x="444" y="135" fill="#f6d55c" font-size="5.5" font-family="monospace">EAGLE (945,245)</text>
+
+  <!-- 4 Nests -->
+  <circle cx="210" cy="70" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <circle cx="367.5" cy="92.5" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <circle cx="355" cy="322.5" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <circle cx="482.5" cy="235" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <text x="200" y="83" fill="#ff9fb0" font-size="5.2" font-family="monospace">NEST</text>
+  <text x="357" y="83" fill="#ff9fb0" font-size="5.2" font-family="monospace">NEST</text>
+  <text x="345" y="336" fill="#ff9fb0" font-size="5.2" font-family="monospace">NEST</text>
+  <text x="472" y="249" fill="#ff9fb0" font-size="5.2" font-family="monospace">NEST</text>
+
+  <!-- Starting Squad Cluster -->
+  <rect x="44" y="162" width="56" height="68" fill="none" stroke="#68c9f5" stroke-width="0.8" stroke-dasharray="2 2"/>
+  <circle cx="48" cy="165" r="2.2" fill="#68c9f5"/><circle cx="48" cy="185" r="2.2" fill="#68c9f5"/>
+  <circle cx="48" cy="205" r="2.2" fill="#68c9f5"/><circle cx="48" cy="225" r="2.2" fill="#68c9f5"/>
+  <circle cx="77.5" cy="160" r="2.2" fill="#a8e2ff"/><circle cx="77.5" cy="177.5" r="2.2" fill="#a8e2ff"/>
+  <circle cx="77.5" cy="195" r="2.2" fill="#a8e2ff"/><circle cx="77.5" cy="212.5" r="2.2" fill="#a8e2ff"/>
+  <circle cx="77.5" cy="230" r="2.2" fill="#a8e2ff"/><circle cx="97.5" cy="195" r="2.2" fill="#a8e2ff"/>
+  <text x="44" y="240" fill="#8fd5ed" font-size="5.5" font-family="monospace">SQUAD SPAWN</text>
+
+  <!-- Legend Bar -->
+  <rect x="4" y="362" width="504" height="18" rx="2" fill="#0b1721" fill-opacity="0.9" stroke="#2c556e" stroke-width="0.7"/>
+  <circle cx="14" cy="371" r="3" fill="#68c9f5"/><text x="20" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Squad</text>
+  <circle cx="54" cy="371" r="3" fill="#f6d55c"/><text x="60" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Troop Eagle</text>
+  <circle cx="114" cy="371" r="3" fill="#53d6c8"/><text x="120" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Cannon 341</text>
+  <circle cx="170" cy="371" r="3" fill="#9cf3ff"/><text x="176" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Cryo Hazard</text>
+  <circle cx="234" cy="371" r="3" fill="#ff5e3a"/><text x="240" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Canister/Drum</text>
+  <polygon points="304,368 307,371 304,374 301,371" fill="#ffd27d"/><text x="311" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Grenade/Flame</text>
+  <circle cx="378" cy="371" r="3" fill="#d94e67"/><text x="384" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Nest</text>
+  <rect x="415" y="368" width="6" height="6" fill="#53d6c8"/><text x="424" y="373" fill="#cde8f5" font-size="5.5" font-family="monospace">Terminal (Scale 1:2)</text>
+</svg>

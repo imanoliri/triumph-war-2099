@@ -25,7 +25,7 @@ const WAVE1_SPECS = [
     terrainId: 'snow-glacier-fork',
     specialists: ['snow-sniper', 'winter-gunner'],
     customEnemyTypes: ['brace-beetle', 'brood-courier'],
-    terminals: ['north-relay', 'south-relay'],
+    terminals: ['sec-override', 'vault-core'],
     nestCount: 3,
     budgets: [2, 3, 4, 5, 6]
   },
@@ -37,6 +37,7 @@ const WAVE1_SPECS = [
     specialists: ['snow-sniper', 'winter-gunner'],
     customEnemyTypes: ['brace-beetle', 'brood-courier'],
     bossType: 'cryo-matriarch',
+    bossGateTerminal: 'citadel-gate',
     nestCount: 2,
     budgets: [2, 3, 3, 4, 5]
   },
@@ -141,31 +142,66 @@ for (const spec of WAVE1_SPECS) {
     }
 
     // Passability & reachability for every actor, boss, anchor, customEnemy, pad, nest, terminal, pickup, wave point
-    const origin = s.humans[0];
-    const checkPoint = (x, y, label) => {
+    let curF = f;
+    let curS = s;
+    let curM = m;
+    const origin = curS.humans[0];
+    const humanBlocked = (x, y) => curF.blocked(x, y, true);
+    const gateKeys = new Set([
+      ...(curS.laserGates || []).map(g => g.terminalKey).filter(Boolean),
+      ...(curS.doors || []).filter(d => d.locked && d.terminalKey).map(d => d.terminalKey),
+      ...(curM.objective?.bossGateTerminal ? [curM.objective.bossGateTerminal] : [])
+    ]);
+    const isGated = (curS.laserGates?.length || 0) > 0 || (curS.doors || []).some(d => d.locked);
+    const checkPoint = (x, y, label, routeFn = humanBlocked, rev = 'pre') => {
       assert(x >= 0 && x < 1024 && y >= 48 && y < 768, `${spec.id} ${diff} ${label} bounds (${x},${y})`);
-      assert(!f.blocked(x, y), `${spec.id} ${diff} ${label} passable (${x},${y})`);
-      assert(b.w.TriumphNavigation.reachable(origin, { x, y }, f.blocked), `${spec.id} ${diff} ${label} reachable (${x},${y})`);
+      assert(!routeFn(x, y), `${spec.id} ${diff} ${label} passable (${x},${y})`);
+      assert(b.w.TriumphNavigation.reachable(origin, { x, y }, routeFn, rev), `${spec.id} ${diff} ${label} reachable (${x},${y})`);
     };
 
-    for (const u of s.humans) checkPoint(u.x, u.y, `human:${u.type}`);
-    for (const a of s.aliens) checkPoint(a.x, a.y, `alien:${a.type}`);
-    for (const n of s.nests) {
-      checkPoint(n.x, n.y, 'nest');
+    if (isGated) {
+      assert(curS.laserGates.every(g => g.active), `${spec.id} ${diff}: laserGates start active`);
+      for (const u of curS.humans) checkPoint(u.x, u.y, `pre-gate human:${u.type}`, humanBlocked, 'pre');
+      for (const sp of curM.support || []) checkPoint(sp.x, sp.y, `pre-gate support:${sp.type}`, humanBlocked, 'pre');
+      for (const t of curS.terminals.filter(t => gateKeys.has(t.key))) {
+        checkPoint(t.x, t.y, `pre-gate terminal:${t.key}`, humanBlocked, 'pre');
+      }
+      for (const d of curS.doors || []) {
+        if (!d.locked && !d.destroyed) d.open = true;
+      }
+      for (const t of curS.terminals) {
+        if (gateKeys.has(t.key)) curF.interact({ x: t.x, y: t.y }, t);
+      }
+      assert(curS.laserGates.every(g => !g.active), `${spec.id} ${diff}: gate-unlock terminal drops laserGates`);
+    }
+
+    const postRev = isGated ? 'post' : 'base';
+    for (const u of curS.humans) checkPoint(u.x, u.y, `human:${u.type}`, humanBlocked, postRev);
+    for (const a of curS.aliens) checkPoint(a.x, a.y, `alien:${a.type}`, humanBlocked, postRev);
+    for (const n of curS.nests) {
+      checkPoint(n.x, n.y, 'nest', humanBlocked, postRev);
       for (const [dx, dy] of [[-8, -8], [8, 8], [-25, 20], [25, 20]]) {
-        assert(!f.blocked(n.x + dx, n.y + dy), `${spec.id} ${diff} nest birth clearance (${n.x + dx},${n.y + dy})`);
+        assert(!curF.blocked(n.x + dx, n.y + dy), `${spec.id} ${diff} nest birth clearance (${n.x + dx},${n.y + dy})`);
       }
     }
-    for (const t of s.terminals) checkPoint(t.x, t.y, `terminal:${t.key}`);
-    for (const p of s.pickups) checkPoint(p.x, p.y, `pickup:${p.type}`);
-    for (const w of s.customWaves.arrivals) checkPoint(w.x, w.y, 'wave-arrival');
-    for (const ce of m.customEnemies || []) {
-      for (const pad of ce.pads || []) checkPoint(pad[0], pad[1], `courier-pad:${ce.type}`);
+    for (const t of curS.terminals) checkPoint(t.x, t.y, `terminal:${t.key}`, humanBlocked, postRev);
+    for (const p of curS.pickups) checkPoint(p.x, p.y, `pickup:${p.type}`, humanBlocked, postRev);
+    for (const w of curS.customWaves.arrivals) checkPoint(w.x, w.y, 'wave-arrival', humanBlocked, postRev);
+    for (const ce of curM.customEnemies || []) {
+      for (const pad of ce.pads || []) checkPoint(pad[0], pad[1], `courier-pad:${ce.type}`, humanBlocked, postRev);
     }
-    for (const anc of m.boss?.anchors || []) checkPoint(anc[0], anc[1], 'boss-anchor');
+    for (const anc of curM.boss?.anchors || []) checkPoint(anc[0], anc[1], 'boss-anchor', humanBlocked, postRev);
+
+    if (isGated) {
+      b.elements['#reset'].onclick();
+      curF = b.w.__fixture();
+      curS = curF.state;
+      curM = curS.customMission;
+      assert(curS.laserGates.every(g => g.active), `${spec.id} ${diff}: reset restores laserGates`);
+    }
 
     // Mk-II Veteran Specialist promotion checks
-    for (const u of s.humans) {
+    for (const u of curS.humans) {
       if (spec.specialists.includes(u.type)) {
         assert.equal(u.veteran, true, `${spec.id} ${diff}: ${u.type} promoted veteran`);
         assert(u.ability && u.ability.id && u.ability.cooldown > 0, `${spec.id} ${diff}: ${u.type} has Mk-II ability`);
@@ -176,57 +212,70 @@ for (const spec of WAVE1_SPECS) {
 
     // Signature custom enemies present
     for (const ceType of spec.customEnemyTypes) {
-      assert(s.aliens.some(a => a.alive && a.type === ceType), `${spec.id} ${diff}: spawns ${ceType}`);
+      assert(curS.aliens.some(a => a.alive && a.type === ceType), `${spec.id} ${diff}: spawns ${ceType}`);
     }
 
     // M2 vs M3 objective & victory gate checks
-    assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: initially not ready`);
+    assert.equal(curF.missionProgress().ready, false, `${spec.id} ${diff}: initially not ready`);
 
     // Unpause & run one real update + render frame
-    s.mode = 'playing';
+    curS.mode = 'playing';
     if (api.state().paused) b.elements['#pause'].onclick();
-    for (const u of s.humans) u.external = { until: 1e8 };
-    f.update(0.04);
-    f.drawSprites();
-    assert.equal(s.mode, 'playing');
+    for (const u of curS.humans) u.external = { until: 1e8 };
+    curF.update(0.04);
+    curF.drawSprites();
+    assert.equal(curS.mode, 'playing');
 
     // Exhaust custom waves and clear nests & regular/custom enemies
-    s.customWaves.emitted = s.customWaves.arrivals.length;
-    s.customWaves.index = s.customWaves.arrivals.length;
-    s.customWaves.queue = [];
-    for (const n of s.nests) n.hp = 0;
+    curS.customWaves.emitted = curS.customWaves.arrivals.length;
+    curS.customWaves.index = curS.customWaves.arrivals.length;
+    curS.customWaves.queue = [];
+    for (const n of curS.nests) n.hp = 0;
 
     if (spec.kind === 'm2') {
+      assert.deepEqual(Array.from(curS.terminals, t => t.key), spec.terminals, `${spec.id} ${diff}: expected terminal keys`);
       // Clear enemies first -> still blocked by terminals
-      s.aliens = [];
-      assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: M2 gates on terminals`);
-      for (let tIdx = 0; tIdx < s.terminals.length; tIdx++) {
-        const term = s.terminals[tIdx];
-        f.interact({ x: term.x, y: term.y }, term);
+      curS.aliens = [];
+      assert.equal(curF.missionProgress().ready, false, `${spec.id} ${diff}: M2 gates on terminals`);
+      for (let tIdx = 0; tIdx < curS.terminals.length; tIdx++) {
+        const term = curS.terminals[tIdx];
+        curF.interact({ x: term.x, y: term.y }, term);
         assert.equal(term.active, true);
-        assert.equal(f.missionProgress().ready, tIdx === s.terminals.length - 1, `${spec.id} ${diff}: M2 terminal ${tIdx + 1}`);
+        if (curS.laserGates?.some(g => g.terminalKey === term.key)) {
+          assert(curS.laserGates.filter(g => g.terminalKey === term.key).every(g => !g.active), `${spec.id} ${diff}: ${term.key} drops laserGate`);
+        }
+        assert.equal(curF.missionProgress().ready, tIdx === curS.terminals.length - 1, `${spec.id} ${diff}: M2 terminal ${tIdx + 1}`);
       }
-      f.update(0.02);
-      assert.equal(s.mode, 'victory', `${spec.id} ${diff}: M2 reaches victory`);
+      curF.update(0.02);
+      assert.equal(curS.mode, 'victory', `${spec.id} ${diff}: M2 reaches victory`);
     } else {
-      const boss = s.aliens.find(a => a.boss && a.type === spec.bossType);
+      const boss = curS.aliens.find(a => a.boss && a.type === spec.bossType);
       assert(boss, `${spec.id} ${diff}: spawns boss ${spec.bossType}`);
 
       // Clear all non-boss enemies -> ready must remain false while boss alive
-      for (const a of s.aliens) {
+      for (const a of curS.aliens) {
         if (!a.boss) { a.alive = false; a.hp = 0; }
       }
-      s.aliens = s.aliens.filter(a => a.boss);
-      assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: M3 stays ready=false while boss alive`);
-      f.update(0.02);
-      assert.equal(s.mode, 'playing', `${spec.id} ${diff}: M3 stays playing while boss alive`);
+      curS.aliens = curS.aliens.filter(a => a.boss);
+      assert.equal(curF.missionProgress().ready, false, `${spec.id} ${diff}: M3 stays ready=false while boss alive`);
+      curF.update(0.02);
+      assert.equal(curS.mode, 'playing', `${spec.id} ${diff}: M3 stays playing while boss alive`);
+
+      if (spec.bossGateTerminal) {
+        const gateTerm = curS.terminals.find(t => t.key === spec.bossGateTerminal);
+        assert(gateTerm && !gateTerm.active, `${spec.id} ${diff}: bossGateTerminal starts inactive`);
+        curF.interact({ x: gateTerm.x, y: gateTerm.y }, gateTerm);
+        assert.equal(gateTerm.active, true, `${spec.id} ${diff}: bossGateTerminal activates`);
+        assert(curS.laserGates.every(g => !g.active), `${spec.id} ${diff}: bossGateTerminal drops sanctum laserGate`);
+        assert.equal(curF.missionProgress().ready, false, `${spec.id} ${diff}: M3 still waits on boss after gate drop`);
+      }
 
       // Defeat boss -> ready becomes true and update transitions to victory
-      f.damage(boss, 5000, 1, { cryoRail: true, clusterCharge: true, ignoreUntargetable: true });
-      assert(!boss.alive && s.bossDefeated, `${spec.id} ${diff}: boss defeated`);
-      assert.equal(f.missionProgress().ready, true, `${spec.id} ${diff}: M3 ready after boss + enemies/nests cleared`);
-      f.update(0.02);
-      assert.equal(s.mode, 'victory', `${spec.id} ${diff}: M3 reaches victory`);
+      curF.damage(boss, 5000, 1, { cryoRail: true, clusterCharge: true, ignoreUntargetable: true });
+      assert(!boss.alive && curS.bossDefeated, `${spec.id} ${diff}: boss defeated`);
+      assert.equal(curF.missionProgress().ready, true, `${spec.id} ${diff}: M3 ready after boss + enemies/nests cleared`);
+      curF.update(0.02);
+      assert.equal(curS.mode, 'victory', `${spec.id} ${diff}: M3 reaches victory`);
     }
 
     // Restart cleanly resets counts, terminals, boss, nests, waves

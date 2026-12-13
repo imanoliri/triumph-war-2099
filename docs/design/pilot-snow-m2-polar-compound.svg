@@ -1,0 +1,128 @@
+<svg viewBox="0 0 512 384" width="1024" height="768" role="img" aria-label="Snow M2 Polar Research Compound Blueprint" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#183244" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <!-- Zone Fills (Material Grammar) -->
+  <rect width="512" height="384" fill="#132b3c"/>
+  <rect x="168" y="24" width="179" height="336" fill="#182a38"/>
+  <rect x="365" y="24" width="131" height="336" fill="#122737"/>
+  <rect width="512" height="384" fill="url(#grid2)"/>
+
+  <!-- Zone Labels -->
+  <text x="24" y="34" fill="#7ec7df" font-size="6.5" font-family="monospace" font-weight="bold">ZONE 1: GLACIER APPROACH</text>
+  <text x="176" y="34" fill="#f6cd90" font-size="6.5" font-family="monospace" font-weight="bold">ZONE 2: POLAR RESEARCH COMPOUND</text>
+  <text x="372" y="34" fill="#ff8fa3" font-size="6.5" font-family="monospace" font-weight="bold">ZONE 3: EAST VAULT &amp; RIDGE</text>
+
+  <!-- Outer Cliffs & HUD Solid Bar -->
+  <rect x="0" y="0" width="512" height="24" fill="#223b4d" stroke="#6aa0b8" stroke-width="0.8"/>
+  <rect x="0" y="0" width="512" height="16" fill="#0b1721"/>
+  <text x="8" y="11" fill="#8fd5ed" font-size="8.2" font-family="monospace" font-weight="bold">SNOW M2: POLAR COMPOUND (full-rebuild) · arch-compound-breach · loop-vault-heist</text>
+  <rect x="0" y="360" width="512" height="24" fill="#223b4d" stroke="#6aa0b8" stroke-width="0.8"/>
+  <rect x="0" y="24" width="16" height="336" fill="#223b4d"/>
+  <rect x="496" y="24" width="16" height="336" fill="#223b4d"/>
+
+  <!-- Zone 1 Ice Spires -->
+  <rect x="81" y="105" width="21" height="24" rx="4" fill="#3a607a" stroke="#99d2ea" stroke-width="1"/>
+  <rect x="81" y="251" width="21" height="24" rx="4" fill="#3a607a" stroke="#99d2ea" stroke-width="1"/>
+
+  <!-- Zone 2 West Exterior Bulkhead (x=150..168) -->
+  <rect x="150" y="24" width="18" height="24" fill="#364b5c" stroke="#7fb3ce"/>
+  <rect x="150" y="102" width="18" height="78" fill="#364b5c" stroke="#7fb3ce"/>
+  <rect x="150" y="204" width="18" height="74" fill="#364b5c" stroke="#7fb3ce"/>
+  <rect x="150" y="307" width="18" height="53" fill="#364b5c" stroke="#7fb3ce"/>
+
+  <!-- Zone 2 Interior Partitions (y=124..136, y=242..254) with 104px passes at x=248..300 -->
+  <rect x="168" y="124" width="80" height="12" fill="#2f4556" stroke="#6aa0b8"/>
+  <rect x="300" y="124" width="47" height="12" fill="#2f4556" stroke="#6aa0b8"/>
+  <rect x="223" y="69" width="16" height="17" fill="#385368" stroke="#8ab8ce"/>
+  <rect x="168" y="242" width="80" height="12" fill="#2f4556" stroke="#6aa0b8"/>
+  <rect x="300" y="242" width="47" height="12" fill="#2f4556" stroke="#6aa0b8"/>
+  <rect x="216" y="181" width="18" height="16" fill="#385368" stroke="#8ab8ce"/>
+
+  <!-- Zone 3 East Security Bulkhead (x=347..365) -->
+  <rect x="347" y="24" width="18" height="144" fill="#364b5c" stroke="#7fb3ce"/>
+  <rect x="347" y="212" width="18" height="148" fill="#364b5c" stroke="#7fb3ce"/>
+  <!-- Vault Baffles -->
+  <rect x="365" y="116" width="67" height="12" fill="#2f4556" stroke="#6aa0b8"/>
+  <rect x="365" y="250" width="67" height="12" fill="#2f4556" stroke="#6aa0b8"/>
+
+  <!-- Interactive Doors / Breakable Wall / Laser Gate -->
+  <!-- Door 427 at (314, 408) -> x=157, y=180.5..203.5 -->
+  <rect x="156" y="180.5" width="6" height="23" fill="#f6cd90" stroke="#ffffff" stroke-width="0.8"/>
+  <text x="111" y="194" fill="#f6cd90" font-size="5.5" font-family="monospace">DOOR 427</text>
+  <!-- Breakable Wall 301 at (310, 555) -> x=155, y=277.5..307.5 -->
+  <rect x="155" y="277.5" width="7.5" height="30" fill="#e87b5a" stroke="#ffd27d" stroke-width="0.8" stroke-dasharray="2 1"/>
+  <text x="108" y="295" fill="#ffd27d" font-size="5.5" font-family="monospace">WALL 301</text>
+  <!-- Laser Gate (704, 336, w=16, h=88) -> x=352, y=168, w=8, h=44 -->
+  <rect x="352" y="168" width="8" height="44" fill="#ff4d6d" fill-opacity="0.35" stroke="#ff4d6d" stroke-width="1.5"/>
+  <text x="364" y="192" fill="#ff8fa3" font-size="5.5" font-family="monospace">LASER GATE (88px)</text>
+
+  <!-- Wing Labels -->
+  <text x="174" y="48" fill="#9bd6c8" font-size="6" font-family="monospace">NORTH BIO-LAB WING</text>
+  <text x="174" y="150" fill="#a8d8e6" font-size="6" font-family="monospace">CENTRAL SECURITY HALL</text>
+  <text x="174" y="268" fill="#ffd27d" font-size="6" font-family="monospace">SOUTH MAINT. ARMORY</text>
+
+  <!-- Squad Spawns (Zone 1) -->
+  <circle cx="34" cy="165" r="2.2" fill="#68c9f5"/><circle cx="34" cy="182.5" r="2.2" fill="#68c9f5"/>
+  <circle cx="34" cy="200" r="2.2" fill="#68c9f5"/><circle cx="34" cy="217.5" r="2.2" fill="#68c9f5"/>
+  <circle cx="51" cy="157.5" r="2.2" fill="#a8e2ff"/><circle cx="51" cy="175" r="2.2" fill="#a8e2ff"/>
+  <circle cx="51" cy="192.5" r="2.2" fill="#a8e2ff"/><circle cx="51" cy="210" r="2.2" fill="#a8e2ff"/>
+  <circle cx="51" cy="227.5" r="2.2" fill="#a8e2ff"/><circle cx="67" cy="192.5" r="2.2" fill="#a8e2ff"/>
+  <circle cx="67" cy="157.5" r="2.5" fill="#7be382"/><circle cx="67" cy="227.5" r="2.5" fill="#7be382"/>
+  <circle cx="67" cy="175" r="2.5" fill="#53d6c8"/><circle cx="67" cy="210" r="2.5" fill="#53d6c8"/>
+  <text x="24" y="244" fill="#8fd5ed" font-size="5.5" font-family="monospace">SQUAD + MK-II</text>
+
+  <!-- Support & Pickups -->
+  <circle cx="124" cy="60" r="4.5" fill="#f6d55c"/><text x="103" y="53" fill="#f6d55c" font-size="5.5" font-family="monospace">EAGLE #1</text>
+  <polygon points="124,81 128,85 124,89 120,85" fill="#68c9f5"/><text x="105" y="96" fill="#68c9f5" font-size="5.5" font-family="monospace">PLASMA</text>
+  <circle cx="274" cy="190" r="4.5" fill="#f6d55c"/><text x="255" y="203" fill="#f6d55c" font-size="5.5" font-family="monospace">EAGLE #2</text>
+  <polygon points="202.5,278.5 206.5,282.5 202.5,286.5 198.5,282.5" fill="#ffd27d"/><text x="188" y="274" fill="#ffd27d" font-size="5.3" font-family="monospace">GREN</text>
+  <polygon points="232.5,321 236.5,325 232.5,329 228.5,325" fill="#ff7f50"/><text x="220" y="338" fill="#ff9d76" font-size="5.3" font-family="monospace">FLAME</text>
+  <polygon points="402.5,186 407.5,190 402.5,194 397.5,190" fill="#ff4df0" stroke="#fff" stroke-width="0.6"/><text x="387" y="203" fill="#ffa3f8" font-size="5.5" font-family="monospace">BLITZ</text>
+
+  <!-- Terminals -->
+  <rect x="316" y="51" width="8" height="8" fill="#53d6c8" stroke="#fff" stroke-width="0.8"/>
+  <text x="287" y="47" fill="#ffffff" font-size="5.5" font-family="monospace">SEC-OVERRIDE</text>
+  <rect x="398.5" y="66" width="8" height="8" fill="#53d6c8" stroke="#fff" stroke-width="0.8"/>
+  <text x="378" y="62" fill="#ffffff" font-size="5.5" font-family="monospace">VAULT-CORE</text>
+
+  <!-- Telepads & Link Arc -->
+  <circle cx="200" cy="325" r="8" fill="#3a295e" stroke="#b98cff" stroke-width="1.4"/>
+  <text x="174" y="342" fill="#d5b8ff" font-size="5.3" font-family="monospace">PAD-ARMORY</text>
+  <circle cx="400" cy="317.5" r="8" fill="#3a295e" stroke="#b98cff" stroke-width="1.4"/>
+  <text x="372" y="334" fill="#d5b8ff" font-size="5.3" font-family="monospace">PAD-VAULT-FLANK</text>
+  <path d="M208 325 C280 350 330 345 392 319" fill="none" stroke="#b98cff" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Growplants -->
+  <circle cx="202.5" cy="97.5" r="4.5" fill="#7be382" stroke="#fff" stroke-width="0.7"/>
+  <circle cx="282.5" cy="57.5" r="4.5" fill="#7be382" stroke="#fff" stroke-width="0.7"/>
+  <text x="180" y="109" fill="#7be382" font-size="5.2" font-family="monospace">GROWPLANT</text>
+
+  <!-- Canisters & Drums -->
+  <rect x="242" y="102" width="6" height="6" fill="#ff9e44"/><rect x="257" y="279.5" width="6" height="6" fill="#ff9e44"/>
+  <circle cx="292.5" cy="80" r="4.5" fill="#ff5e3a"/><circle cx="295" cy="160" r="4.5" fill="#ff5e3a"/>
+  <circle cx="437.5" cy="105" r="4.5" fill="#ff5e3a"/>
+
+  <!-- Nests (3) & Custom Enemies -->
+  <circle cx="320" cy="322.5" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <circle cx="462.5" cy="72.5" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <circle cx="462.5" cy="312.5" r="6" fill="#d94e67" stroke="#ffd0d8" stroke-width="0.8"/>
+  <polygon points="270,96 276,102.5 270,109 264,102.5" fill="#e87b5a" stroke="#fff" stroke-width="0.6"/>
+  <polygon points="317.5,183.5 323.5,190 317.5,196.5 311.5,190" fill="#e87b5a" stroke="#fff" stroke-width="0.6"/>
+  <circle cx="460" cy="190" r="5.5" fill="#ff9e44" stroke="#fff" stroke-width="0.8"/>
+  <path d="M460 97.5 L460 287.5" stroke="#ff9e44" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="435" y="182" fill="#ffd27d" font-size="5.2" font-family="monospace">COURIER</text>
+
+  <!-- Legend Bar -->
+  <rect x="18" y="363" width="476" height="16" rx="2" fill="#0b1721" fill-opacity="0.92" stroke="#2c556e" stroke-width="0.7"/>
+  <rect x="24" y="368" width="6" height="6" fill="#f6cd90"/><text x="33" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Door 427</text>
+  <rect x="72" y="368" width="6" height="6" fill="#e87b5a"/><text x="81" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Wall 301</text>
+  <rect x="120" y="368" width="6" height="6" fill="#ff4d6d"/><text x="129" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Laser Gate</text>
+  <circle cx="180" cy="371" r="3.5" fill="#b98cff"/><text x="187" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Telepads</text>
+  <circle cx="228" cy="371" r="3.5" fill="#7be382"/><text x="235" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Growplant</text>
+  <circle cx="282" cy="371" r="3.5" fill="#f6d55c"/><text x="289" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Pre-Gate Eagles</text>
+  <circle cx="358" cy="371" r="3.5" fill="#d94e67"/><text x="365" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Finite Nests (x3)</text>
+  <rect x="436" y="368" width="6" height="6" fill="#53d6c8"/><text x="445" y="373" fill="#cde8f5" font-size="5.3" font-family="monospace">Terminals</text>
+</svg>

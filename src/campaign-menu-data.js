@@ -257,14 +257,14 @@ window.TriumphCampaignMenuData = (() => {
       id: 'snow',
       name: 'Cryon',
       biomeLabel: 'Snow',
-      subtitle: 'Frozen Glacier Shelves · Ice Teeth',
+      subtitle: 'Whiteout Relay · Polar Compound · Cryo-Citadel',
       classification: 'ARCTIC RELAY THEATER',
       orbitRing: 'inner',
       angleDeg: -145,
       threat: 4,
       accent: '#73dcff',
       art: 'assets/menu/planets/snow.png',
-      description: 'Sub-zero research relays choked by jagged glaciers. Deploy piercing Snow Snipers & Winter Gunners to shatter Cryo Matriarch.',
+      description: 'Sub-zero research compounds and fortified glacial citadels. Man plasma cannons, breach airlocks and bulkheads, flank laser-gated vaults via telepads, and deploy Mk-II Snow Snipers & Winter Gunners against Cryo Matriarch.',
       roster: ['soldier', 'snow-sniper', 'winter-gunner', 'commando'],
       missions: ['custom-snow-whiteout-signal', 'custom-snow-glacier-fork-m2', 'custom-snow-ice-teeth-m3']
     },
@@ -1191,12 +1191,31 @@ window.TriumphCampaignMenuData = (() => {
     Object.fromEntries(PLANETS.flatMap(p => p.missions.map(mid => [mid, p])))
   );
 
+  const CUSTOM_TACTICAL_META = Object.freeze({
+    'custom-snow-whiteout-signal': {
+      sector: 'CRYON // SECTOR 01-N // WHITEOUT RELAY',
+      badges: ['PLASMA CANNON', 'CRYO RIDGE', 'DETOUR PICKUPS'],
+      tips: 'Mount the west-apron plasma cannon (250,385) to cover extractions. Skirt north cryo slicks via the safe northern rim or detour south for grenade/flame pickups and enemy-only drum killboxes.'
+    },
+    'custom-snow-glacier-fork-m2': {
+      sector: 'CRYON // SECTOR 02-R // POLAR RESEARCH COMPOUND',
+      badges: ['AIRLOCK 427', 'WALL 301', 'VAULT LASER GATE', 'TELEPAD FLANK'],
+      tips: 'Breach airlock 427 or shatter south wall 301, trample Bio-Lab growplants, and flip sec-override to drop the East Vault laser gate. Use Armory-to-Vault telepads to flank Brace Beetles and the Brood Courier; press Q for Mk-II Cryo-Rail & Frost Suppression.'
+    },
+    'custom-snow-ice-teeth-m3': {
+      sector: 'CRYON // SECTOR 03-X // GLACIER CRYO-CITADEL',
+      badges: ['2 BAILEY CANNONS', 'CITADEL GATE', 'SNIPER PERCH TELEPAD'],
+      tips: 'Hold the Outer Bailey with two plasma cannons, flip citadel-gate in the North Bastion (or shatter wall 301) to open the Sanctum, and telepad a Snow Sniper onto the south perch to shatter Cryo Matriarch carapace with Mk-II Cryo-Rail (Q).'
+    }
+  });
+
   function buildObjectiveBadges(custom) {
     if (!custom) return ['CUSTOM OP'];
     const o = custom.objective || {};
     const out = [];
     if (o.defeatBoss) out.push('DEFEAT BOSS');
     if (o.activate?.length) out.push(`ACTIVATE ${o.activate.length} RELAY${o.activate.length > 1 ? 'S' : ''}`);
+    if (o.bossGateTerminal) out.push('GATE TERMINAL');
     if (o.use?.length) out.push('UNLOCK DOOR');
     if (o.minimumTime > 0) out.push(`HOLD ${o.minimumTime}s`);
     if (o.rescueCrawlers) out.push('ESCORT CRAWLER');
@@ -1246,6 +1265,7 @@ window.TriumphCampaignMenuData = (() => {
     }
 
     const custom = opts.customMission || (typeof window !== 'undefined' && window.TriumphCustomMissions?.get(id)) || null;
+    const customMeta = CUSTOM_TACTICAL_META[id] || null;
     const isBoss = Boolean(custom?.boss);
     const isM2 = !isBoss && /-m2$/.test(id);
     const boss = isBoss && custom?.boss?.type ? { id: custom.boss.type, ...BOSS_DOSSIERS[custom.boss.type] } : null;
@@ -1281,14 +1301,14 @@ window.TriumphCampaignMenuData = (() => {
       code,
       title: custom?.name || id,
       stageLabel,
-      sector: `${planet.name.toUpperCase()} // ${planet.classification}`,
+      sector: customMeta?.sector || `${planet.name.toUpperCase()} // ${planet.classification}`,
       planet,
       accent,
       accentSoft,
       art: planet.art,
       threat: isBoss ? 5 : isM2 ? Math.min(5, Math.max(3, planet.threat)) : Math.max(2, planet.threat - 1),
-      badges: buildObjectiveBadges(custom),
-      tips: boss ? boss.counterplay : veterans.length ? `Press Q (or Special) to trigger ${veterans.map(v => v.label).join(' / ')}.` : planet.description,
+      badges: [...buildObjectiveBadges(custom), ...(customMeta?.badges || [])],
+      tips: customMeta?.tips || (boss ? boss.counterplay : veterans.length ? `Press Q (or Special) to trigger ${veterans.map(v => v.label).join(' / ')}.` : planet.description),
       veterans,
       boss,
       customEnemies,

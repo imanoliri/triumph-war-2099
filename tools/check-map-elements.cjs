@@ -29,7 +29,7 @@ for (const m of [1, 7]) {
   assert.equal(spy.calls.length, 0, 'Original mission ' + m + ' must emit 0 TriumphMapElements draw calls');
 }
 
-api.loadCustomMission('custom-snow-whiteout-signal');
+api.loadCustomMission('custom-jungle-canopy-recon');
 {
   const s = w.__fixture().state;
   assert.equal(s.doors.length, 0);
