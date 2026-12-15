@@ -2184,6 +2184,15 @@
         "reviewedImplementationCommit": "f02e2220f15de2abc23de48e9a74ec20afbc2484",
         "squashCommit": "b2b5b5e5dd9d15854a81cb2b05330bf58e423442"
       }
+    },
+    {
+      "id": "TRI-129",
+      "title": "Wave 5 v2 overhaul (Orbital Scrapyard, Khora Prime variant-b)",
+      "task": "docs/tasks/wave5-orbital-desert-v2-overhaul.md",
+      "status": "Ready",
+      "reason": "Director approved Wave 5 v2 overhaul scope and acceptance",
+      "questions": [],
+      "approval": "Director approved Wave 5 v2 overhaul scope and acceptance"
     }
   ],
   "events": [
@@ -8478,6 +8487,25 @@
         "fidelity-auditor",
         "b2b5b5e5dd9d15854a81cb2b05330bf58e423442",
         "f02e2220f15de2abc23de48e9a74ec20afbc2484"
+      ]
+    },
+    {
+      "at": "2026-12-15T13:27:24.287Z",
+      "command": "create",
+      "ticket": "TRI-129",
+      "details": [
+        "wave5-orbital-desert-v2-overhaul",
+        "Wave 5 v2 overhaul (Orbital Scrapyard, Khora Prime variant-b)",
+        "Rebuild Orbital M2/M3 and Khora Prime variant-b on pixel_terrain_engine.py, enrich Orbital M1 and variant-b outside immutable contracts, update Orbital checks/catalogue/STATUS.md."
+      ]
+    },
+    {
+      "at": "2026-12-15T13:27:42.064Z",
+      "command": "move",
+      "ticket": "TRI-129",
+      "details": [
+        "Ready",
+        "Director approved Wave 5 v2 overhaul scope and acceptance"
       ]
     }
   ]
