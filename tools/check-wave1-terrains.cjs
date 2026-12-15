@@ -15,8 +15,10 @@ process.chdir(ROOT);
 const WAVE1_TERRAINS = [
   { id: 'snow-glacier-fork', optionId: 'snow-a', builder: 'tools/build-snow-glacier-fork.py' },
   { id: 'snow-ice-teeth', optionId: 'snow-c', builder: 'tools/build-snow-ice-teeth.py' },
+  { id: 'volcanic-forge', optionId: 'volcanic-a', builder: 'tools/build-volcanic-forge.py' },
   { id: 'volcanic-fissure-bridges', optionId: 'volcanic-b', builder: 'tools/build-volcanic-fissure-bridges.py' },
   { id: 'volcanic-quarry-trident', optionId: 'volcanic-c', builder: 'tools/build-volcanic-quarry-trident.py' },
+  { id: 'jungle-canopy', optionId: 'jungle-a', builder: 'tools/build-jungle-canopy.py' },
   { id: 'jungle-ruin-spiral', optionId: 'jungle-b', builder: 'tools/build-jungle-ruin-spiral.py' },
   { id: 'jungle-three-clearings', optionId: 'jungle-c', builder: 'tools/build-jungle-three-clearings.py' },
   { id: 'undercity-service-ladder', optionId: 'undercity-b', builder: 'tools/build-undercity-service-ladder.py' },

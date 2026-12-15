@@ -1,66 +1,326 @@
 {
+  "schemaVersion": 2,
   "id": "jungle-three-clearings",
+  "name": "Canopy Bio-Lab & Boss Glade",
+  "biome": "jungle",
+  "archetypeId": "arch-tiered-bastion",
+  "loopId": "loop-two-stage-boss-siege",
+  "flowId": "flow-north-cqb-south",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#jungle-c",
-  "selectedOption": "jungle-c",
-  "points": [
-    [
-      160,
-      390
-    ],
-    [
-      400,
-      170
-    ],
-    [
-      450,
-      620
-    ],
-    [
-      760,
-      390
-    ],
-    [
-      860,
-      150
-    ],
-    [
-      860,
-      620
-    ]
+  "seed": 26066,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "zone-1-north-cqb-complex",
+      "name": "North Multi-Room Bio-Lab Complex",
+      "bounds": [
+        96,
+        52,
+        928,
+        360
+      ],
+      "material": "cqb-grates-and-security-doors"
+    },
+    {
+      "id": "zone-2-blast-threshold",
+      "name": "Bio-Lab Airlock & Power-Turret Causeway",
+      "bounds": [
+        160,
+        344,
+        864,
+        432
+      ],
+      "material": "caution-threshold-and-turret"
+    },
+    {
+      "id": "zone-3-south-boss-glade",
+      "name": "Southern Sunlit Jungle Boss Glade",
+      "bounds": [
+        180,
+        408,
+        844,
+        720
+      ],
+      "material": "sunken-glade-and-monolith-pillars"
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      0,
-      2
-    ],
-    [
-      1,
-      3
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      3,
-      5
-    ],
-    [
-      4,
-      5
-    ]
+  "breaches": [
+    {
+      "id": "south-west-door",
+      "kind": "door",
+      "object": 244,
+      "at": [
+        250,
+        360
+      ],
+      "bounds": [
+        204,
+        344,
+        296,
+        376
+      ],
+      "widthPx": 92
+    },
+    {
+      "id": "south-east-door",
+      "kind": "door",
+      "object": 244,
+      "at": [
+        774,
+        360
+      ],
+      "bounds": [
+        728,
+        344,
+        820,
+        376
+      ],
+      "widthPx": 92
+    },
+    {
+      "id": "glade-laser-gate",
+      "kind": "laser-gate",
+      "terminalKey": "glade-lock",
+      "bounds": [
+        468,
+        352,
+        556,
+        368
+      ],
+      "widthPx": 88
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "label": "commander-1",
+      "x": 456,
+      "y": 100,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 490,
+      "y": 100,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 524,
+      "y": 100,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 558,
+      "y": 100,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 440,
+      "y": 138,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 474,
+      "y": 138,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 508,
+      "y": 138,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 542,
+      "y": 138,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 576,
+      "y": 138,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 610,
+      "y": 138,
+      "radius": 18
+    },
+    {
+      "label": "recon-1",
+      "x": 456,
+      "y": 176,
+      "radius": 18
+    },
+    {
+      "label": "recon-2",
+      "x": 558,
+      "y": 176,
+      "radius": 18
+    },
+    {
+      "label": "medic-1",
+      "x": 490,
+      "y": 176,
+      "radius": 18
+    },
+    {
+      "label": "medic-2",
+      "x": 524,
+      "y": 176,
+      "radius": 18
+    },
+    {
+      "label": "west-cqb-door",
+      "x": 360,
+      "y": 246,
+      "radius": 18
+    },
+    {
+      "label": "east-cqb-door",
+      "x": 660,
+      "y": 246,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-w",
+      "x": 250,
+      "y": 246,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-e",
+      "x": 774,
+      "y": 246,
+      "radius": 18
+    },
+    {
+      "label": "pickup-plasma",
+      "x": 512,
+      "y": 218,
+      "radius": 18
+    },
+    {
+      "label": "terminal-glade-lock",
+      "x": 512,
+      "y": 284,
+      "radius": 18
+    },
+    {
+      "label": "south-door-w",
+      "x": 250,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "south-door-center-gate",
+      "x": 512,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "south-door-e",
+      "x": 774,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "turret-glade",
+      "x": 512,
+      "y": 420,
+      "radius": 18
+    },
+    {
+      "label": "growplant-w",
+      "x": 250,
+      "y": 444,
+      "radius": 18
+    },
+    {
+      "label": "growplant-e",
+      "x": 774,
+      "y": 444,
+      "radius": 18
+    },
+    {
+      "label": "drum-w",
+      "x": 424,
+      "y": 520,
+      "radius": 18
+    },
+    {
+      "label": "drum-e",
+      "x": 600,
+      "y": 520,
+      "radius": 18
+    },
+    {
+      "label": "boss-weaver",
+      "x": 512,
+      "y": 548,
+      "radius": 18
+    },
+    {
+      "label": "nest-sw",
+      "x": 256,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "nest-se",
+      "x": 768,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "bug-1",
+      "x": 240,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "bug-2",
+      "x": 780,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "bug-3",
+      "x": 512,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "bug-4",
+      "x": 256,
+      "y": 556,
+      "radius": 18
+    },
+    {
+      "label": "bug-5",
+      "x": 768,
+      "y": 556,
+      "radius": 18
+    },
+    {
+      "label": "moth-glade",
+      "x": 380,
+      "y": 600,
+      "radius": 18
+    },
+    {
+      "label": "hunter-glade",
+      "x": 644,
+      "y": 600,
+      "radius": 18
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Jungle M3 North-to-South CQB-to-Glade with glade auto-turret power relay and monolith pillars."
 }

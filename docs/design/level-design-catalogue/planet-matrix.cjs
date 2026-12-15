@@ -55,12 +55,12 @@ const planetMatrix = [
     missionId: 'custom-volcanic-forge-strike',
     terrainId: 'volcanic-forge',
     reworkMode: 'full-rebuild',
-    archetypeId: 'arch-canyon-outpost',
+    archetypeId: 'arch-compound-breach',
     flowId: 'flow-center-siege',
-    loopId: 'loop-split-front-assault',
+    loopId: 'loop-outbreak-purge',
     interactiveElements: ['elem-floor-hazard', 'elem-breakable-wall', 'elem-barrel-drum', 'elem-breach-chain', 'elem-power-turret', 'elem-tactical-pickups'],
     setPieces: ['setpiece-hazard-crossroads', 'setpiece-barrel-killbox'],
-    tacticalNotes: 'Center-forge breakout into basalt canyon flanks around central magma core, pairing thermal hazard vents with power-node auto-turrets and chained drum-to-301 slag bulkhead breaches.'
+    tacticalNotes: 'Center-forge breakout into outer compounds around central steel refinery, pairing slag hazard vents with North power-node auto-turret and chained drum-to-301 East Cooling Vault breaches.'
   },
   {
     planetId: 'volcanic',
@@ -71,8 +71,8 @@ const planetMatrix = [
     reworkMode: 'full-rebuild',
     archetypeId: 'arch-archipelago-bridges',
     flowId: 'flow-split-pincer',
-    loopId: 'loop-outbreak-purge',
-    interactiveElements: ['elem-floor-hazard', 'elem-energy-bridge', 'elem-door-unlocked', 'elem-barrel-canister', 'elem-tactical-pickups'],
+    loopId: 'loop-split-front-assault',
+    interactiveElements: ['elem-floor-hazard', 'elem-energy-bridge', 'elem-power-turret', 'elem-door-unlocked', 'elem-barrel-canister', 'elem-tactical-pickups'],
     setPieces: ['setpiece-breach-flank', 'setpiece-sniper-gallery-vs-elbow'],
     tacticalNotes: 'Split-squad pincer across asymmetric basalt islands reunited by terminal-activated energy bridges over lava fissures; Cooling & Demolition Troopers control bridge mouths.'
   },

@@ -1,114 +1,159 @@
-"""Author Volcanic planet forge strike mission terrain. Pillow build tool; runtime remains dependency-free.
+"""Ignis M1 Volcanic Forge Strike (volcanic-forge) — v2 2.5D Pixel-Art Overhaul.
 
-Generates assets/custom/volcanic-forge/ terrain.png, collision.png, geometry.json, terrain.js.
-Palette reference: Dark basalt rock, glowing magma channels, industrial metal forge structures, thermal choke points.
+Archetype: arch-compound-breach | Flow: flow-center-siege | Loop: loop-outbreak-purge
+Center-outward L-shaped refinery compound with North Power Station (energizing central
+auto-turret), East Cooling Vault (breakable 301 wall + chained drum flank & south door),
+South Fuel Depot, West Helipad, 3/4 basalt cliffs, and glowing lava caldera rim.
 """
 from pathlib import Path
-import random, json, base64
-from PIL import Image, ImageDraw
+import sys
 
-root = Path(__file__).resolve().parents[1]
-out = root / 'assets/custom/volcanic-forge'
-out.mkdir(parents=True, exist_ok=True)
-rng = random.Random(80808)
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-# 512x384 authoring canvas, scaled 2x to 1024x768
-im = Image.new('RGB', (512, 384), (32, 28, 24))
-d = ImageDraw.Draw(im)
+import pixel_terrain_engine as pe
 
-# Floor textures: basalt noise, ash, dark volcanic stone
-rock_colors = [(26, 22, 20), (38, 32, 28), (48, 40, 34), (20, 18, 16), (56, 46, 38)]
-for _ in range(22000):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    d.line((x, y, x + rng.choice([0, 1, 2]), y), fill=rng.choice(rock_colors))
+TERRAIN_ID = "volcanic-forge"
+DISPLAY_NAME = "Caldera Outpost Forge"
+ARCHETYPE_ID = "arch-compound-breach"
+LOOP_ID = "loop-outbreak-purge"
+FLOW_ID = "flow-center-siege"
+SEED = 21011
 
-# Magma rivers / pools background noise and glow (in 512x384 space)
-magma_colors = [(190, 45, 0), (220, 70, 0), (245, 110, 0), (255, 160, 20), (255, 200, 40)]
 
-for _ in range(3000):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    if (140 <= x <= 190 and 100 <= y <= 280) or (300 <= x <= 330 and 30 <= y <= 350):
-        d.point((x, y), fill=rng.choice(magma_colors))
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("volcanic", seed=SEED)
+    pc.paint_ground_patch([(18, 28), (150, 40), (168, 130), (36, 136)], alt_rgb=(70, 56, 52))
+    pc.paint_ground_patch([(336, 256), (492, 240), (496, 366), (318, 362)], alt_rgb=(72, 54, 48))
 
-# Polygons for obstacle structures and lava rock formations (in 1024x768 space)
-polygons = [
-    # Top border basalt wall
-    [(0, 0), (1024, 0), (1024, 50), (0, 50)],
-    # Bottom border basalt wall
-    [(0, 725), (1024, 725), (1024, 768), (0, 768)],
-    # West outer basalt rock formations (North & South of staging)
-    [(0, 50), (60, 50), (60, 250), (0, 250)],
-    [(0, 530), (60, 530), (60, 725), (0, 725)],
-    # North Basalt Chokepoint Wall
-    [(240, 120), (370, 120), (370, 190), (240, 190)],
-    # South Basalt Chokepoint Wall
-    [(240, 570), (370, 570), (370, 640), (240, 640)],
-    # Central Magma Forge Core (Island basalt block)
-    [(460, 260), (600, 260), (620, 340), (600, 490), (460, 490), (440, 340)],
-    # Northeast Thermal Chamber Pillar
-    [(750, 100), (840, 100), (840, 260), (750, 260)],
-    # Southeast Thermal Chamber Pillar
-    [(750, 510), (840, 510), (840, 670), (750, 670)]
-]
+    # Perimeter basalt walls keeping actors safely inside playable canyon
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
 
-mask = Image.new('1', (1024, 768), 0)
-md = ImageDraw.Draw(mask)
-for points in polygons:
-    md.polygon(points, fill=1)
-    p = [(x // 2, y // 2) for x, y in points]
-    d.polygon(p, fill=(45, 40, 48))
-    
-    # Layered industrial forge steel / basalt rock shading
-    cx = sum(x for x, y in p) / len(p)
-    cy = sum(y for x, y in p) / len(p)
-    for scale, color in [(0.92, (35, 30, 38)), (0.78, (55, 50, 60)), (0.60, (75, 70, 82))]:
-        d.polygon([(int(cx + (x - cx) * scale), int(cy + (y - cy) * scale)) for x, y in p], fill=color)
+    # Zone 1 (Center): Fortified L-shaped steel refinery (squad center siege spawn)
+    pc.draw_tiled_floor((184, 132, 316, 260), tile_size=16, variant="concrete")
+    pc.draw_tiled_floor((136, 132, 184, 212), tile_size=16, variant="alt")
+    pc.draw_grate_bay((204, 152, 236, 184))
+    pc.draw_caution_strip((240, 132, 316, 137))
+    pc.draw_stairs((184, 246, 216, 260), horizontal=True)
+    pc.draw_turret_pad(496, 336)
 
-# Texture noise on obstacles
-small_mask = mask.resize((512, 384), Image.Resampling.NEAREST)
-for _ in range(3500):
-    x, y = rng.randrange(512), rng.randrange(384)
-    if small_mask.getpixel((x, y)):
-        d.line((x, y, x + rng.randrange(1, 4), y), fill=rng.choice([(30, 26, 32), (50, 44, 54), (70, 62, 76), (90, 80, 96)]))
+    # Doors: N (x=250..286 -> 500..572), W (y=160..196 -> 320..392), S (x=236..272 -> 472..544), E (y=180..216 -> 360..432)
+    pc.draw_wall_segment((132, 126, 320, 138), door_gaps=[(250, 124, 286, 142)])
+    pc.draw_wall_segment((132, 138, 142, 216), door_gaps=[(130, 160, 144, 196)])
+    pc.draw_wall_segment((132, 210, 186, 222))
+    pc.draw_wall_segment((180, 222, 190, 266))
+    pc.draw_wall_segment((186, 256, 320, 268), door_gaps=[(236, 254, 272, 270)])
+    pc.draw_wall_segment((312, 138, 322, 260), door_gaps=[(310, 180, 324, 216)])
 
-# HUD top strip
-d.rectangle((0, 0, 511, 15), fill=(24, 20, 18))
+    # Outer Compound 1 (North Power Station -> forge-pressure-alpha powers central auto-turret)
+    pc.draw_tiled_floor((190, 28, 318, 86), tile_size=16, variant="alt")
+    pc.draw_grate_bay((222, 42, 286, 72))
+    pc.draw_wall_segment((186, 24, 322, 36))
+    pc.draw_wall_segment((186, 36, 194, 88))
+    pc.draw_wall_segment((314, 36, 322, 88))
+    pc.draw_wall_segment((194, 80, 314, 90), door_gaps=[(236, 78, 272, 92)])
+    pc.draw_conduit_line([(254, 86), (254, 152)], glowing=True)
 
-im = im.resize((1024, 768), Image.Resampling.NEAREST)
-collision_mask = mask.resize((1024, 768), Image.Resampling.NEAREST)
+    # Outer Compound 2 (East Cooling Vault -> West 301 breakable breach + wide South open doorway)
+    pc.draw_tiled_floor((384, 138, 488, 250), tile_size=16, variant="concrete")
+    pc.draw_caution_strip((384, 138, 390, 250))
+    pc.draw_wall_segment((380, 132, 492, 144))
+    pc.draw_wall_segment((380, 144, 390, 252), door_gaps=[(378, 174, 392, 210)])
+    pc.draw_wall_segment((482, 144, 492, 252))
+    pc.draw_wall_segment((380, 244, 492, 256), door_gaps=[(420, 242, 456, 258)])
+    pc.draw_creep_breach(452, 212, 20, 16, vines=False)
 
-im.save(out / 'terrain.png')
-collision_mask.convert('L').save(out / 'collision.png')
+    # Outer Compound 3 (South Fuel Depot)
+    pc.draw_tiled_floor((176, 304, 332, 364), tile_size=16, variant="alt")
+    pc.draw_wall_segment((172, 298, 336, 310), door_gaps=[(236, 296, 272, 312)])
+    pc.draw_wall_segment((172, 310, 180, 366))
+    pc.draw_wall_segment((328, 310, 336, 366))
 
-bits = bytearray(1024 * 768 // 8)
-for y in range(768):
-    for x in range(1024):
-        if collision_mask.getpixel((x, y)):
-            n = y * 1024 + x
-            bits[n >> 3] |= 1 << (n & 7)
+    # Sculpted 3/4 volcanic basalt cliffs & glowing lava caldera rim (kept clear of nests/spawn lanes)
+    pc.draw_cliff_mass([(16, 24), (104, 24), (110, 62), (76, 82), (18, 78)], face_h=14, add_vines=True)
+    pc.draw_cliff_mass([(394, 24), (492, 22), (496, 66), (434, 72), (388, 56)], face_h=14, add_vines=True)
+    pc.draw_cliff_mass([(18, 286), (92, 282), (104, 332), (76, 352), (18, 348)], face_h=14, add_vines=False)
+    pc.draw_liquid_chasm(
+        [(412, 314), (498, 298), (498, 366), (392, 366)],
+        crust_islands=[[(438, 330), (464, 326), (468, 346), (442, 348)]],
+    )
+    pc.draw_helipad(68, 178, r=18)
+    pc.draw_parked_apc(156, 152, solid=False)
 
-geometry = {
-    'width': 1024,
-    'height': 768,
-    'polygons': polygons,
-    'staging': [120, 390],
-    'terminals': [[845, 190], [845, 580]],
-    'nests': [[450, 160], [720, 180], [450, 600], [720, 580]],
-    'hazards': [[420, 190], [650, 390], [420, 590]]
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2), encoding='utf8')
+    clear_checkpoints = [
+        {"label": "commander-1", "x": 456, "y": 390, "radius": 18},
+        {"label": "commander-2", "x": 456, "y": 424, "radius": 18},
+        {"label": "commander-3", "x": 490, "y": 390, "radius": 18},
+        {"label": "commander-4", "x": 490, "y": 424, "radius": 18},
+        {"label": "soldier-1", "x": 524, "y": 384, "radius": 18},
+        {"label": "soldier-2", "x": 524, "y": 418, "radius": 18},
+        {"label": "soldier-3", "x": 524, "y": 452, "radius": 18},
+        {"label": "soldier-4", "x": 558, "y": 384, "radius": 18},
+        {"label": "soldier-5", "x": 558, "y": 418, "radius": 18},
+        {"label": "soldier-6", "x": 558, "y": 452, "radius": 18},
+        {"label": "soldier-7", "x": 422, "y": 390, "radius": 18},
+        {"label": "soldier-8", "x": 422, "y": 424, "radius": 18},
+        {"label": "turret-center", "x": 496, "y": 336, "radius": 18},
+        {"label": "cannon-east", "x": 594, "y": 336, "radius": 18},
+        {"label": "door-north", "x": 536, "y": 268, "radius": 18},
+        {"label": "door-west", "x": 272, "y": 356, "radius": 18},
+        {"label": "door-south", "x": 508, "y": 524, "radius": 18},
+        {"label": "door-east", "x": 634, "y": 396, "radius": 18},
+        {"label": "north-station-door", "x": 508, "y": 170, "radius": 18},
+        {"label": "terminal-alpha", "x": 508, "y": 114, "radius": 18},
+        {"label": "east-vault-wall-301", "x": 768, "y": 380, "radius": 18},
+        {"label": "east-vault-south-door", "x": 876, "y": 498, "radius": 18},
+        {"label": "terminal-beta", "x": 864, "y": 380, "radius": 18},
+        {"label": "south-depot-gate", "x": 508, "y": 608, "radius": 18},
+        {"label": "support-troops", "x": 216, "y": 356, "radius": 18},
+        {"label": "support-tank", "x": 136, "y": 356, "radius": 18},
+        {"label": "pickup-plasma", "x": 388, "y": 356, "radius": 18},
+        {"label": "pickup-grenade", "x": 508, "y": 686, "radius": 18},
+        {"label": "pickup-flame", "x": 590, "y": 686, "radius": 18},
+        {"label": "prop-drum-chain", "x": 736, "y": 380, "radius": 18},
+        {"label": "prop-drum-s1", "x": 440, "y": 672, "radius": 18},
+        {"label": "prop-drum-s2", "x": 576, "y": 672, "radius": 18},
+        {"label": "prop-canister-nw", "x": 324, "y": 210, "radius": 18},
+        {"label": "hazard-slag-east", "x": 692, "y": 340, "radius": 18},
+        {"label": "hazard-slag-se", "x": 692, "y": 566, "radius": 18},
+        {"label": "nest-nw", "x": 144, "y": 236, "radius": 18},
+        {"label": "nest-ne", "x": 860, "y": 200, "radius": 18},
+        {"label": "nest-sw", "x": 252, "y": 632, "radius": 18},
+        {"label": "nest-se", "x": 740, "y": 644, "radius": 18},
+    ]
 
-metadata = {
-    'id': 'volcanic-forge',
-    'name': 'Volcanic Forge',
-    'width': 1024,
-    'height': 768,
-    'image': 'assets/custom/volcanic-forge/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': 'Authored deterministic volcanic forge terrain, seed 80808, no recovered pixels.'
-}
+    zones = [
+        {"id": "zone-1-central-refinery", "name": "Central L-Shaped Forge Refinery", "bounds": [272, 264, 632, 520], "material": "riveted-steel-grates"},
+        {"id": "zone-2-outer-compounds", "name": "North Power Station & South Fuel Depot", "bounds": [344, 56, 672, 728], "material": "concrete-bulkheads-and-drums"},
+        {"id": "zone-3-cooling-vault-caldera", "name": "East Cooling Vault & Basalt Caldera Flanks", "bounds": [760, 120, 984, 680], "material": "slag-basalt-and-vault-plates"},
+    ]
+    breaches = [
+        {"id": "refinery-west-door", "kind": "door", "object": 427, "at": [274, 356], "bounds": [264, 320, 284, 392], "widthPx": 72},
+        {"id": "east-vault-wall-301", "kind": "breakable-wall", "object": 301, "at": [764, 350], "bounds": [760, 348, 780, 420], "widthPx": 72},
+    ]
 
-js_content = "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'volcanic-forge':" + json.dumps(metadata, separators=(',', ':')) + "});\n"
-(out / 'terrain.js').write_text(js_content, encoding='utf8')
+    pe.export_terrain(
+        out_dir,
+        TERRAIN_ID,
+        DISPLAY_NAME,
+        "volcanic",
+        ARCHETYPE_ID,
+        LOOP_ID,
+        FLOW_ID,
+        SEED,
+        pc,
+        zones,
+        clear_checkpoints,
+        breaches=breaches,
+        notes="Volcanic M1 Center Siege overhaul with North Power Station turret link & chained East Vault breach.",
+    )
+    print(f"Built {TERRAIN_ID} ({FLOW_ID}) in {out_dir}")
 
-print('Authored Volcanic Forge terrain, collision and JS payload.')
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "assets/custom" / TERRAIN_ID
+    build(out)

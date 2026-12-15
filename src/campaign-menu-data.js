@@ -279,7 +279,7 @@ window.TriumphCampaignMenuData = (() => {
       threat: 5,
       accent: '#ff7b3b',
       art: 'assets/menu/planets/volcanic.png',
-      description: 'Volatile magma bridges spanning boiling caldera vents. Pair Demolition satchels with Cooling Cryo-Domes to bring down Magma Colossus.',
+      description: 'Center-siege basalt refineries, split-squad energy bridges spanning magma chasms, and obsidian climb sanctums. Pair Demolition satchels with Cooling Cryo-Domes against Magma Colossus.',
       roster: ['soldier', 'demolition-trooper', 'cooling-trooper', 'commando'],
       missions: ['custom-volcanic-forge-strike', 'custom-volcanic-fissure-bridges-m2', 'custom-volcanic-quarry-trident-m3']
     },
@@ -294,7 +294,7 @@ window.TriumphCampaignMenuData = (() => {
       threat: 4,
       accent: '#63e37c',
       art: 'assets/menu/planets/jungle.png',
-      description: 'Predator-filled temple ruins hidden beneath thick emerald canopy. Combine Recon reveal flares with Field Medic bio-shields.',
+      description: 'Sunlit temple warrens, alarm-rigged ziggurats, and CQB research labs opening into canopy glades. Combine Recon reveal flares with Field Medic bio-shields.',
       roster: ['soldier', 'recon', 'field-medic', 'commando'],
       missions: ['custom-jungle-canopy-recon', 'custom-jungle-ruin-spiral-m2', 'custom-jungle-three-clearings-m3']
     },
@@ -1206,6 +1206,36 @@ window.TriumphCampaignMenuData = (() => {
       sector: 'CRYON // SECTOR 03-X // GLACIER CRYO-CITADEL',
       badges: ['2 BAILEY CANNONS', 'CITADEL GATE', 'SNIPER PERCH TELEPAD'],
       tips: 'Hold the Outer Bailey with two plasma cannons, flip citadel-gate in the North Bastion (or shatter wall 301) to open the Sanctum, and telepad a Snow Sniper onto the south perch to shatter Cryo Matriarch carapace with Mk-II Cryo-Rail (Q).'
+    },
+    'custom-volcanic-forge-strike': {
+      sector: 'IGNIS // SECTOR 01-C // CALDERA OUTPOST FORGE',
+      badges: ['CENTER SIEGE', 'POWER TURRET', 'CHAINED WALL 301'],
+      tips: 'Hold inside the central steel refinery, push North to energize the plaza auto-turret at forge-pressure-alpha, and chain the drum beside wall 301 to breach the East Cooling Vault.'
+    },
+    'custom-volcanic-fissure-bridges-m2': {
+      sector: 'IGNIS // SECTOR 02-M // SMELTER CATACOMBS',
+      badges: ['SPLIT INSERTION', 'ENERGY BRIDGE', 'AUTO-TURRET'],
+      tips: 'Rally Alpha in NW CQB smelters to activate fissure-west and extend the Central Energy Bridge while Beta clears the SW gorge; reunite to storm the East Core Citadel.'
+    },
+    'custom-volcanic-quarry-trident-m3': {
+      sector: 'IGNIS // SECTOR 03-X // OBSIDIAN SANCTUM',
+      badges: ['SOUTH->NORTH CLIMB', '2 CANNONS', 'FLANK TELEPAD'],
+      tips: 'Advance north out of the Mining Bunker past twin Plasma Cannons, drop obsidian-gate (or flank via the east telepad), and quench Magma Colossus slams with Cryo-Domes & Cluster Magma.'
+    },
+    'custom-jungle-canopy-recon': {
+      sector: 'VERDANTIA // SECTOR 01-R // OVERGROWN STATION',
+      badges: ['SW->NE RAID', 'GROWPLANT CONTEST', 'SURVIVOR EXTRACT'],
+      tips: 'Push diagonally SW->NE through the breached Bio-Dome while trampling growplants, acquire the NE survivor team, blast the south wall-and-canister shortcut (301), and extract at SW Helipad.'
+    },
+    'custom-jungle-ruin-spiral-m2': {
+      sector: 'VERDANTIA // SECTOR 02-Z // SUNKEN ZIGGURAT VAULT',
+      badges: ['U-TURN HEIST', 'ALARM REVERSAL', 'TELEPAD FLANK'],
+      tips: 'Sweep West->North->East across sandstone stairs to flip spiral-outer, breach the Sanctuary laser gate, and trigger spiral-core Alarm Reversal to unlock the direct South Escape bulkhead.'
+    },
+    'custom-jungle-three-clearings-m3': {
+      sector: 'VERDANTIA // SECTOR 03-X // CANOPY BIO-LAB & GLADE',
+      badges: ['CQB->GLADE', 'POWER TURRET', 'GROWPLANT RACE'],
+      tips: 'Clear North CQB laboratories, flip glade-lock to drop the laser gate & activate the glade plasma auto-turret, and defeat Apex Canopy Weaver among the South monolith pillars.'
     }
   });
 

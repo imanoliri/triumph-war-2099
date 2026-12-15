@@ -1,7 +1,7 @@
 # Wave 1 v2 Overhaul: Cryon (Snow art), Ignis (Volcanic M1-M3), Verdantia (Jungle M1-M3)
 
 - Ticket: TRI-125; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/wave1-cryon-ignis-verdantia-v2-overhaul`
 
 ## Goal and user-visible outcome
 
@@ -12,10 +12,10 @@ Complete Wave 1 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Acceptance criteria
 
-- [ ] `tools/build-snow-glacier-fork.py` and `tools/build-snow-ice-teeth.py` render via `tools/pixel_terrain_engine.py` (`BIOMES['snow']`, `512x384` -> `1024x768`) with visually honest 2.5D masonry bulkheads and 3/4 ice cliffs, keeping `tools/check-pilot-snow-trilogy.cjs` and `tools/check-wave1-terrains.cjs` green.
-- [ ] All 6 Ignis (`volcanic-forge`, `volcanic-fissure-bridges`, `volcanic-quarry-trident`) and Verdantia (`jungle-canopy`, `jungle-ruin-spiral`, `jungle-three-clearings`) builders use `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, and `98,304`-byte LSB `terrain.js`, and pass visual inspection + `check-wave1-terrains.cjs`.
-- [ ] `src/custom-missions.js` & `src/campaign-menu-data.js` implement distinct non-linear flows and v2 interactive mechanics across Ignis M1-M3 and Verdantia M1-M3 (all `support` eagles strictly pre-gate; split-squad deployment on `volcanic-fissure-bridges`; power bridge & auto-turrets; alarm reversal in `jungle-ruin-spiral`; CQB-to-glade in `jungle-three-clearings`), with updated `docs/design/level-design-catalogue/` checks green.
-- [ ] `tools/check-wave1-terrains.cjs`, `tools/check-wave1-campaign.cjs`, `tools/check-volcanic-forge.cjs`, `tools/check-jungle-canopy.cjs`, `tools/check-pilot-snow-trilogy.cjs`, `tools/check-custom-support.cjs`, `tools/check-map-elements.cjs`, `tools/check-rendering.cjs`, and full `node tools/dev.cjs test` pass.
+- [x] `tools/build-snow-glacier-fork.py` and `tools/build-snow-ice-teeth.py` render via `tools/pixel_terrain_engine.py` (`BIOMES['snow']`, `512x384` -> `1024x768`) with visually honest 2.5D masonry bulkheads and 3/4 ice cliffs, keeping `tools/check-pilot-snow-trilogy.cjs` and `tools/check-wave1-terrains.cjs` green.
+- [x] All 6 Ignis (`volcanic-forge`, `volcanic-fissure-bridges`, `volcanic-quarry-trident`) and Verdantia (`jungle-canopy`, `jungle-ruin-spiral`, `jungle-three-clearings`) builders use `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, and `98,304`-byte LSB `terrain.js`, and pass visual inspection + `check-wave1-terrains.cjs`.
+- [x] `src/custom-missions.js` & `src/campaign-menu-data.js` implement distinct non-linear flows and v2 interactive mechanics across Ignis M1-M3 and Verdantia M1-M3 (all `support` eagles strictly pre-gate; split-squad deployment on `volcanic-fissure-bridges`; power bridge & auto-turrets; alarm reversal in `jungle-ruin-spiral`; CQB-to-glade in `jungle-three-clearings`), with updated `docs/design/level-design-catalogue/` checks green.
+- [x] `tools/check-wave1-terrains.cjs`, `tools/check-wave1-campaign.cjs`, `tools/check-volcanic-forge.cjs`, `tools/check-jungle-canopy.cjs`, `tools/check-pilot-snow-trilogy.cjs`, `tools/check-custom-support.cjs`, `tools/check-map-elements.cjs`, `tools/check-rendering.cjs`, and full `node tools/dev.cjs test` pass.
 
 ## Scope and decisions
 
@@ -43,3 +43,4 @@ Complete Wave 1 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Sessions
 
+- [2026-12-15 / 002](../journal/2026-12-15-002-wave1-cryon-ignis-verdantia-v2-overhaul.md)

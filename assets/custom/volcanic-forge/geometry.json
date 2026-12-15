@@ -1,222 +1,320 @@
 {
+  "schemaVersion": 2,
+  "id": "volcanic-forge",
+  "name": "Caldera Outpost Forge",
+  "biome": "volcanic",
+  "archetypeId": "arch-compound-breach",
+  "loopId": "loop-outbreak-purge",
+  "flowId": "flow-center-siege",
   "width": 1024,
   "height": 768,
-  "polygons": [
-    [
-      [
-        0,
-        0
+  "seed": 21011,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "zone-1-central-refinery",
+      "name": "Central L-Shaped Forge Refinery",
+      "bounds": [
+        272,
+        264,
+        632,
+        520
       ],
-      [
-        1024,
-        0
+      "material": "riveted-steel-grates"
+    },
+    {
+      "id": "zone-2-outer-compounds",
+      "name": "North Power Station & South Fuel Depot",
+      "bounds": [
+        344,
+        56,
+        672,
+        728
       ],
-      [
-        1024,
-        50
+      "material": "concrete-bulkheads-and-drums"
+    },
+    {
+      "id": "zone-3-cooling-vault-caldera",
+      "name": "East Cooling Vault & Basalt Caldera Flanks",
+      "bounds": [
+        760,
+        120,
+        984,
+        680
       ],
-      [
-        0,
-        50
-      ]
-    ],
-    [
-      [
-        0,
-        725
-      ],
-      [
-        1024,
-        725
-      ],
-      [
-        1024,
-        768
-      ],
-      [
-        0,
-        768
-      ]
-    ],
-    [
-      [
-        0,
-        50
-      ],
-      [
-        60,
-        50
-      ],
-      [
-        60,
-        250
-      ],
-      [
-        0,
-        250
-      ]
-    ],
-    [
-      [
-        0,
-        530
-      ],
-      [
-        60,
-        530
-      ],
-      [
-        60,
-        725
-      ],
-      [
-        0,
-        725
-      ]
-    ],
-    [
-      [
-        240,
-        120
-      ],
-      [
-        370,
-        120
-      ],
-      [
-        370,
-        190
-      ],
-      [
-        240,
-        190
-      ]
-    ],
-    [
-      [
-        240,
-        570
-      ],
-      [
-        370,
-        570
-      ],
-      [
-        370,
-        640
-      ],
-      [
-        240,
-        640
-      ]
-    ],
-    [
-      [
-        460,
-        260
-      ],
-      [
-        600,
-        260
-      ],
-      [
-        620,
-        340
-      ],
-      [
-        600,
-        490
-      ],
-      [
-        460,
-        490
-      ],
-      [
-        440,
-        340
-      ]
-    ],
-    [
-      [
-        750,
-        100
-      ],
-      [
-        840,
-        100
-      ],
-      [
-        840,
-        260
-      ],
-      [
-        750,
-        260
-      ]
-    ],
-    [
-      [
-        750,
-        510
-      ],
-      [
-        840,
-        510
-      ],
-      [
-        840,
-        670
-      ],
-      [
-        750,
-        670
-      ]
-    ]
+      "material": "slag-basalt-and-vault-plates"
+    }
   ],
-  "staging": [
-    120,
-    390
+  "breaches": [
+    {
+      "id": "refinery-west-door",
+      "kind": "door",
+      "object": 427,
+      "at": [
+        274,
+        356
+      ],
+      "bounds": [
+        264,
+        320,
+        284,
+        392
+      ],
+      "widthPx": 72
+    },
+    {
+      "id": "east-vault-wall-301",
+      "kind": "breakable-wall",
+      "object": 301,
+      "at": [
+        764,
+        350
+      ],
+      "bounds": [
+        760,
+        348,
+        780,
+        420
+      ],
+      "widthPx": 72
+    }
   ],
-  "terminals": [
-    [
-      845,
-      190
-    ],
-    [
-      845,
-      580
-    ]
+  "clearCheckpoints": [
+    {
+      "label": "commander-1",
+      "x": 456,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 456,
+      "y": 424,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 490,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 490,
+      "y": 424,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 524,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 524,
+      "y": 418,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 524,
+      "y": 452,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 558,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 558,
+      "y": 418,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 558,
+      "y": 452,
+      "radius": 18
+    },
+    {
+      "label": "soldier-7",
+      "x": 422,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "soldier-8",
+      "x": 422,
+      "y": 424,
+      "radius": 18
+    },
+    {
+      "label": "turret-center",
+      "x": 496,
+      "y": 336,
+      "radius": 18
+    },
+    {
+      "label": "cannon-east",
+      "x": 594,
+      "y": 336,
+      "radius": 18
+    },
+    {
+      "label": "door-north",
+      "x": 536,
+      "y": 268,
+      "radius": 18
+    },
+    {
+      "label": "door-west",
+      "x": 272,
+      "y": 356,
+      "radius": 18
+    },
+    {
+      "label": "door-south",
+      "x": 508,
+      "y": 524,
+      "radius": 18
+    },
+    {
+      "label": "door-east",
+      "x": 634,
+      "y": 396,
+      "radius": 18
+    },
+    {
+      "label": "north-station-door",
+      "x": 508,
+      "y": 170,
+      "radius": 18
+    },
+    {
+      "label": "terminal-alpha",
+      "x": 508,
+      "y": 114,
+      "radius": 18
+    },
+    {
+      "label": "east-vault-wall-301",
+      "x": 768,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "east-vault-south-door",
+      "x": 876,
+      "y": 498,
+      "radius": 18
+    },
+    {
+      "label": "terminal-beta",
+      "x": 864,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "south-depot-gate",
+      "x": 508,
+      "y": 608,
+      "radius": 18
+    },
+    {
+      "label": "support-troops",
+      "x": 216,
+      "y": 356,
+      "radius": 18
+    },
+    {
+      "label": "support-tank",
+      "x": 136,
+      "y": 356,
+      "radius": 18
+    },
+    {
+      "label": "pickup-plasma",
+      "x": 388,
+      "y": 356,
+      "radius": 18
+    },
+    {
+      "label": "pickup-grenade",
+      "x": 508,
+      "y": 686,
+      "radius": 18
+    },
+    {
+      "label": "pickup-flame",
+      "x": 590,
+      "y": 686,
+      "radius": 18
+    },
+    {
+      "label": "prop-drum-chain",
+      "x": 736,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "prop-drum-s1",
+      "x": 440,
+      "y": 672,
+      "radius": 18
+    },
+    {
+      "label": "prop-drum-s2",
+      "x": 576,
+      "y": 672,
+      "radius": 18
+    },
+    {
+      "label": "prop-canister-nw",
+      "x": 324,
+      "y": 210,
+      "radius": 18
+    },
+    {
+      "label": "hazard-slag-east",
+      "x": 692,
+      "y": 340,
+      "radius": 18
+    },
+    {
+      "label": "hazard-slag-se",
+      "x": 692,
+      "y": 566,
+      "radius": 18
+    },
+    {
+      "label": "nest-nw",
+      "x": 144,
+      "y": 236,
+      "radius": 18
+    },
+    {
+      "label": "nest-ne",
+      "x": 860,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "nest-sw",
+      "x": 252,
+      "y": 632,
+      "radius": 18
+    },
+    {
+      "label": "nest-se",
+      "x": 740,
+      "y": 644,
+      "radius": 18
+    }
   ],
-  "nests": [
-    [
-      450,
-      160
-    ],
-    [
-      720,
-      180
-    ],
-    [
-      450,
-      600
-    ],
-    [
-      720,
-      580
-    ]
-  ],
-  "hazards": [
-    [
-      420,
-      190
-    ],
-    [
-      650,
-      390
-    ],
-    [
-      420,
-      590
-    ]
-  ]
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Volcanic M1 Center Siege overhaul with North Power Station turret link & chained East Vault breach."
 }

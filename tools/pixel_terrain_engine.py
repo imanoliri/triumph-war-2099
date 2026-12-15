@@ -682,7 +682,8 @@ class PixelCanvas:
         for sx0, sy0, sx1, sy1 in segs:
             if solid:
                 self.md.rectangle((sx0, sy0, sx1, sy1), fill=255)
-            self.d.rectangle((sx0 + 2, sy1 + 1, sx1 + 2, min(H - 1, sy1 + 8)), fill=shade(b["tile_lo"], -18))
+            if sy1 + 1 < H:
+                self.d.rectangle((sx0 + 2, sy1 + 1, min(W - 1, sx1 + 2), min(H - 1, sy1 + 8)), fill=shade(b["tile_lo"], -18))
             if is_horiz:
                 cap_h = max(4, min(7, (sy1 - sy0) // 2))
                 self.d.rectangle((sx0, sy0, sx1, sy0 + cap_h), fill=(12, 14, 18), outline=b["wall_trim"])

@@ -1,74 +1,292 @@
 {
+  "schemaVersion": 2,
   "id": "volcanic-fissure-bridges",
+  "name": "Smelter Catacombs",
+  "biome": "volcanic",
+  "archetypeId": "arch-archipelago-bridges",
+  "loopId": "loop-split-front-assault",
+  "flowId": "flow-split-pincer",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#volcanic-b",
-  "selectedOption": "volcanic-b",
-  "points": [
-    [
-      510,
-      650
-    ],
-    [
-      190,
-      650
-    ],
-    [
-      190,
-      160
-    ],
-    [
-      510,
-      160
-    ],
-    [
-      850,
-      160
-    ],
-    [
-      850,
-      650
-    ],
-    [
-      510,
-      400
-    ]
+  "seed": 22022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "zone-1-nw-smelter-and-sw-gorge",
+      "name": "NW CQB Smelter & SW Lava Gorge",
+      "bounds": [
+        28,
+        56,
+        412,
+        712
+      ],
+      "material": "split-smelter-and-basalt"
+    },
+    {
+      "id": "zone-2-magma-chasm-bridge",
+      "name": "Magma Chasm & Energy Bridge Span",
+      "bounds": [
+        428,
+        40,
+        608,
+        728
+      ],
+      "material": "glowing-magma-and-hardlight-bridge"
+    },
+    {
+      "id": "zone-3-east-core-citadel",
+      "name": "East Fissure Core Citadel",
+      "bounds": [
+        616,
+        72,
+        984,
+        708
+      ],
+      "material": "citadel-grates-and-vault"
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      0
-    ],
-    [
-      2,
-      6
-    ],
-    [
-      6,
-      5
-    ]
+  "breaches": [
+    {
+      "id": "nw-south-cqb-door",
+      "kind": "door",
+      "object": 427,
+      "at": [
+        206,
+        160
+      ],
+      "bounds": [
+        196,
+        124,
+        216,
+        196
+      ],
+      "widthPx": 72
+    },
+    {
+      "id": "central-energy-bridge",
+      "kind": "energy-bridge",
+      "terminalKey": "fissure-west",
+      "bounds": [
+        432,
+        332,
+        608,
+        412
+      ],
+      "widthPx": 80
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "label": "commander-1",
+      "x": 100,
+      "y": 124,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 100,
+      "y": 164,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 134,
+      "y": 110,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 134,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 134,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "demolition-1",
+      "x": 168,
+      "y": 244,
+      "radius": 18
+    },
+    {
+      "label": "demolition-2",
+      "x": 134,
+      "y": 244,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 100,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 100,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 136,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 136,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 136,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "cooler-1",
+      "x": 172,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "cooler-2",
+      "x": 172,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "west-shelf-mid",
+      "x": 100,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "nw-cqb-door",
+      "x": 206,
+      "y": 160,
+      "radius": 18
+    },
+    {
+      "label": "terminal-fissure-west",
+      "x": 312,
+      "y": 128,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-nw",
+      "x": 274,
+      "y": 244,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-sw",
+      "x": 332,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "pickup-plasma",
+      "x": 360,
+      "y": 244,
+      "radius": 18
+    },
+    {
+      "label": "sw-ruin-door",
+      "x": 326,
+      "y": 590,
+      "radius": 18
+    },
+    {
+      "label": "bridge-west",
+      "x": 400,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "bridge-mid",
+      "x": 516,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "bridge-east",
+      "x": 624,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "citadel-hub",
+      "x": 700,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "terminal-fissure-east",
+      "x": 868,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "pickup-grenade",
+      "x": 700,
+      "y": 160,
+      "radius": 18
+    },
+    {
+      "label": "pickup-flame",
+      "x": 700,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "nest-sw",
+      "x": 340,
+      "y": 650,
+      "radius": 18
+    },
+    {
+      "label": "nest-ne",
+      "x": 900,
+      "y": 160,
+      "radius": 18
+    },
+    {
+      "label": "nest-se",
+      "x": 900,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "spitter-ne",
+      "x": 844,
+      "y": 160,
+      "radius": 18
+    },
+    {
+      "label": "spitter-se",
+      "x": 844,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "beetle-west",
+      "x": 340,
+      "y": 544,
+      "radius": 18
+    },
+    {
+      "label": "beetle-east",
+      "x": 716,
+      "y": 264,
+      "radius": 18
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Volcanic M2 Split Pincer with NW Power Relay extending Energy Bridge over magma chasm."
 }

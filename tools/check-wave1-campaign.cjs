@@ -60,6 +60,7 @@ const WAVE1_SPECS = [
     specialists: ['demolition-trooper', 'cooling-trooper'],
     customEnemyTypes: ['brace-beetle', 'siege-spitter'],
     bossType: 'magma-colossus',
+    bossGateTerminal: 'obsidian-gate',
     nestCount: 2,
     budgets: [2, 3, 3, 4, 5]
   },
@@ -82,6 +83,7 @@ const WAVE1_SPECS = [
     specialists: ['recon', 'field-medic'],
     customEnemyTypes: ['signal-moth', 'tether-hunter'],
     bossType: 'apex-canopy-weaver',
+    bossGateTerminal: 'glade-lock',
     nestCount: 2,
     budgets: [2, 3, 3, 4, 5]
   }
@@ -149,10 +151,11 @@ for (const spec of WAVE1_SPECS) {
     const humanBlocked = (x, y) => curF.blocked(x, y, true);
     const gateKeys = new Set([
       ...(curS.laserGates || []).map(g => g.terminalKey).filter(Boolean),
+      ...(curS.bridges || []).map(b => b.terminalKey).filter(Boolean),
       ...(curS.doors || []).filter(d => d.locked && d.terminalKey).map(d => d.terminalKey),
       ...(curM.objective?.bossGateTerminal ? [curM.objective.bossGateTerminal] : [])
     ]);
-    const isGated = (curS.laserGates?.length || 0) > 0 || (curS.doors || []).some(d => d.locked);
+    const isGated = (curS.laserGates?.length || 0) > 0 || (curS.bridges?.length || 0) > 0 || (curS.doors || []).some(d => d.locked);
     const checkPoint = (x, y, label, routeFn = humanBlocked, rev = 'pre') => {
       assert(x >= 0 && x < 1024 && y >= 48 && y < 768, `${spec.id} ${diff} ${label} bounds (${x},${y})`);
       assert(!routeFn(x, y), `${spec.id} ${diff} ${label} passable (${x},${y})`);
@@ -161,6 +164,14 @@ for (const spec of WAVE1_SPECS) {
 
     if (isGated) {
       assert(curS.laserGates.every(g => g.active), `${spec.id} ${diff}: laserGates start active`);
+      assert((curS.bridges || []).every(br => !br.active), `${spec.id} ${diff}: bridges start inactive`);
+      for (const ld of (curS.doors || []).filter(d => d.locked && !d.terminalKey)) {
+        assert.equal(ld.open, false, `${spec.id} ${diff}: alarm-locked door starts closed`);
+        const doorMidY = ld.y + ld.h / 2;
+        for (let px = ld.x + 6; px <= ld.x + ld.w - 6; px += 12) {
+          assert(humanBlocked(px, doorMidY), `${spec.id} ${diff}: alarm-locked door blocks width x=${px}`);
+        }
+      }
       for (const u of curS.humans) checkPoint(u.x, u.y, `pre-gate human:${u.type}`, humanBlocked, 'pre');
       for (const sp of curM.support || []) checkPoint(sp.x, sp.y, `pre-gate support:${sp.type}`, humanBlocked, 'pre');
       for (const t of curS.terminals.filter(t => gateKeys.has(t.key))) {
@@ -173,6 +184,7 @@ for (const spec of WAVE1_SPECS) {
         if (gateKeys.has(t.key)) curF.interact({ x: t.x, y: t.y }, t);
       }
       assert(curS.laserGates.every(g => !g.active), `${spec.id} ${diff}: gate-unlock terminal drops laserGates`);
+      assert((curS.bridges || []).every(br => br.active), `${spec.id} ${diff}: gate/bridge terminal activates bridges`);
     }
 
     const postRev = isGated ? 'post' : 'base';
@@ -198,6 +210,7 @@ for (const spec of WAVE1_SPECS) {
       curS = curF.state;
       curM = curS.customMission;
       assert(curS.laserGates.every(g => g.active), `${spec.id} ${diff}: reset restores laserGates`);
+      assert((curS.bridges || []).every(br => !br.active), `${spec.id} ${diff}: reset restores bridges`);
     }
 
     // Mk-II Veteran Specialist promotion checks
@@ -243,6 +256,23 @@ for (const spec of WAVE1_SPECS) {
         assert.equal(term.active, true);
         if (curS.laserGates?.some(g => g.terminalKey === term.key)) {
           assert(curS.laserGates.filter(g => g.terminalKey === term.key).every(g => !g.active), `${spec.id} ${diff}: ${term.key} drops laserGate`);
+        }
+        if (curS.bridges?.some(br => br.terminalKey === term.key)) {
+          assert(curS.bridges.filter(br => br.terminalKey === term.key).every(br => br.active), `${spec.id} ${diff}: ${term.key} activates energy bridge`);
+        }
+        if (curS.powerTurrets?.some(pt => pt.terminalKey === term.key)) {
+          assert(curS.powerTurrets.filter(pt => pt.terminalKey === term.key).every(pt => pt.active), `${spec.id} ${diff}: ${term.key} energizes auto-turret`);
+        }
+        if (curS.alarmReversal?.trigger === 'terminal' && curS.alarmReversal.triggerKey === term.key) {
+          assert.equal(curS.alarmTriggered, true, `${spec.id} ${diff}: ${term.key} triggers alarmReversal`);
+          assert(curS.doors.every(d => !d.locked), `${spec.id} ${diff}: alarmReversal unlocks escape door`);
+          for (const ed of (curS.doors || []).filter(d => d.key === 'south-escape-door' || d.id === 'south-escape-door')) {
+            assert(!humanBlocked(ed.x + ed.w / 2, ed.y + ed.h / 2), `${spec.id} ${diff}: unlocked escape door becomes passable for humans`);
+          }
+          curF.update(1.5);
+          assert(curS.aliens.length > 0, `${spec.id} ${diff}: alarmReversal spawns pursuit bugs`);
+          curS.aliens = [];
+          curS.alarmPending = [];
         }
         assert.equal(curF.missionProgress().ready, tIdx === curS.terminals.length - 1, `${spec.id} ${diff}: M2 terminal ${tIdx + 1}`);
       }
@@ -327,4 +357,26 @@ for (const m1Id of ['custom-snow-whiteout-signal', 'custom-volcanic-forge-strike
   assert(startHumans.every(u => u.alive && u.hp > 0), 'All Volcanic M2 starting squad members survive first 2.0s without player input');
 }
 
-console.log('Passed Wave-1 campaign checks: all 6 M2/M3 missions x 5 difficulties, terrain passability/reachability, Mk-II veterans, custom enemies, Planet Bosses, objective/victory gates, restart resets, M1 isolation, and Volcanic M2 opening survivability.');
+// 5. Volcanic M3 SW bunker wall 301 completely seals 56px breach and canister chains all 4 segments open
+{
+  b.doc.querySelector('#difficulty').value = 'normal';
+  api.loadCustomMission('custom-volcanic-quarry-trident-m3');
+  const f = b.w.__fixture();
+  const s = f.state;
+  for (const px of [174, 185, 199, 213, 224]) {
+    assert(f.blocked(px, 548, true), `Volcanic M3 SW bunker breach sealed pre-blast at x=${px}`);
+  }
+  const can = s.props.find(p => !p.wall && p.object === 70 && Math.hypot(p.x - 200, p.y - 504) < 16);
+  assert(can, 'Volcanic M3 breach canister present near (200, 504)');
+  s.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  for (let i = 0; i < 4; i++) {
+    s.bullets.push({ x: can.x, y: can.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
+    f.update(0.02);
+  }
+  assert(can.destroyed, 'Volcanic M3 breach canister destroyed');
+  assert(s.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), 'Volcanic M3 all 4 wall 301 segments chained open');
+  assert(!f.blocked(200, 548, true), 'Volcanic M3 SW bunker breach passable post-blast');
+}
+
+console.log('Passed Wave-1 campaign checks: all 6 M2/M3 missions x 5 difficulties, terrain passability/reachability, Mk-II veterans, custom enemies, Planet Bosses, objective/victory gates, restart resets, M1 isolation, Volcanic M2 opening survivability, and Volcanic M3 wall-301 seal.');

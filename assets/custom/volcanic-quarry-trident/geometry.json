@@ -1,74 +1,340 @@
 {
+  "schemaVersion": 2,
   "id": "volcanic-quarry-trident",
+  "name": "Obsidian Sanctum",
+  "biome": "volcanic",
+  "archetypeId": "arch-cavern-to-sanctum",
+  "loopId": "loop-two-stage-boss-siege",
+  "flowId": "flow-south-north",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#volcanic-c",
-  "selectedOption": "volcanic-c",
-  "points": [
-    [
-      150,
-      390
-    ],
-    [
-      380,
-      390
-    ],
-    [
-      620,
-      160
-    ],
-    [
-      870,
-      160
-    ],
-    [
-      620,
-      390
-    ],
-    [
-      620,
-      620
-    ],
-    [
-      870,
-      620
-    ]
+  "seed": 23033,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "zone-1-south-mining-bunker",
+      "name": "South Mining Bunker",
+      "bounds": [
+        88,
+        536,
+        936,
+        728
+      ],
+      "material": "riveted-mining-steel"
+    },
+    {
+      "id": "zone-2-caldera-trident",
+      "name": "Volcanic Caldera & Obsidian Mesas",
+      "bounds": [
+        32,
+        288,
+        992,
+        536
+      ],
+      "material": "lava-chasms-and-basalt"
+    },
+    {
+      "id": "zone-3-obsidian-sanctum",
+      "name": "North Ancient Temple Sanctum",
+      "bounds": [
+        168,
+        48,
+        856,
+        288
+      ],
+      "material": "temple-stone-and-magma-arena"
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      1,
-      4
-    ],
-    [
-      4,
-      3
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      4
-    ]
+  "breaches": [
+    {
+      "id": "bunker-west-breach-301",
+      "kind": "breakable-wall",
+      "object": 301,
+      "at": [
+        170,
+        520
+      ],
+      "bounds": [
+        172,
+        532,
+        228,
+        564
+      ],
+      "widthPx": 56
+    },
+    {
+      "id": "sanctum-laser-gate",
+      "kind": "laser-gate",
+      "terminalKey": "obsidian-gate",
+      "bounds": [
+        448,
+        276,
+        576,
+        292
+      ],
+      "widthPx": 128
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "label": "commander-1",
+      "x": 456,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 490,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 524,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 558,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 440,
+      "y": 660,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 474,
+      "y": 660,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 508,
+      "y": 660,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 542,
+      "y": 660,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 576,
+      "y": 660,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 610,
+      "y": 660,
+      "radius": 18
+    },
+    {
+      "label": "demolition-1",
+      "x": 456,
+      "y": 696,
+      "radius": 18
+    },
+    {
+      "label": "demolition-2",
+      "x": 490,
+      "y": 696,
+      "radius": 18
+    },
+    {
+      "label": "cooler-1",
+      "x": 524,
+      "y": 696,
+      "radius": 18
+    },
+    {
+      "label": "cooler-2",
+      "x": 558,
+      "y": 696,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-west",
+      "x": 220,
+      "y": 640,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-east",
+      "x": 790,
+      "y": 640,
+      "radius": 18
+    },
+    {
+      "label": "pickup-plasma",
+      "x": 512,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "south-door-center",
+      "x": 512,
+      "y": 548,
+      "radius": 18
+    },
+    {
+      "label": "south-wall-west",
+      "x": 200,
+      "y": 548,
+      "radius": 18
+    },
+    {
+      "label": "cannon-west",
+      "x": 272,
+      "y": 484,
+      "radius": 18
+    },
+    {
+      "label": "cannon-east",
+      "x": 748,
+      "y": 484,
+      "radius": 18
+    },
+    {
+      "label": "terminal-obsidian-gate",
+      "x": 208,
+      "y": 496,
+      "radius": 18
+    },
+    {
+      "label": "telepad-south",
+      "x": 824,
+      "y": 640,
+      "radius": 18
+    },
+    {
+      "label": "telepad-sanctum",
+      "x": 772,
+      "y": 224,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-gate-south",
+      "x": 512,
+      "y": 324,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-gate-center",
+      "x": 512,
+      "y": 284,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-gate-north",
+      "x": 512,
+      "y": 244,
+      "radius": 18
+    },
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-reinforcement-trail",
+      "x": 64,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "boss-colossus",
+      "x": 512,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "nest-nw",
+      "x": 244,
+      "y": 130,
+      "radius": 18
+    },
+    {
+      "label": "nest-ne",
+      "x": 776,
+      "y": 130,
+      "radius": 18
+    },
+    {
+      "label": "hazard-west",
+      "x": 408,
+      "y": 204,
+      "radius": 18
+    },
+    {
+      "label": "hazard-east",
+      "x": 616,
+      "y": 204,
+      "radius": 18
+    },
+    {
+      "label": "drum-mid",
+      "x": 512,
+      "y": 448,
+      "radius": 18
+    },
+    {
+      "label": "canister-w",
+      "x": 200,
+      "y": 504,
+      "radius": 18
+    },
+    {
+      "label": "bug-1",
+      "x": 264,
+      "y": 440,
+      "radius": 18
+    },
+    {
+      "label": "bug-2",
+      "x": 756,
+      "y": 440,
+      "radius": 18
+    },
+    {
+      "label": "bug-3",
+      "x": 512,
+      "y": 484,
+      "radius": 18
+    },
+    {
+      "label": "bug-4",
+      "x": 400,
+      "y": 224,
+      "radius": 18
+    },
+    {
+      "label": "bug-5",
+      "x": 624,
+      "y": 224,
+      "radius": 18
+    },
+    {
+      "label": "beetle-sanctum",
+      "x": 252,
+      "y": 224,
+      "radius": 18
+    },
+    {
+      "label": "spitter-sanctum",
+      "x": 740,
+      "y": 180,
+      "radius": 18
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Volcanic M3 South-to-North biome transition climb into North Obsidian Boss Sanctum."
 }

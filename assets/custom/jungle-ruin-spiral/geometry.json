@@ -1,86 +1,374 @@
 {
+  "schemaVersion": 2,
   "id": "jungle-ruin-spiral",
+  "name": "Sunken Ziggurat Vault",
+  "biome": "jungle",
+  "archetypeId": "arch-concentric-citadel",
+  "loopId": "loop-compound-infiltration",
+  "flowId": "flow-uturn-escape",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#jungle-b",
-  "selectedOption": "jungle-b",
-  "points": [
-    [
-      150,
-      170
-    ],
-    [
-      740,
-      170
-    ],
-    [
-      870,
-      390
-    ],
-    [
-      740,
-      620
-    ],
-    [
-      250,
-      620
-    ],
-    [
-      250,
-      350
-    ],
-    [
-      560,
-      350
-    ],
-    [
-      560,
-      560
-    ]
+  "seed": 25055,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "zone-1-sw-moat-entry",
+      "name": "SW Moat Staging & Stairway",
+      "bounds": [
+        32,
+        48,
+        224,
+        704
+      ],
+      "material": "jungle-floor-and-turquoise-moat"
+    },
+    {
+      "id": "zone-2-outer-ziggurat-ring",
+      "name": "Outer Stepped Ziggurat Concourse",
+      "bounds": [
+        208,
+        68,
+        816,
+        704
+      ],
+      "material": "stepped-sandstone-flagstones"
+    },
+    {
+      "id": "zone-3-inner-sanctuary",
+      "name": "Inner Temple Relic Sanctum",
+      "bounds": [
+        352,
+        216,
+        672,
+        532
+      ],
+      "material": "elevated-temple-altar"
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      7
-    ],
-    [
-      7,
-      6
-    ],
-    [
-      6,
-      5
-    ],
-    [
-      5,
-      4
-    ],
-    [
-      4,
-      3
-    ],
-    [
-      6,
-      2
-    ],
-    [
-      1,
-      6
-    ]
+  "breaches": [
+    {
+      "id": "sanctuary-east-laser-gate",
+      "kind": "laser-gate",
+      "terminalKey": "spiral-outer",
+      "bounds": [
+        660,
+        336,
+        680,
+        420
+      ],
+      "widthPx": 84
+    },
+    {
+      "id": "sanctuary-north-door",
+      "kind": "door",
+      "object": 244,
+      "at": [
+        512,
+        220
+      ],
+      "bounds": [
+        472,
+        204,
+        552,
+        236
+      ],
+      "widthPx": 80
+    },
+    {
+      "id": "south-escape-door",
+      "kind": "locked-alarm-door",
+      "object": 272,
+      "at": [
+        482,
+        544
+      ],
+      "bounds": [
+        484,
+        516,
+        540,
+        548
+      ],
+      "widthPx": 56
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "label": "commander-1",
+      "x": 88,
+      "y": 544,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 88,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 88,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 124,
+      "y": 544,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 124,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 124,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 160,
+      "y": 544,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 160,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 160,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 160,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "recon-1",
+      "x": 124,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "recon-2",
+      "x": 88,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "medic-1",
+      "x": 160,
+      "y": 504,
+      "radius": 18
+    },
+    {
+      "label": "medic-2",
+      "x": 124,
+      "y": 504,
+      "radius": 18
+    },
+    {
+      "label": "west-south-entry",
+      "x": 212,
+      "y": 592,
+      "radius": 18
+    },
+    {
+      "label": "west-north-stairs",
+      "x": 212,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "north-gallery-w",
+      "x": 380,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "north-gallery-e",
+      "x": 640,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "east-corridor-n",
+      "x": 740,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "east-corridor-m",
+      "x": 740,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "east-corridor-s",
+      "x": 740,
+      "y": 580,
+      "radius": 18
+    },
+    {
+      "label": "south-escape-door",
+      "x": 512,
+      "y": 532,
+      "radius": 18
+    },
+    {
+      "label": "south-outer-stairs",
+      "x": 512,
+      "y": 694,
+      "radius": 18
+    },
+    {
+      "label": "sanctuary-east-gate",
+      "x": 670,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "sanctuary-north-arch",
+      "x": 512,
+      "y": 220,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-nw",
+      "x": 276,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "support-troops-e",
+      "x": 740,
+      "y": 300,
+      "radius": 18
+    },
+    {
+      "label": "pickup-plasma",
+      "x": 288,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "pickup-grenade",
+      "x": 740,
+      "y": 460,
+      "radius": 18
+    },
+    {
+      "label": "terminal-spiral-outer",
+      "x": 740,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "terminal-spiral-core",
+      "x": 512,
+      "y": 376,
+      "radius": 18
+    },
+    {
+      "label": "pickup-blitz",
+      "x": 436,
+      "y": 376,
+      "radius": 18
+    },
+    {
+      "label": "growplant-1",
+      "x": 456,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "growplant-2",
+      "x": 568,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "telepad-sw",
+      "x": 290,
+      "y": 612,
+      "radius": 18
+    },
+    {
+      "label": "telepad-se",
+      "x": 736,
+      "y": 612,
+      "radius": 18
+    },
+    {
+      "label": "nest-ne",
+      "x": 736,
+      "y": 136,
+      "radius": 18
+    },
+    {
+      "label": "nest-se",
+      "x": 736,
+      "y": 636,
+      "radius": 18
+    },
+    {
+      "label": "nest-mid",
+      "x": 288,
+      "y": 368,
+      "radius": 18
+    },
+    {
+      "label": "moth-1",
+      "x": 640,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "moth-2",
+      "x": 680,
+      "y": 612,
+      "radius": 18
+    },
+    {
+      "label": "hunter-1",
+      "x": 560,
+      "y": 376,
+      "radius": 18
+    },
+    {
+      "label": "bug-1",
+      "x": 412,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "bug-2",
+      "x": 740,
+      "y": 240,
+      "radius": 18
+    },
+    {
+      "label": "bug-3",
+      "x": 740,
+      "y": 500,
+      "radius": 18
+    },
+    {
+      "label": "bug-4",
+      "x": 420,
+      "y": 612,
+      "radius": 18
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Jungle M2 U-Turn Ziggurat Heist with Core-Grab Alarm Reversal opening South Escape chute."
 }
