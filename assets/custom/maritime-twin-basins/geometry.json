@@ -1,74 +1,228 @@
 {
+  "schemaVersion": 2,
   "id": "maritime-twin-basins",
+  "name": "Twin Sea-Lock Basins",
+  "biome": "maritime",
+  "archetypeId": "arch-quadrant-vault",
+  "loopId": "loop-two-stage-boss-siege",
+  "flowId": "flow-split-pincer",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#maritime-c",
-  "selectedOption": "maritime-c",
-  "points": [
-    [
-      510,
-      620
-    ],
-    [
-      240,
-      620
-    ],
-    [
-      240,
-      170
-    ],
-    [
-      510,
-      170
-    ],
-    [
-      800,
-      170
-    ],
-    [
-      800,
-      620
-    ],
-    [
-      510,
-      390
-    ]
+  "seed": 32022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-apron",
+      "kind": "staging",
+      "rect": [
+        36,
+        64,
+        184,
+        716
+      ]
+    },
+    {
+      "id": "south-promenade",
+      "kind": "pincer",
+      "rect": [
+        184,
+        532,
+        988,
+        716
+      ]
+    },
+    {
+      "id": "se-ordnance-vault",
+      "kind": "vault",
+      "rect": [
+        776,
+        568,
+        976,
+        708
+      ]
+    },
+    {
+      "id": "abyssal-sanctum",
+      "kind": "boss",
+      "rect": [
+        192,
+        68,
+        984,
+        324
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      0
-    ],
-    [
-      0,
-      6
-    ],
-    [
-      6,
-      3
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-seawall-m",
+      "x": 110,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 200,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 200,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 236,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 236,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 236,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "suppressor-1",
+      "x": 272,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "grenadier-1",
+      "x": 272,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 580,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 580,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 616,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 616,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 616,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "suppressor-2",
+      "x": 652,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "grenadier-2",
+      "x": 652,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "terminal-floodgate",
+      "x": 112,
+      "y": 460,
+      "radius": 18
+    },
+    {
+      "label": "support-w",
+      "x": 112,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "support-c",
+      "x": 512,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "causeway-s",
+      "x": 512,
+      "y": 580,
+      "radius": 18
+    },
+    {
+      "label": "causeway-n",
+      "x": 512,
+      "y": 380,
+      "radius": 18
+    },
+    {
+      "label": "floodgate-mouth",
+      "x": 512,
+      "y": 324,
+      "radius": 18
+    },
+    {
+      "label": "boss-arena",
+      "x": 512,
+      "y": 170,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-w",
+      "x": 260,
+      "y": 170,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-e",
+      "x": 800,
+      "y": 170,
+      "radius": 18
+    },
+    {
+      "label": "east-promenade",
+      "x": 872,
+      "y": 450,
+      "radius": 18
+    },
+    {
+      "label": "ordnance-door",
+      "x": 872,
+      "y": 560,
+      "radius": 18
+    },
+    {
+      "label": "ordnance-vault",
+      "x": 872,
+      "y": 640,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Pelagos M3 v2: Split Pincer seawall quadrants -> basin-floodgate laserGate -> Abyssal Leviathan Deep Basin."
 }

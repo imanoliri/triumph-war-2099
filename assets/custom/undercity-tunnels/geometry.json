@@ -1,223 +1,210 @@
 {
+  "schemaVersion": 2,
+  "id": "undercity-tunnels",
+  "name": "Warren Cistern Atrium",
+  "biome": "undercity",
+  "archetypeId": "arch-warren-atrium",
+  "loopId": "loop-compound-infiltration",
+  "flowId": "flow-east-west-counter",
   "width": 1024,
   "height": 768,
-  "polygons": [
-    [
-      [
-        0,
-        0
-      ],
-      [
-        1024,
-        0
-      ],
-      [
-        1024,
-        50
-      ],
-      [
-        0,
-        50
+  "seed": 33011,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "east-staging",
+      "kind": "staging",
+      "rect": [
+        808,
+        64,
+        988,
+        712
       ]
-    ],
-    [
-      [
-        0,
-        725
-      ],
-      [
-        1024,
-        725
-      ],
-      [
-        1024,
-        768
-      ],
-      [
-        0,
-        768
+    },
+    {
+      "id": "central-atrium",
+      "kind": "atrium",
+      "rect": [
+        252,
+        224,
+        796,
+        552
       ]
-    ],
-    [
-      [
-        0,
-        50
-      ],
-      [
-        60,
-        50
-      ],
-      [
-        60,
-        270
-      ],
-      [
-        0,
-        270
+    },
+    {
+      "id": "sw-sluice-armory",
+      "kind": "vault",
+      "rect": [
+        252,
+        568,
+        424,
+        712
       ]
-    ],
-    [
-      [
-        0,
-        510
-      ],
-      [
-        60,
-        510
-      ],
-      [
-        60,
-        725
-      ],
-      [
-        0,
-        725
+    },
+    {
+      "id": "west-extraction",
+      "kind": "extract",
+      "rect": [
+        36,
+        56,
+        244,
+        716
       ]
-    ],
-    [
-      [
-        310,
-        240
-      ],
-      [
-        370,
-        240
-      ],
-      [
-        370,
-        340
-      ],
-      [
-        310,
-        340
-      ]
-    ],
-    [
-      [
-        310,
-        440
-      ],
-      [
-        370,
-        440
-      ],
-      [
-        370,
-        540
-      ],
-      [
-        310,
-        540
-      ]
-    ],
-    [
-      [
-        620,
-        100
-      ],
-      [
-        660,
-        100
-      ],
-      [
-        660,
-        260
-      ],
-      [
-        620,
-        260
-      ]
-    ],
-    [
-      [
-        620,
-        510
-      ],
-      [
-        660,
-        510
-      ],
-      [
-        660,
-        670
-      ],
-      [
-        620,
-        670
-      ]
-    ],
-    [
-      [
-        780,
-        270
-      ],
-      [
-        840,
-        270
-      ],
-      [
-        840,
-        500
-      ],
-      [
-        780,
-        500
-      ]
-    ]
+    }
   ],
-  "staging": [
-    120,
-    390
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "extract-hub",
+      "x": 104,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "west-south-door",
+      "x": 160,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "west-north-door",
+      "x": 160,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 850,
+      "y": 310,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 850,
+      "y": 350,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 850,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 850,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 890,
+      "y": 290,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 890,
+      "y": 330,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 890,
+      "y": 370,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 890,
+      "y": 410,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 890,
+      "y": 450,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 930,
+      "y": 330,
+      "radius": 18
+    },
+    {
+      "label": "soldier-7",
+      "x": 930,
+      "y": 370,
+      "radius": 18
+    },
+    {
+      "label": "soldier-8",
+      "x": 930,
+      "y": 410,
+      "radius": 18
+    },
+    {
+      "label": "atrium-center",
+      "x": 512,
+      "y": 388,
+      "radius": 18
+    },
+    {
+      "label": "north-tunnel-m",
+      "x": 512,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "south-tunnel-m",
+      "x": 512,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "terminal-alpha",
+      "x": 344,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "terminal-beta",
+      "x": 524,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "support-e-n",
+      "x": 850,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "support-e-s",
+      "x": 850,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "armory-door",
+      "x": 344,
+      "y": 558,
+      "radius": 18
+    },
+    {
+      "label": "armory-cache",
+      "x": 344,
+      "y": 630,
+      "radius": 18
+    }
   ],
-  "terminals": [
-    [
-      845,
-      190
-    ],
-    [
-      845,
-      580
-    ]
-  ],
-  "nests": [
-    [
-      450,
-      160
-    ],
-    [
-      720,
-      180
-    ],
-    [
-      450,
-      600
-    ],
-    [
-      720,
-      580
-    ]
-  ],
-  "vents": [
-    [
-      350,
-      180
-    ],
-    [
-      680,
-      200
-    ],
-    [
-      480,
-      600
-    ],
-    [
-      750,
-      560
-    ]
-  ],
-  "extraction": [
-    920,
-    384,
-    80
-  ]
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Umbra M1 v2: East->West Warren Cistern Atrium + locked SW Sluice Armory + West extraction."
 }

@@ -160,7 +160,7 @@ const planetMatrix = [
     archetypeId: 'arch-quadrant-vault',
     flowId: 'flow-north-cqb-south',
     loopId: 'loop-vault-heist',
-    interactiveElements: ['elem-door-locked', 'elem-laser-gate', 'elem-barrel-drum', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-door-locked', 'elem-door-unlocked', 'elem-laser-gate', 'elem-barrel-drum', 'elem-tactical-pickups'],
     setPieces: ['setpiece-laser-lock-gauntlet', 'setpiece-locked-armory'],
     tacticalNotes: 'Replace extruded courtyard discs with distinct asymmetric civic plaza quadrants, laser-locked transit gates, and Laser Cannon beam corridors.'
   },
@@ -174,7 +174,7 @@ const planetMatrix = [
     archetypeId: 'arch-concentric-citadel',
     flowId: 'flow-uturn-escape',
     loopId: 'loop-boss-fortress-defense',
-    interactiveElements: ['elem-crystal', 'elem-breakable-wall', 'elem-door-unlocked', 'elem-alarm-reversal', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-crystal', 'elem-breakable-wall', 'elem-breach-chain', 'elem-door-locked', 'elem-door-unlocked', 'elem-alarm-reversal', 'elem-tactical-pickups'],
     setPieces: ['setpiece-fortified-boss-sanctum', 'setpiece-breach-flank'],
     tacticalNotes: 'Rebuild loop tubes into concentric metropolitan transit concourse defending a central relay crystal against Spire Overmind psionic surges.'
   },
@@ -204,7 +204,7 @@ const planetMatrix = [
     archetypeId: 'arch-archipelago-bridges',
     flowId: 'flow-diagonal-nw-se',
     loopId: 'loop-split-front-assault',
-    interactiveElements: ['elem-floor-hazard', 'elem-energy-bridge', 'elem-breakable-wall', 'elem-telepad', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-floor-hazard', 'elem-energy-bridge', 'elem-power-turret', 'elem-breakable-wall', 'elem-breach-chain', 'elem-telepad', 'elem-tactical-pickups'],
     setPieces: ['setpiece-hazard-crossroads', 'setpiece-telepad-pincer'],
     tacticalNotes: 'Rebuild extruded crescent into wave-swept breakwater islands connected by causeway bridges, surge-hazard spillways, and dock telepads.'
   },
@@ -248,7 +248,7 @@ const planetMatrix = [
     archetypeId: 'arch-tiered-bastion',
     flowId: 'flow-south-north',
     loopId: 'loop-split-front-assault',
-    interactiveElements: ['elem-breakable-wall', 'elem-breach-chain', 'elem-door-unlocked', 'elem-ceiling-vent', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-breakable-wall', 'elem-breach-chain', 'elem-barrel-canister', 'elem-door-unlocked', 'elem-ceiling-vent', 'elem-tactical-pickups'],
     setPieces: ['setpiece-breach-flank', 'setpiece-sniper-gallery-vs-elbow'],
     tacticalNotes: 'Replace ladder tubes with stepped drainage galleries, breakable maintenance bulkheads, and long pipe galleries paired with Flamer elbow shortcuts.'
   },

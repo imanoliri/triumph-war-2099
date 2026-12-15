@@ -1,74 +1,252 @@
 {
+  "schemaVersion": 2,
   "id": "capital-courtyard-succession",
+  "name": "Chancellery Courtyards",
+  "biome": "capital",
+  "archetypeId": "arch-quadrant-vault",
+  "loopId": "loop-vault-heist",
+  "flowId": "flow-north-cqb-south",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#capital-b",
-  "selectedOption": "capital-b",
-  "points": [
-    [
-      150,
-      390
-    ],
-    [
-      360,
-      180
-    ],
-    [
-      360,
-      610
-    ],
-    [
-      620,
-      180
-    ],
-    [
-      620,
-      610
-    ],
-    [
-      850,
-      610
-    ],
-    [
-      850,
-      180
-    ]
+  "seed": 31011,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-apron",
+      "kind": "staging",
+      "rect": [
+        28,
+        48,
+        204,
+        724
+      ]
+    },
+    {
+      "id": "north-cqb",
+      "kind": "cqb",
+      "rect": [
+        208,
+        48,
+        992,
+        324
+      ]
+    },
+    {
+      "id": "sw-armory",
+      "kind": "vault",
+      "rect": [
+        224,
+        552,
+        400,
+        712
+      ]
+    },
+    {
+      "id": "se-vault",
+      "kind": "vault",
+      "rect": [
+        704,
+        548,
+        984,
+        716
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      0,
-      2
-    ],
-    [
-      1,
-      3
-    ],
-    [
-      2,
-      4
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      3,
-      6
-    ],
-    [
-      5,
-      6
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-apron-n",
+      "x": 140,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "west-apron-m",
+      "x": 116,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "west-apron-s",
+      "x": 116,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 266,
+      "y": 112,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 266,
+      "y": 152,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 266,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 306,
+      "y": 112,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 306,
+      "y": 152,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 306,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 346,
+      "y": 112,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 346,
+      "y": 152,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 346,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 346,
+      "y": 232,
+      "radius": 18
+    },
+    {
+      "label": "shield-1",
+      "x": 456,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "shield-2",
+      "x": 456,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "laser-1",
+      "x": 496,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "laser-2",
+      "x": 496,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "cqb-door-w",
+      "x": 402,
+      "y": 160,
+      "radius": 18
+    },
+    {
+      "label": "cqb-door-e",
+      "x": 618,
+      "y": 160,
+      "radius": 18
+    },
+    {
+      "label": "east-overlook-gate",
+      "x": 810,
+      "y": 184,
+      "radius": 18
+    },
+    {
+      "label": "terminal-north",
+      "x": 896,
+      "y": 184,
+      "radius": 18
+    },
+    {
+      "label": "sw-arch",
+      "x": 304,
+      "y": 320,
+      "radius": 18
+    },
+    {
+      "label": "sw-plaza-mid",
+      "x": 304,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "support-w",
+      "x": 280,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "armory-door",
+      "x": 320,
+      "y": 544,
+      "radius": 18
+    },
+    {
+      "label": "armory-interior",
+      "x": 320,
+      "y": 640,
+      "radius": 18
+    },
+    {
+      "label": "se-arch",
+      "x": 716,
+      "y": 320,
+      "radius": 18
+    },
+    {
+      "label": "se-plaza-mid",
+      "x": 760,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "support-e",
+      "x": 656,
+      "y": 410,
+      "radius": 18
+    },
+    {
+      "label": "vault-gate",
+      "x": 864,
+      "y": 544,
+      "radius": 18
+    },
+    {
+      "label": "terminal-south",
+      "x": 864,
+      "y": 648,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Aurelia M2 v2: North CQB guardrooms -> Ornamental Basin -> Locked SW Armory + Laser-gated SE Transit Vault."
 }

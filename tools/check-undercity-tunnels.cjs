@@ -8,6 +8,9 @@ function setup() {
 }
 
 const b = setup(), w = b.window, id = 'custom-undercity-tunnels-breach';
+const geometry = JSON.parse(fs.readFileSync('assets/custom/undercity-tunnels/geometry.json', 'utf8'));
+assert.equal(geometry.schemaVersion, 2);
+assert.equal(geometry.flowId, 'flow-east-west-counter');
 let f, s;
 
 function fresh(d = 'normal') {

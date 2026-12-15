@@ -81,6 +81,58 @@
           "key": "south-transit"
         }
       ],
+      "doors": [
+        {
+          "object": 244,
+          "x": 135,
+          "y": 245,
+          "locked": false
+        },
+        {
+          "object": 244,
+          "x": 135,
+          "y": 525,
+          "locked": false
+        }
+      ],
+      "cannons": [
+        {
+          "x": 250,
+          "y": 295,
+          "object": 341
+        }
+      ],
+      "powerTurrets": [
+        {
+          "key": "plaza-overwatch-turret",
+          "x": 840,
+          "y": 385,
+          "terminalKey": "north-transit",
+          "range": 240,
+          "interval": 0.55,
+          "damage": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 135
+        },
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 630
+        },
+        {
+          "kind": "drum",
+          "object": 71,
+          "x": 780,
+          "y": 345
+        }
+      ],
       "nests": [
         [
           475,
@@ -145,6 +197,20 @@
           "object": 54,
           "x": 210,
           "y": 385
+        }
+      ],
+      "pickups": [
+        {
+          "type": "grenade",
+          "object": 56,
+          "x": 270,
+          "y": 525
+        },
+        {
+          "type": "flame",
+          "object": 55,
+          "x": 340,
+          "y": 255
         }
       ],
       "route": [
@@ -275,7 +341,7 @@
           "bugsPerPoint": 3
         }
       ],
-      "brief": "veryeasy: 8 infantry + Shield Trooper + Laser Cannon + robot; 26 arrivals; 4 nests x 4 births / 7s. Guard: activate north + south transit terminals. Hold 120s; relief aircraft arrive at 70s with three commandos. Wait for every landing, exhaust/destroy finite nests and clear all bugs/arrivals. Keep one noncommander alive; army loss fails even with relief inbound. Two yellow troop eagles in west rooms; no refill; full cap retains them. West rooms shelter regrouping; east plaza connects both fronts.",
+      "brief": "veryeasy: 8 infantry + Shield Trooper + Laser Cannon + robot; 26 arrivals; 4 nests x 4 births / 7s. Guard: activate north + south transit terminals (north-transit energizes the east plaza plasma turret). Hold 120s with guardroom doors, west cannon, street canisters & tactical pickups while awaiting 70s air relief and clearing all finite nests/waves.",
       "profile": "veryeasy",
       "shields": [
         [
@@ -372,6 +438,58 @@
           "key": "south-transit"
         }
       ],
+      "doors": [
+        {
+          "object": 244,
+          "x": 135,
+          "y": 245,
+          "locked": false
+        },
+        {
+          "object": 244,
+          "x": 135,
+          "y": 525,
+          "locked": false
+        }
+      ],
+      "cannons": [
+        {
+          "x": 250,
+          "y": 295,
+          "object": 341
+        }
+      ],
+      "powerTurrets": [
+        {
+          "key": "plaza-overwatch-turret",
+          "x": 840,
+          "y": 385,
+          "terminalKey": "north-transit",
+          "range": 240,
+          "interval": 0.55,
+          "damage": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 135
+        },
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 630
+        },
+        {
+          "kind": "drum",
+          "object": 71,
+          "x": 780,
+          "y": 345
+        }
+      ],
       "nests": [
         [
           475,
@@ -436,6 +554,20 @@
           "object": 54,
           "x": 210,
           "y": 385
+        }
+      ],
+      "pickups": [
+        {
+          "type": "grenade",
+          "object": 56,
+          "x": 270,
+          "y": 525
+        },
+        {
+          "type": "flame",
+          "object": 55,
+          "x": 340,
+          "y": 255
         }
       ],
       "route": [
@@ -566,7 +698,7 @@
           "bugsPerPoint": 4
         }
       ],
-      "brief": "easy: 8 infantry + Shield Trooper + Laser Cannon + robot; 36 arrivals; 4 nests x 5 births / 6s. Guard: activate north + south transit terminals. Hold 120s; relief aircraft arrive at 70s with three commandos. Wait for every landing, exhaust/destroy finite nests and clear all bugs/arrivals. Keep one noncommander alive; army loss fails even with relief inbound. Two yellow troop eagles in west rooms; no refill; full cap retains them. West rooms shelter regrouping; east plaza connects both fronts.",
+      "brief": "easy: 8 infantry + Shield Trooper + Laser Cannon + robot; 36 arrivals; 4 nests x 5 births / 6s. Guard: activate north + south transit terminals (north-transit energizes the east plaza plasma turret). Hold 120s with guardroom doors, west cannon, street canisters & tactical pickups while awaiting 70s air relief and clearing all finite nests/waves.",
       "profile": "easy",
       "shields": [
         [
@@ -655,6 +787,58 @@
           "key": "south-transit"
         }
       ],
+      "doors": [
+        {
+          "object": 244,
+          "x": 135,
+          "y": 245,
+          "locked": false
+        },
+        {
+          "object": 244,
+          "x": 135,
+          "y": 525,
+          "locked": false
+        }
+      ],
+      "cannons": [
+        {
+          "x": 250,
+          "y": 295,
+          "object": 341
+        }
+      ],
+      "powerTurrets": [
+        {
+          "key": "plaza-overwatch-turret",
+          "x": 840,
+          "y": 385,
+          "terminalKey": "north-transit",
+          "range": 240,
+          "interval": 0.55,
+          "damage": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 135
+        },
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 630
+        },
+        {
+          "kind": "drum",
+          "object": 71,
+          "x": 780,
+          "y": 345
+        }
+      ],
       "nests": [
         [
           475,
@@ -719,6 +903,20 @@
           "object": 54,
           "x": 210,
           "y": 385
+        }
+      ],
+      "pickups": [
+        {
+          "type": "grenade",
+          "object": 56,
+          "x": 270,
+          "y": 525
+        },
+        {
+          "type": "flame",
+          "object": 55,
+          "x": 340,
+          "y": 255
         }
       ],
       "route": [
@@ -849,7 +1047,7 @@
           "bugsPerPoint": 5
         }
       ],
-      "brief": "normal: 6 infantry + Shield Trooper + Laser Cannon + robot; 46 arrivals; 4 nests x 7 births / 4.5s. Guard: activate north + south transit terminals. Hold 120s; relief aircraft arrive at 70s with three commandos. Wait for every landing, exhaust/destroy finite nests and clear all bugs/arrivals. Keep one noncommander alive; army loss fails even with relief inbound. Two yellow troop eagles in west rooms; no refill; full cap retains them. West rooms shelter regrouping; east plaza connects both fronts.",
+      "brief": "normal: 6 infantry + Shield Trooper + Laser Cannon + robot; 46 arrivals; 4 nests x 7 births / 4.5s. Guard: activate north + south transit terminals (north-transit energizes the east plaza plasma turret). Hold 120s with guardroom doors, west cannon, street canisters & tactical pickups while awaiting 70s air relief and clearing all finite nests/waves.",
       "profile": "normal",
       "shields": [
         [
@@ -930,6 +1128,58 @@
           "key": "south-transit"
         }
       ],
+      "doors": [
+        {
+          "object": 244,
+          "x": 135,
+          "y": 245,
+          "locked": false
+        },
+        {
+          "object": 244,
+          "x": 135,
+          "y": 525,
+          "locked": false
+        }
+      ],
+      "cannons": [
+        {
+          "x": 250,
+          "y": 295,
+          "object": 341
+        }
+      ],
+      "powerTurrets": [
+        {
+          "key": "plaza-overwatch-turret",
+          "x": 840,
+          "y": 385,
+          "terminalKey": "north-transit",
+          "range": 240,
+          "interval": 0.55,
+          "damage": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 135
+        },
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 630
+        },
+        {
+          "kind": "drum",
+          "object": 71,
+          "x": 780,
+          "y": 345
+        }
+      ],
       "nests": [
         [
           475,
@@ -994,6 +1244,20 @@
           "object": 54,
           "x": 210,
           "y": 385
+        }
+      ],
+      "pickups": [
+        {
+          "type": "grenade",
+          "object": 56,
+          "x": 270,
+          "y": 525
+        },
+        {
+          "type": "flame",
+          "object": 55,
+          "x": 340,
+          "y": 255
         }
       ],
       "route": [
@@ -1124,7 +1388,7 @@
           "bugsPerPoint": 7
         }
       ],
-      "brief": "hard: 4 infantry + Shield Trooper + Laser Cannon + robot; 62 arrivals; 4 nests x 10 births / 3s. Guard: activate north + south transit terminals. Hold 120s; relief aircraft arrive at 70s with three commandos. Wait for every landing, exhaust/destroy finite nests and clear all bugs/arrivals. Keep one noncommander alive; army loss fails even with relief inbound. Two yellow troop eagles in west rooms; no refill; full cap retains them. West rooms shelter regrouping; east plaza connects both fronts.",
+      "brief": "hard: 4 infantry + Shield Trooper + Laser Cannon + robot; 62 arrivals; 4 nests x 10 births / 3s. Guard: activate north + south transit terminals (north-transit energizes the east plaza plasma turret). Hold 120s with guardroom doors, west cannon, street canisters & tactical pickups while awaiting 70s air relief and clearing all finite nests/waves.",
       "profile": "hard",
       "shields": [
         [
@@ -1197,6 +1461,58 @@
           "key": "south-transit"
         }
       ],
+      "doors": [
+        {
+          "object": 244,
+          "x": 135,
+          "y": 245,
+          "locked": false
+        },
+        {
+          "object": 244,
+          "x": 135,
+          "y": 525,
+          "locked": false
+        }
+      ],
+      "cannons": [
+        {
+          "x": 250,
+          "y": 295,
+          "object": 341
+        }
+      ],
+      "powerTurrets": [
+        {
+          "key": "plaza-overwatch-turret",
+          "x": 840,
+          "y": 385,
+          "terminalKey": "north-transit",
+          "range": 240,
+          "interval": 0.55,
+          "damage": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 135
+        },
+        {
+          "kind": "canister",
+          "object": 70,
+          "x": 380,
+          "y": 630
+        },
+        {
+          "kind": "drum",
+          "object": 71,
+          "x": 780,
+          "y": 345
+        }
+      ],
       "nests": [
         [
           475,
@@ -1261,6 +1577,20 @@
           "object": 54,
           "x": 210,
           "y": 385
+        }
+      ],
+      "pickups": [
+        {
+          "type": "grenade",
+          "object": 56,
+          "x": 270,
+          "y": 525
+        },
+        {
+          "type": "flame",
+          "object": 55,
+          "x": 340,
+          "y": 255
         }
       ],
       "route": [
@@ -1391,7 +1721,7 @@
           "bugsPerPoint": 9
         }
       ],
-      "brief": "veryhard: 2 infantry + Shield Trooper + Laser Cannon + robot; 78 arrivals; 4 nests x 13 births / 2.4s. Guard: activate north + south transit terminals. Hold 120s; relief aircraft arrive at 70s with three commandos. Wait for every landing, exhaust/destroy finite nests and clear all bugs/arrivals. Keep one noncommander alive; army loss fails even with relief inbound. Two yellow troop eagles in west rooms; no refill; full cap retains them. West rooms shelter regrouping; east plaza connects both fronts.",
+      "brief": "veryhard: 2 infantry + Shield Trooper + Laser Cannon + robot; 78 arrivals; 4 nests x 13 births / 2.4s. Guard: activate north + south transit terminals (north-transit energizes the east plaza plasma turret). Hold 120s with guardroom doors, west cannon, street canisters & tactical pickups while awaiting 70s air relief and clearing all finite nests/waves.",
       "profile": "veryhard",
       "shields": [
         [

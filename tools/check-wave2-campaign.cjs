@@ -162,8 +162,8 @@ for (const spec of WAVE2_SPECS) {
   for (const [dIdx, diff] of DIFFICULTIES.entries()) {
     b.doc.querySelector('#difficulty').value = diff;
     api.loadCustomMission(spec.id);
-    const f = b.w.__fixture();
-    const s = f.state;
+    let f = b.w.__fixture();
+    let s = f.state;
     const m = s.customMission;
 
     assert.equal(s.customId, spec.id);
@@ -194,31 +194,81 @@ for (const spec of WAVE2_SPECS) {
     }
 
     // Passability & reachability for every actor, boss, customEnemy, pad, nest, terminal, pickup, route, wave point
-    const checkPoint = (x, y, label) => {
+    const humanBlocked = (x, y) => f.blocked(x, y, true);
+    const origin = s.humans[0];
+    const gateKeys = new Set([
+      ...(s.laserGates || []).map(g => g.terminalKey).filter(Boolean),
+      ...(s.bridges || []).map(br => br.terminalKey).filter(Boolean),
+      ...(s.doors || []).filter(d => d.locked && d.terminalKey).map(d => d.terminalKey),
+      ...(m.objective?.bossGateTerminal ? [m.objective.bossGateTerminal] : [])
+    ]);
+    const isGated = (s.laserGates?.length || 0) > 0 || (s.bridges?.length || 0) > 0 || (s.doors || []).some(d => d.locked);
+    const checkPoint = (x, y, label, routeFn = humanBlocked, rev = 'pre') => {
       assert(x >= 0 && x < 1024 && y >= 48 && y < 768, `${spec.id} ${diff} ${label} bounds (${x},${y})`);
-      assert(!f.blocked(x, y), `${spec.id} ${diff} ${label} passable (${x},${y})`);
-      assert(s.humans.some(h => b.w.TriumphNavigation.reachable(h, { x, y }, f.blocked)), `${spec.id} ${diff} ${label} reachable (${x},${y})`);
+      assert(!routeFn(x, y), `${spec.id} ${diff} ${label} passable (${x},${y})`);
+      assert(b.w.TriumphNavigation.reachable(origin, { x, y }, routeFn, rev), `${spec.id} ${diff} ${label} reachable (${x},${y})`);
     };
 
-    for (const u of s.humans) checkPoint(u.x, u.y, `human:${u.type}`);
-    for (const a of s.aliens) checkPoint(a.x, a.y, `alien:${a.type}`);
+    if (isGated) {
+      assert(s.laserGates.every(g => g.active), `${spec.id} ${diff}: laserGates start active`);
+      assert((s.bridges || []).every(br => !br.active), `${spec.id} ${diff}: bridges start inactive`);
+      for (const ld of (s.doors || []).filter(d => d.locked)) {
+        assert.equal(ld.open, false, `${spec.id} ${diff}: locked door starts closed`);
+        if (ld.w >= ld.h) {
+          const midY = ld.y + ld.h / 2;
+          for (let px = ld.x + 6; px <= ld.x + ld.w - 6; px += 12) {
+            assert(humanBlocked(px, midY), `${spec.id} ${diff}: locked door blocks width x=${px}`);
+          }
+        } else {
+          const midX = ld.x + ld.w / 2;
+          for (let py = ld.y + 6; py <= ld.y + ld.h - 6; py += 12) {
+            assert(humanBlocked(midX, py), `${spec.id} ${diff}: locked door blocks height y=${py}`);
+          }
+        }
+      }
+      for (const u of s.humans) checkPoint(u.x, u.y, `pre-gate human:${u.type}`, humanBlocked, 'pre');
+      for (const sp of m.support || []) checkPoint(sp.x, sp.y, `pre-gate support:${sp.type}`, humanBlocked, 'pre');
+      for (const t of s.terminals.filter(t => gateKeys.has(t.key))) {
+        checkPoint(t.x, t.y, `pre-gate terminal:${t.key}`, humanBlocked, 'pre');
+      }
+      for (const d of s.doors || []) {
+        if (!d.locked && !d.destroyed) d.open = true;
+      }
+      for (const t of s.terminals) {
+        if (gateKeys.has(t.key)) f.interact({ x: t.x, y: t.y }, t);
+      }
+      assert(s.laserGates.every(g => !g.active), `${spec.id} ${diff}: gate-unlock terminal drops laserGates`);
+      assert((s.bridges || []).every(br => br.active), `${spec.id} ${diff}: gate/bridge terminal activates bridges`);
+    }
+
+    const postRev = isGated ? 'post' : 'base';
+    for (const u of s.humans) checkPoint(u.x, u.y, `human:${u.type}`, humanBlocked, postRev);
+    for (const a of s.aliens) checkPoint(a.x, a.y, `alien:${a.type}`, humanBlocked, postRev);
     for (const n of s.nests) {
-      checkPoint(n.x, n.y, 'nest');
+      checkPoint(n.x, n.y, 'nest', humanBlocked, postRev);
       for (const [dx, dy] of [[-8, -8], [8, 8], [-25, 20], [25, 20]]) {
         assert(!f.blocked(n.x + dx, n.y + dy), `${spec.id} ${diff} nest birth clearance (${n.x + dx},${n.y + dy})`);
       }
     }
-    for (const t of s.terminals) checkPoint(t.x, t.y, `terminal:${t.key}`);
+    for (const t of s.terminals) checkPoint(t.x, t.y, `terminal:${t.key}`, humanBlocked, postRev);
     assert.equal(s.pickups.filter(p => p.type === 'troops').length, 2, `${spec.id} ${diff}: 2 finite troops eagles`);
     assert.equal(s.pickups.filter(p => p.type === 'plasma').length, 1, `${spec.id} ${diff}: 1 plasma pickup`);
-    for (const p of s.pickups) checkPoint(p.x, p.y, `pickup:${p.type}`);
-    for (const rp of m.route || []) checkPoint(rp[0], rp[1], 'route');
-    for (const w of s.customWaves.arrivals) checkPoint(w.x, w.y, 'wave-arrival');
+    for (const p of s.pickups) checkPoint(p.x, p.y, `pickup:${p.type}`, humanBlocked, postRev);
+    for (const rp of m.route || []) checkPoint(rp[0], rp[1], 'route', humanBlocked, postRev);
+    for (const w of s.customWaves.arrivals) checkPoint(w.x, w.y, 'wave-arrival', humanBlocked, postRev);
     for (const ce of m.customEnemies || []) {
-      checkPoint(ce.x, ce.y, `customEnemy:${ce.type}`);
-      for (const pad of ce.pads || []) checkPoint(pad[0], pad[1], `courier-pad:${ce.type}`);
+      checkPoint(ce.x, ce.y, `customEnemy:${ce.type}`, humanBlocked, postRev);
+      for (const pad of ce.pads || []) checkPoint(pad[0], pad[1], `courier-pad:${ce.type}`, humanBlocked, postRev);
     }
-    if (m.boss) checkPoint(m.boss.x, m.boss.y, `boss:${m.boss.type}`);
+    if (m.boss) checkPoint(m.boss.x, m.boss.y, `boss:${m.boss.type}`, humanBlocked, postRev);
+
+    if (isGated) {
+      b.elements['#reset'].onclick();
+      f = b.w.__fixture();
+      s = f.state;
+      assert(s.laserGates.every(g => g.active), `${spec.id} ${diff}: reset restores laserGates`);
+      assert((s.bridges || []).every(br => !br.active), `${spec.id} ${diff}: reset restores bridges`);
+    }
 
     // Mk-II Veteran Specialist promotion checks
     for (const u of s.humans) {
@@ -238,6 +288,9 @@ for (const spec of WAVE2_SPECS) {
     // M2 vs M3 objective & victory gate checks
     assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: initially not ready`);
 
+    // Objective initially not ready
+    assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: initially not ready`);
+
     // Unpause & run one real update + render frame
     s.mode = 'playing';
     if (api.state().paused) b.elements['#pause'].onclick();
@@ -255,16 +308,24 @@ for (const spec of WAVE2_SPECS) {
     if (spec.kind === 'm2') {
       assert.deepEqual(Array.from(s.terminals.map(t => t.key)), spec.terminals, `${spec.id} ${diff}: terminal keys`);
       s.aliens = [];
+      if (s.vents) s.vents = [];
       assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: M2 gates on terminals`);
       for (let tIdx = 0; tIdx < s.terminals.length; tIdx++) {
         const term = s.terminals[tIdx];
         f.interact({ x: term.x, y: term.y }, term);
         assert.equal(term.active, true);
+        if (s.laserGates?.some(g => g.terminalKey === term.key)) {
+          assert(s.laserGates.filter(g => g.terminalKey === term.key).every(g => !g.active), `${spec.id} ${diff}: ${term.key} drops laserGate`);
+        }
+        if (s.bridges?.some(br => br.terminalKey === term.key)) {
+          assert(s.bridges.filter(br => br.terminalKey === term.key).every(br => br.active), `${spec.id} ${diff}: ${term.key} activates energy bridge`);
+        }
         assert.equal(f.missionProgress().ready, tIdx === s.terminals.length - 1, `${spec.id} ${diff}: M2 terminal ${tIdx + 1}`);
       }
       f.update(0.02);
       assert.equal(s.mode, 'victory', `${spec.id} ${diff}: M2 reaches victory`);
     } else {
+      for (const t of s.terminals || []) f.interact({ x: t.x, y: t.y }, t);
       const boss = s.aliens.find(a => a.boss && a.type === spec.bossType);
       assert(boss, `${spec.id} ${diff}: spawns boss ${spec.bossType}`);
       assert.equal(boss.boss.phase, 1, `${spec.id} ${diff}: boss starts in phase 1`);
@@ -297,6 +358,7 @@ for (const spec of WAVE2_SPECS) {
       assert(!boss.alive && s.bossDefeated, `${spec.id} ${diff}: boss defeated`);
       for (const a of s.aliens) { a.alive = false; a.hp = 0; }
       s.aliens = [];
+      if (s.vents) s.vents = [];
       assert.equal(f.missionProgress().ready, true, `${spec.id} ${diff}: M3 ready after boss + enemies/nests cleared`);
       f.update(0.02);
       assert.equal(s.mode, 'victory', `${spec.id} ${diff}: M3 reaches victory`);
@@ -336,3 +398,43 @@ for (const m1Id of [
 }
 
 console.log('Passed Wave-2 campaign checks: all 10 M2/M3 missions x 5 difficulties, terrain passability/reachability, Mk-II veterans, custom enemies, Planet Bosses, objective/victory gates, restart resets, and M1 isolation.');
+
+// 4. Verify v2 301 breakable walls & crystal alarmReversal across Wave 2 maps
+b.doc.querySelector('#difficulty').value = 'normal';
+for (const breachCase of [
+  { id: 'custom-undercity-service-ladder-m2', xList: [788, 799, 813, 827, 838], y: 514, cx: 812, cy: 554 },
+  { id: 'custom-maritime-breakwater-crescent-m2', xList: [240, 251, 265, 279, 288], y: 454, cx: 264, cy: 400 },
+  { id: 'custom-capital-transit-loop-m3', xList: [488, 499, 513, 527, 536], y: 244, cx: 512, cy: 190 }
+]) {
+  api.loadCustomMission(breachCase.id);
+  const fx = b.w.__fixture(), st = fx.state;
+  for (const px of breachCase.xList) {
+    assert(fx.blocked(px, breachCase.y, true), `${breachCase.id} 301 breach sealed pre-blast at x=${px}`);
+  }
+  const can = st.props.find(p => !p.wall && p.object === 70 && Math.hypot(p.x - breachCase.cx, p.y - breachCase.cy) < 16);
+  assert(can, `${breachCase.id} canister present`);
+  st.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  for (let i = 0; i < 4; i++) {
+    st.bullets.push({ x: can.x, y: can.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
+    fx.update(0.02);
+  }
+  assert(can.destroyed, `${breachCase.id} canister destroyed`);
+  assert(st.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), `${breachCase.id} all 4 wall 301 chained open`);
+  assert(!fx.blocked(breachCase.xList[2], breachCase.y, true), `${breachCase.id} breach passable post-blast`);
+}
+{
+  api.loadCustomMission('custom-capital-transit-loop-m3');
+  const fx = b.w.__fixture(), st = fx.state;
+  const eastDoor = st.doors.find(d => d.key === 'concourse-east-door');
+  assert(eastDoor && eastDoor.locked, 'Capital M3 concourse-east-door starts locked');
+  assert(fx.blocked(eastDoor.x + eastDoor.w / 2, eastDoor.y + eastDoor.h / 2, true), 'Capital M3 eastDoor blocks humans pre-crystal');
+  st.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  st.humans[0].x = st.crystal.x;
+  st.humans[0].y = st.crystal.y;
+  fx.update(0.5);
+  assert.equal(st.alarmTriggered, true, 'Capital M3 crystal contact triggers alarmReversal');
+  assert(!eastDoor.locked && eastDoor.open, 'Capital M3 alarmReversal unlocks concourse-east-door');
+  assert(!fx.blocked(eastDoor.x + eastDoor.w / 2, eastDoor.y + eastDoor.h / 2, true), 'Capital M3 eastDoor passable post-alarm');
+}

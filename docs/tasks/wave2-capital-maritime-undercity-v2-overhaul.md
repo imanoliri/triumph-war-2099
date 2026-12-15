@@ -1,7 +1,7 @@
 # Wave 2 v2 Overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity)
 
 - Ticket: TRI-126; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/wave2-capital-maritime-undercity-v2-overhaul`
 
 ## Goal and user-visible outcome
 
@@ -19,10 +19,10 @@ Complete Wave 2 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Acceptance criteria
 
-- [ ] All 7 rebuilt terrains (`capital-courtyard-succession`, `capital-transit-loop`, `maritime-breakwater-crescent`, `maritime-twin-basins`, `undercity-tunnels`, `undercity-service-ladder`, `undercity-fan-galleries`) build via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), pass visual `terrain.png` inspection, pass `check-wave1-terrains.cjs` (for Undercity M2/M3) and `check-wave2-terrains.cjs` (`schemaVersion === 2` + SHA256 reproducibility).
-- [ ] `district-twelve` and `harbor-watch` are enriched cleanly without breaking `manifest.json` terrain/mask hashes; `assets/custom/district-twelve/runtime-contract.json` is updated and `tools/check-custom-support.cjs` passes while verifying all `69e4f9af` invariants.
-- [ ] All 9 Wave 2 missions wire bespoke non-linear flows, dynamic mechanics (`powerTurrets`, `bridges`, `laserGates`, `doors`, `alarmReversal`, `crystal`, `floorHazards`, `telepads`, overlapped `301` wall breach chains, `cannons`, `vents`), pre-gate `support`, and connected `(92, 200)` NW carrier drops, with `docs/design/level-design-catalogue/` synced and green.
-- [ ] `tools/check-district-twelve.cjs`, `tools/check-harbor-watch.cjs`, `tools/check-undercity-tunnels.cjs`, `tools/check-wave1-terrains.cjs`, `tools/check-wave2-terrains.cjs`, `tools/check-wave2-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-campaign-menu.cjs`, `tools/check-rendering.cjs`, and full `node tools/dev.cjs test` pass.
+- [x] All 7 rebuilt terrains (`capital-courtyard-succession`, `capital-transit-loop`, `maritime-breakwater-crescent`, `maritime-twin-basins`, `undercity-tunnels`, `undercity-service-ladder`, `undercity-fan-galleries`) build via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), pass visual `terrain.png` inspection, pass `check-wave1-terrains.cjs` (for Undercity M2/M3) and `check-wave2-terrains.cjs` (`schemaVersion === 2` + SHA256 reproducibility).
+- [x] `district-twelve` and `harbor-watch` are enriched cleanly without breaking `manifest.json` terrain/mask hashes; `assets/custom/district-twelve/runtime-contract.json` is updated and `tools/check-custom-support.cjs` passes while verifying all `69e4f9af` invariants.
+- [x] All 9 Wave 2 missions wire bespoke non-linear flows, dynamic mechanics (`powerTurrets`, `bridges`, `laserGates`, `doors`, `alarmReversal`, `crystal`, `floorHazards`, `telepads`, overlapped `301` wall breach chains, `cannons`, `vents`), pre-gate `support`, and connected `(92, 200)` NW carrier drops, with `docs/design/level-design-catalogue/` synced and green.
+- [x] `tools/check-district-twelve.cjs`, `tools/check-harbor-watch.cjs`, `tools/check-undercity-tunnels.cjs`, `tools/check-wave1-terrains.cjs`, `tools/check-wave2-terrains.cjs`, `tools/check-wave2-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-campaign-menu.cjs`, `tools/check-rendering.cjs`, and full `node tools/dev.cjs test` pass.
 
 ## Scope and decisions
 
@@ -53,3 +53,4 @@ Complete Wave 2 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Sessions
 
+- [2026-12-15 / 003](../journal/2026-12-15-003-wave2-capital-maritime-undercity-v2-overhaul.md)

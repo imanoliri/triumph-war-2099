@@ -1,66 +1,212 @@
 {
+  "schemaVersion": 2,
   "id": "capital-transit-loop",
+  "name": "Relay Concourse Citadel",
+  "biome": "capital",
+  "archetypeId": "arch-concentric-citadel",
+  "loopId": "loop-boss-fortress-defense",
+  "flowId": "flow-uturn-escape",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#capital-c",
-  "selectedOption": "capital-c",
-  "points": [
-    [
-      160,
-      170
-    ],
-    [
-      850,
-      170
-    ],
-    [
-      850,
-      620
-    ],
-    [
-      160,
-      620
-    ],
-    [
-      360,
-      410
-    ],
-    [
-      680,
-      410
-    ]
+  "seed": 31022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "nw-concourse",
+      "kind": "staging",
+      "rect": [
+        36,
+        56,
+        848,
+        228
+      ]
+    },
+    {
+      "id": "central-dais",
+      "kind": "objective",
+      "rect": [
+        360,
+        248,
+        664,
+        516
+      ]
+    },
+    {
+      "id": "east-sanctum",
+      "kind": "boss",
+      "rect": [
+        688,
+        212,
+        992,
+        712
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      0
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      1
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 120,
+      "y": 110,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 120,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 120,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 156,
+      "y": 110,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 156,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 156,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 192,
+      "y": 110,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 192,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 192,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 228,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "shield-1",
+      "x": 228,
+      "y": 110,
+      "radius": 18
+    },
+    {
+      "label": "shield-2",
+      "x": 228,
+      "y": 190,
+      "radius": 18
+    },
+    {
+      "label": "laser-1",
+      "x": 264,
+      "y": 110,
+      "radius": 18
+    },
+    {
+      "label": "laser-2",
+      "x": 264,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "west-concourse-m",
+      "x": 250,
+      "y": 388,
+      "radius": 18
+    },
+    {
+      "label": "sw-corner",
+      "x": 250,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "south-concourse-m",
+      "x": 512,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "se-corner",
+      "x": 850,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "north-concourse-m",
+      "x": 512,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "ne-corner",
+      "x": 760,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "dais-west-door",
+      "x": 360,
+      "y": 388,
+      "radius": 18
+    },
+    {
+      "label": "crystal-center",
+      "x": 512,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "dais-east-door",
+      "x": 664,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "boss-arena",
+      "x": 850,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "support-n",
+      "x": 512,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "support-s",
+      "x": 380,
+      "y": 620,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Aurelia M3 v2: Concentric Transit Ring enclosing Relay Crystal (alarmReversal) + Spire Overmind East Sanctum."
 }

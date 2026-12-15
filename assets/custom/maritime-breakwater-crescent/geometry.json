@@ -1,74 +1,222 @@
 {
+  "schemaVersion": 2,
   "id": "maritime-breakwater-crescent",
+  "name": "Tidal Breakwater Archipelago",
+  "biome": "maritime",
+  "archetypeId": "arch-archipelago-bridges",
+  "loopId": "loop-split-front-assault",
+  "flowId": "flow-diagonal-nw-se",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#maritime-b",
-  "selectedOption": "maritime-b",
-  "points": [
-    [
-      160,
-      610
-    ],
-    [
-      160,
-      180
-    ],
-    [
-      480,
-      140
-    ],
-    [
-      840,
-      220
-    ],
-    [
-      870,
-      580
-    ],
-    [
-      560,
-      620
-    ],
-    [
-      470,
-      380
-    ]
+  "seed": 32011,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "nw-atoll",
+      "kind": "staging",
+      "rect": [
+        44,
+        64,
+        396,
+        424
+      ]
+    },
+    {
+      "id": "sw-jetty",
+      "kind": "relay",
+      "rect": [
+        56,
+        456,
+        372,
+        712
+      ]
+    },
+    {
+      "id": "ne-docks",
+      "kind": "island",
+      "rect": [
+        624,
+        68,
+        984,
+        448
+      ]
+    },
+    {
+      "id": "se-bastion",
+      "kind": "objective",
+      "rect": [
+        624,
+        472,
+        984,
+        712
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      0
-    ],
-    [
-      2,
-      6
-    ],
-    [
-      6,
-      5
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 110,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 110,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 110,
+      "y": 196,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 146,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 146,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 146,
+      "y": 196,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 182,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 182,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 182,
+      "y": 196,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 182,
+      "y": 236,
+      "radius": 18
+    },
+    {
+      "label": "suppressor-1",
+      "x": 218,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "suppressor-2",
+      "x": 218,
+      "y": 196,
+      "radius": 18
+    },
+    {
+      "label": "grenadier-1",
+      "x": 254,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "grenadier-2",
+      "x": 254,
+      "y": 196,
+      "radius": 18
+    },
+    {
+      "label": "sw-open-arch",
+      "x": 140,
+      "y": 454,
+      "radius": 18
+    },
+    {
+      "label": "sw-jetty",
+      "x": 160,
+      "y": 580,
+      "radius": 18
+    },
+    {
+      "label": "terminal-north",
+      "x": 280,
+      "y": 608,
+      "radius": 18
+    },
+    {
+      "label": "support-nw",
+      "x": 310,
+      "y": 340,
+      "radius": 18
+    },
+    {
+      "label": "support-sw",
+      "x": 340,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "bridge-west",
+      "x": 370,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "bridge-mid",
+      "x": 512,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "bridge-east",
+      "x": 654,
+      "y": 372,
+      "radius": 18
+    },
+    {
+      "label": "ne-dock",
+      "x": 760,
+      "y": 220,
+      "radius": 18
+    },
+    {
+      "label": "ne-pad",
+      "x": 860,
+      "y": 320,
+      "radius": 18
+    },
+    {
+      "label": "se-arch",
+      "x": 768,
+      "y": 460,
+      "radius": 18
+    },
+    {
+      "label": "se-bastion",
+      "x": 864,
+      "y": 600,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Pelagos M2 v2: NW->SE Breakwater Archipelago joined by Energy Bridge + tidal surge hazards + dock telepads."
 }

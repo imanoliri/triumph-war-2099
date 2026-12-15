@@ -1,142 +1,110 @@
-"""TRI-097 authored Fan of Galleries (Undercity C); atlas undercity-c source retained, no recovered pixels."""
+"""Umbra (Undercity) M3 Turbine Queen Sanctum (undercity-fan-galleries) — v2 2.5D Pixel-Art.
+
+Archetype: arch-cavern-to-sanctum | Flow: flow-center-siege | Loop: loop-two-stage-boss-siege
+Center Siege intake Plaza surrounded by converging ventilation fan ducts, SW Exhaust Relay
+(fan-turbine-power energizing center plaza powerTurret, dropping Sanctum Laser Gate, and cooling exhaust slag),
+and East Chitin Stalker Queen Turbine Sanctum.
+"""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'undercity-fan-galleries'
-OPTION_ID = 'undercity-c'
-DISPLAY_NAME = 'Fan of Galleries'
-SEED = 9708
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+import pixel_terrain_engine as pe
+
+TERRAIN_ID = "undercity-fan-galleries"
+DISPLAY_NAME = "Turbine Queen Sanctum"
+ARCHETYPE_ID = "arch-cavern-to-sanctum"
+LOOP_ID = "loop-two-stage-boss-siege"
+FLOW_ID = "flow-center-siege"
+SEED = 33033
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("undercity", seed=SEED)
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
+
+    # Cooling Sump Basins separating North/South outer fan ducts from Central Intake Plaza
+    pc.draw_liquid_chasm([(140, 108), (210, 108), (210, 152), (140, 152)])
+    pc.draw_liquid_chasm([(140, 232), (210, 232), (210, 276), (140, 276)])
+
+    # West Intake Gallery + NW Carrier Vestibule (keeps (92, 200) cleanly connected into Center Plaza)
+    pc.draw_tiled_floor((18, 28, 128, 358), tile_size=16, variant="concrete")
+
+    # Central Turbine Intake Plaza (flow-center-siege squad deploy + center powerTurret pad)
+    pc.draw_tiled_floor((130, 156, 336, 228), tile_size=16, variant="concrete")
+    pc.draw_tiled_floor((214, 34, 334, 354), tile_size=16, variant="alt")
+    pc.draw_grate_bay((228, 162, 286, 222))
+    pc.draw_turret_pad(512, 330)
+    pc.draw_caution_strip((330, 170, 340, 214))
+
+    # East Queen Turbine Sanctum (y=36..354, x=340..496), gated by center Sanctum Laser Gate
+    pc.draw_tiled_floor((340, 34, 496, 354), tile_size=16, variant="alt")
+    pc.draw_grate_bay((386, 150, 464, 236))
+    pc.draw_creep_breach(436, 192, 24, 22, vines=False)
+    pc.draw_conduit_line([(64, 304), (256, 304), (256, 192), (340, 192)], glowing=True)
+
+    # Interior Ventilation Bulkheads separating East Boss Sanctum (only Center gate gap 332..344, y=170..214)
+    pc.draw_wall_segment((332, 24, 342, 364), door_gaps=[(330, 170, 344, 214)])
+
+    clear_checkpoints = [
+        # NW Carrier Drop + West Turbine Intake
+        {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},
+        {"label": "west-intake-s", "x": 120, "y": 580, "radius": 18},
+        {"label": "terminal-turbine-power", "x": 144, "y": 616, "radius": 18},
+        # Center Siege Squad Staging
+        {"label": "commander-1", "x": 460, "y": 360, "radius": 18},
+        {"label": "commander-2", "x": 460, "y": 400, "radius": 18},
+        {"label": "commander-3", "x": 496, "y": 360, "radius": 18},
+        {"label": "commander-4", "x": 496, "y": 400, "radius": 18},
+        {"label": "soldier-1", "x": 532, "y": 360, "radius": 18},
+        {"label": "soldier-2", "x": 532, "y": 400, "radius": 18},
+        {"label": "soldier-3", "x": 568, "y": 360, "radius": 18},
+        {"label": "soldier-4", "x": 568, "y": 400, "radius": 18},
+        {"label": "soldier-5", "x": 532, "y": 290, "radius": 18},
+        {"label": "soldier-6", "x": 532, "y": 470, "radius": 18},
+        {"label": "ambusher-1", "x": 496, "y": 290, "radius": 18},
+        {"label": "ambusher-2", "x": 496, "y": 470, "radius": 18},
+        {"label": "flamer-1", "x": 460, "y": 290, "radius": 18},
+        {"label": "flamer-2", "x": 460, "y": 470, "radius": 18},
+        # Ducts, Pre-Gate Support, Laser Gate & Queen Sanctum
+        {"label": "north-fan-duct", "x": 512, "y": 150, "radius": 18},
+        {"label": "south-fan-duct", "x": 512, "y": 616, "radius": 18},
+        {"label": "support-nw", "x": 144, "y": 150, "radius": 18},
+        {"label": "support-center-s", "x": 512, "y": 540, "radius": 18},
+        {"label": "sanctum-gate", "x": 674, "y": 384, "radius": 18},
+        {"label": "boss-arena", "x": 850, "y": 384, "radius": 18},
+        {"label": "sanctum-ne", "x": 850, "y": 150, "radius": 18},
+        {"label": "sanctum-se", "x": 850, "y": 620, "radius": 18},
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+
+    zones = [
+        {"id": "west-intake", "kind": "relay", "rect": [36, 56, 256, 716]},
+        {"id": "center-plaza", "kind": "staging", "rect": [260, 68, 664, 708]},
+        {"id": "queen-sanctum", "kind": "boss", "rect": [680, 68, 992, 708]},
+    ]
+
+    pe.export_terrain(
+        out_dir=out_dir,
+        terrain_id=TERRAIN_ID,
+        display_name=DISPLAY_NAME,
+        biome_key="undercity",
+        archetype_id=ARCHETYPE_ID,
+        loop_id=LOOP_ID,
+        flow_id=FLOW_ID,
+        seed=SEED,
+        canvas=pc,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        notes="Umbra M3 v2: Center-Siege Turbine Plaza -> fan-turbine-power laserGate & center turret -> Chitin Stalker Queen.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-i3px = interior_3.load()
-i7px = interior_7.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-solid_layer = Image.composite(
-    noisy_layer((40, 44, 52), noise_solid),
-    noisy_layer((52, 58, 68), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((74, 80, 92), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((146, 145, 138), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for y in range(48, 740, 48):
-    for x in range(24, 960, 48):
-        if not mpx[x, y] and not mpx[x + 44, y] and not mpx[x, y + 44] and not mpx[x + 44, y + 44]:
-            pd.rectangle((x, y, x + 44, y + 44), outline=(132, 131, 124), width=1)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(170, 168, 158), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(124, 123, 116), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for y in range(44, 738, 28):
-    for x in range((y // 28 % 2) * 26 + 8, 970, 52):
-        x2 = x + 44
-        y2 = y + 20
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 22, y + 10]:
-            sd.rectangle((x, y, x2, y2), fill=(48, 53, 63), outline=(66, 73, 86), width=2)
-            for rx, ry in [(x + 4, y + 4), (x2 - 4, y + 4), (x + 4, y2 - 4), (x2 - 4, y2 - 4)]:
-                sd.point((rx, ry), fill=(98, 106, 122))
-                sd.point((rx + 1, ry), fill=(98, 106, 122))
-
-for py in range(72, 740, 120):
-    x = 16
-    while x < 980:
-        if i7px[x, py] and i7px[x, py + 8]:
-            sx = x
-            while x < 1004 and i7px[x, py] and i7px[x, py + 8]:
-                x += 4
-            if x - sx >= 48:
-                sd.rectangle((sx, py, x - 4, py + 7), fill=(64, 74, 84))
-                sd.line((sx, py + 2, x - 4, py + 2), fill=(90, 102, 114), width=2)
-                for cx in range(sx + 16, x - 12, 36):
-                    sd.rectangle((cx, py - 1, cx + 4, py + 8), fill=(36, 40, 48))
-        else:
-            x += 8
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(24, 27, 33))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-097 custom authored selected {OPTION_ID} fan of galleries, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    default_out = ROOT / "assets" / "custom" / TERRAIN_ID
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else default_out)

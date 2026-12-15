@@ -1,74 +1,200 @@
 {
+  "schemaVersion": 2,
   "id": "undercity-fan-galleries",
+  "name": "Turbine Queen Sanctum",
+  "biome": "undercity",
+  "archetypeId": "arch-cavern-to-sanctum",
+  "loopId": "loop-two-stage-boss-siege",
+  "flowId": "flow-center-siege",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#undercity-c",
-  "selectedOption": "undercity-c",
-  "points": [
-    [
-      160,
-      390
-    ],
-    [
-      430,
-      390
-    ],
-    [
-      670,
-      150
-    ],
-    [
-      870,
-      150
-    ],
-    [
-      670,
-      620
-    ],
-    [
-      870,
-      620
-    ],
-    [
-      870,
-      390
-    ]
+  "seed": 33033,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-intake",
+      "kind": "relay",
+      "rect": [
+        36,
+        56,
+        256,
+        716
+      ]
+    },
+    {
+      "id": "center-plaza",
+      "kind": "staging",
+      "rect": [
+        260,
+        68,
+        664,
+        708
+      ]
+    },
+    {
+      "id": "queen-sanctum",
+      "kind": "boss",
+      "rect": [
+        680,
+        68,
+        992,
+        708
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      1,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      3,
-      6
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      1,
-      6
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-intake-s",
+      "x": 120,
+      "y": 580,
+      "radius": 18
+    },
+    {
+      "label": "terminal-turbine-power",
+      "x": 144,
+      "y": 616,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 460,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 460,
+      "y": 400,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 496,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 496,
+      "y": 400,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 532,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 532,
+      "y": 400,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 568,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 568,
+      "y": 400,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 532,
+      "y": 290,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 532,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "ambusher-1",
+      "x": 496,
+      "y": 290,
+      "radius": 18
+    },
+    {
+      "label": "ambusher-2",
+      "x": 496,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "flamer-1",
+      "x": 460,
+      "y": 290,
+      "radius": 18
+    },
+    {
+      "label": "flamer-2",
+      "x": 460,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "north-fan-duct",
+      "x": 512,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "south-fan-duct",
+      "x": 512,
+      "y": 616,
+      "radius": 18
+    },
+    {
+      "label": "support-nw",
+      "x": 144,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "support-center-s",
+      "x": 512,
+      "y": 540,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-gate",
+      "x": 674,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "boss-arena",
+      "x": 850,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-ne",
+      "x": 850,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "sanctum-se",
+      "x": 850,
+      "y": 620,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Umbra M3 v2: Center-Siege Turbine Plaza -> fan-turbine-power laserGate & center turret -> Chitin Stalker Queen."
 }

@@ -1,129 +1,139 @@
-"""TRI-101 authored Courtyard Succession (Capital B); atlas capital-b source retained, no recovered pixels."""
+"""Aurelia (Capital) M2 Chancellery Courtyards (capital-courtyard-succession) — v2 2.5D Pixel-Art.
+
+Archetype: arch-quadrant-vault | Flow: flow-north-cqb-south | Loop: loop-vault-heist
+Deploy in North CQB Guardrooms, descend past ornamental civic canal into West Armory
+and East Laser-Gated Transit Vault, activate courtyard-north to drop barrier and unlock armory.
+"""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'capital-courtyard-succession'
-OPTION_ID = 'capital-b'
-DISPLAY_NAME = 'Courtyard Succession'
-SEED = 10103
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+import pixel_terrain_engine as pe
+
+TERRAIN_ID = "capital-courtyard-succession"
+DISPLAY_NAME = "Chancellery Courtyards"
+ARCHETYPE_ID = "arch-quadrant-vault"
+LOOP_ID = "loop-vault-heist"
+FLOW_ID = "flow-north-cqb-south"
+SEED = 31011
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("capital", seed=SEED)
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
+
+    # Ornamental civic water basin separating West & East south plazas
+    pc.draw_liquid_chasm(
+        [(208, 178), (298, 178), (298, 256), (208, 256)],
+        crust_islands=[[(236, 198), (270, 198), (270, 236), (236, 236)]],
+    )
+
+    # West Apron & SW Plaza (keeps NW carrier drop (92, 200) open down to SW plaza)
+    pc.draw_tiled_floor((16, 24, 102, 362), tile_size=16, variant="alt")
+
+    # North CQB Chancellery Guardrooms + East Chancellery Overlook
+    pc.draw_tiled_floor((104, 24, 496, 162), tile_size=16, variant="concrete")
+    pc.draw_grate_bay((228, 44, 286, 86))
+    pc.draw_stairs((132, 144, 172, 166), horizontal=True)
+    pc.draw_stairs((338, 144, 378, 166), horizontal=True)
+
+    # South West Plaza + Locked SW Armory (y=268..362)
+    pc.draw_tiled_floor((104, 166, 204, 362), tile_size=16, variant="concrete")
+    pc.draw_tiled_floor((112, 276, 200, 356), tile_size=16, variant="alt")
+    pc.draw_caution_strip((144, 272, 176, 278))
+
+    # South East Courtyard + Laser-Gated SE Transit Vault
+    pc.draw_tiled_floor((302, 166, 496, 362), tile_size=16, variant="concrete")
+    pc.draw_tiled_floor((352, 274, 492, 358), tile_size=16, variant="alt")
+    pc.draw_caution_strip((408, 268, 456, 276))
+    pc.draw_conduit_line([(442, 102), (442, 272)], glowing=True)
+
+    # Interior Walls & Doorways
+    # North Wing West partition (gap lets NW carrier (92,200) enter North CQB cleanly)
+    pc.draw_wall_segment((102, 20, 112, 164), door_gaps=[(100, 74, 114, 118)])
+    # North Wing CQB room dividers
+    pc.draw_wall_segment((196, 20, 206, 158), door_gaps=[(194, 58, 208, 102)])
+    pc.draw_wall_segment((304, 20, 314, 158), door_gaps=[(302, 58, 316, 102)])
+    pc.draw_wall_segment((400, 20, 410, 158), door_gaps=[(398, 70, 412, 116)])
+    # North-to-South terrace wall with twin descending stair arches
+    pc.draw_wall_segment((102, 154, 498, 166), door_gaps=[(130, 152, 174, 168), (336, 152, 380, 168)])
+
+    # SW Locked Armory enclosure (56px north doorway at x=146..174 -> 292..348px)
+    pc.draw_wall_segment((104, 266, 204, 276), door_gaps=[(146, 264, 174, 278)])
+    pc.draw_wall_segment((198, 276, 208, 364))
+
+    # SE Transit Vault enclosure (44px north gate mouth at x=410..454 -> 820..908px covered by laserGate)
+    pc.draw_wall_segment((342, 266, 498, 276), door_gaps=[(410, 264, 454, 278)])
+    pc.draw_wall_segment((342, 276, 352, 364))
+
+    clear_checkpoints = [
+        # NW Carrier Staging + Connector
+        {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},
+        {"label": "west-apron-n", "x": 140, "y": 192, "radius": 18},
+        {"label": "west-apron-m", "x": 116, "y": 390, "radius": 18},
+        {"label": "west-apron-s", "x": 116, "y": 620, "radius": 18},
+        # North CQB Squad Deployment
+        {"label": "commander-1", "x": 266, "y": 112, "radius": 18},
+        {"label": "commander-2", "x": 266, "y": 152, "radius": 18},
+        {"label": "commander-3", "x": 266, "y": 192, "radius": 18},
+        {"label": "commander-4", "x": 306, "y": 112, "radius": 18},
+        {"label": "soldier-1", "x": 306, "y": 152, "radius": 18},
+        {"label": "soldier-2", "x": 306, "y": 192, "radius": 18},
+        {"label": "soldier-3", "x": 346, "y": 112, "radius": 18},
+        {"label": "soldier-4", "x": 346, "y": 152, "radius": 18},
+        {"label": "soldier-5", "x": 346, "y": 192, "radius": 18},
+        {"label": "soldier-6", "x": 346, "y": 232, "radius": 18},
+        {"label": "shield-1", "x": 456, "y": 116, "radius": 18},
+        {"label": "shield-2", "x": 456, "y": 156, "radius": 18},
+        {"label": "laser-1", "x": 496, "y": 116, "radius": 18},
+        {"label": "laser-2", "x": 496, "y": 156, "radius": 18},
+        # North Wing Doors + East Overlook (courtyard-north)
+        {"label": "cqb-door-w", "x": 402, "y": 160, "radius": 18},
+        {"label": "cqb-door-e", "x": 618, "y": 160, "radius": 18},
+        {"label": "east-overlook-gate", "x": 810, "y": 184, "radius": 18},
+        {"label": "terminal-north", "x": 896, "y": 184, "radius": 18},
+        # West & East South Courtyards
+        {"label": "sw-arch", "x": 304, "y": 320, "radius": 18},
+        {"label": "sw-plaza-mid", "x": 304, "y": 430, "radius": 18},
+        {"label": "support-w", "x": 280, "y": 470, "radius": 18},
+        {"label": "armory-door", "x": 320, "y": 544, "radius": 18},
+        {"label": "armory-interior", "x": 320, "y": 640, "radius": 18},
+        {"label": "se-arch", "x": 716, "y": 320, "radius": 18},
+        {"label": "se-plaza-mid", "x": 760, "y": 430, "radius": 18},
+        {"label": "support-e", "x": 656, "y": 410, "radius": 18},
+        {"label": "vault-gate", "x": 864, "y": 544, "radius": 18},
+        {"label": "terminal-south", "x": 864, "y": 648, "radius": 18},
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+
+    zones = [
+        {"id": "west-apron", "kind": "staging", "rect": [28, 48, 204, 724]},
+        {"id": "north-cqb", "kind": "cqb", "rect": [208, 48, 992, 324]},
+        {"id": "sw-armory", "kind": "vault", "rect": [224, 552, 400, 712]},
+        {"id": "se-vault", "kind": "vault", "rect": [704, 548, 984, 716]},
+    ]
+
+    pe.export_terrain(
+        out_dir=out_dir,
+        terrain_id=TERRAIN_ID,
+        display_name=DISPLAY_NAME,
+        biome_key="capital",
+        archetype_id=ARCHETYPE_ID,
+        loop_id=LOOP_ID,
+        flow_id=FLOW_ID,
+        seed=SEED,
+        canvas=pc,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        notes="Aurelia M2 v2: North CQB guardrooms -> Ornamental Basin -> Locked SW Armory + Laser-gated SE Transit Vault.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-i3px = interior_3.load()
-i7px = interior_7.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-solid_layer = Image.composite(
-    noisy_layer((56, 61, 70), noise_solid),
-    noisy_layer((82, 88, 98), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((118, 124, 134), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((196, 188, 168), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for y in range(48, 740, 32):
-    for x in range((y // 32 % 2) * 22 + 18, 960, 44):
-        x2 = x + 38
-        y2 = y + 26
-        if not mpx[x, y] and not mpx[x2, y] and not mpx[x, y2] and not mpx[x2, y2]:
-            pd.rectangle((x, y, x2, y2), outline=(180, 172, 152), width=1)
-            pd.line((x + 2, y + 2, x2 - 2, y + 2), fill=(206, 198, 178), width=1)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(212, 204, 184), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(172, 164, 146), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for y in range(44, 738, 30):
-    for x in range((y // 30 % 2) * 28 + 10, 968, 56):
-        x2 = x + 46
-        y2 = y + 22
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 23, y + 11]:
-            sd.rectangle((x, y, x2, y2), fill=(64, 70, 80), outline=(88, 94, 104), width=2)
-            if i7px[x + 8, y + 6] and i7px[x2 - 8, y2 - 6] and rng.random() < 0.35:
-                sd.rectangle((x + 10, y + 6, x2 - 10, y2 - 6), fill=(44, 48, 56), outline=(76, 82, 92), width=1)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(34, 38, 46))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-101 custom authored selected {OPTION_ID} courtyard succession, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    default_out = ROOT / "assets" / "custom" / TERRAIN_ID
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else default_out)

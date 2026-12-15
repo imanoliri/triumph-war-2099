@@ -1036,6 +1036,7 @@
       "loopId": "loop-vault-heist",
       "interactiveElements": [
         "elem-door-locked",
+        "elem-door-unlocked",
         "elem-laser-gate",
         "elem-barrel-drum",
         "elem-tactical-pickups"
@@ -1059,6 +1060,8 @@
       "interactiveElements": [
         "elem-crystal",
         "elem-breakable-wall",
+        "elem-breach-chain",
+        "elem-door-locked",
         "elem-door-unlocked",
         "elem-alarm-reversal",
         "elem-tactical-pickups"
@@ -1105,7 +1108,9 @@
       "interactiveElements": [
         "elem-floor-hazard",
         "elem-energy-bridge",
+        "elem-power-turret",
         "elem-breakable-wall",
+        "elem-breach-chain",
         "elem-telepad",
         "elem-tactical-pickups"
       ],
@@ -1172,6 +1177,7 @@
       "interactiveElements": [
         "elem-breakable-wall",
         "elem-breach-chain",
+        "elem-barrel-canister",
         "elem-door-unlocked",
         "elem-ceiling-vent",
         "elem-tactical-pickups"

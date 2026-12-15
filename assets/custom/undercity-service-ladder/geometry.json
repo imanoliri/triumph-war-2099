@@ -1,86 +1,222 @@
 {
+  "schemaVersion": 2,
   "id": "undercity-service-ladder",
+  "name": "Stepped Drainage Galleries",
+  "biome": "undercity",
+  "archetypeId": "arch-tiered-bastion",
+  "loopId": "loop-split-front-assault",
+  "flowId": "flow-south-north",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#undercity-b",
-  "selectedOption": "undercity-b",
-  "points": [
-    [
-      150,
-      620
-    ],
-    [
-      150,
-      390
-    ],
-    [
-      150,
-      170
-    ],
-    [
-      470,
-      170
-    ],
-    [
-      470,
-      390
-    ],
-    [
-      470,
-      620
-    ],
-    [
-      850,
-      620
-    ],
-    [
-      850,
-      170
-    ]
+  "seed": 33022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-shaft",
+      "kind": "flank",
+      "rect": [
+        36,
+        56,
+        204,
+        716
+      ]
+    },
+    {
+      "id": "south-basin",
+      "kind": "staging",
+      "rect": [
+        208,
+        532,
+        988,
+        716
+      ]
+    },
+    {
+      "id": "mid-gallery",
+      "kind": "gallery",
+      "rect": [
+        208,
+        280,
+        988,
+        504
+      ]
+    },
+    {
+      "id": "north-gallery",
+      "kind": "objective",
+      "rect": [
+        208,
+        56,
+        988,
+        252
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      1,
-      4
-    ],
-    [
-      0,
-      5
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      3,
-      7
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      7
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-shaft-n",
+      "x": 120,
+      "y": 164,
+      "radius": 18
+    },
+    {
+      "label": "west-shaft-m",
+      "x": 120,
+      "y": 404,
+      "radius": 18
+    },
+    {
+      "label": "west-shaft-s",
+      "x": 120,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 270,
+      "y": 590,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 270,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 270,
+      "y": 670,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 308,
+      "y": 590,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 308,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 308,
+      "y": 670,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 346,
+      "y": 590,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 346,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 346,
+      "y": 670,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 384,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "ambusher-1",
+      "x": 384,
+      "y": 590,
+      "radius": 18
+    },
+    {
+      "label": "ambusher-2",
+      "x": 384,
+      "y": 670,
+      "radius": 18
+    },
+    {
+      "label": "flamer-1",
+      "x": 422,
+      "y": 590,
+      "radius": 18
+    },
+    {
+      "label": "flamer-2",
+      "x": 422,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "south-stair",
+      "x": 524,
+      "y": 514,
+      "radius": 18
+    },
+    {
+      "label": "east-breach-mouth",
+      "x": 812,
+      "y": 514,
+      "radius": 18
+    },
+    {
+      "label": "mid-center",
+      "x": 516,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "mid-west-stair",
+      "x": 422,
+      "y": 262,
+      "radius": 18
+    },
+    {
+      "label": "mid-east-stair",
+      "x": 874,
+      "y": 262,
+      "radius": 18
+    },
+    {
+      "label": "terminal-north",
+      "x": 870,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "terminal-south",
+      "x": 870,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "support-w-s",
+      "x": 164,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "support-mid",
+      "x": 270,
+      "y": 390,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Umbra M2 v2: South->North stepped drainage tiers with 301 East Ladder bulkhead + Corner-Ambusher elbows."
 }
