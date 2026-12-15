@@ -2189,10 +2189,17 @@
       "id": "TRI-129",
       "title": "Wave 5 v2 overhaul (Orbital Scrapyard, Khora Prime variant-b)",
       "task": "docs/tasks/wave5-orbital-desert-v2-overhaul.md",
-      "status": "Ready",
-      "reason": "Director approved Wave 5 v2 overhaul scope and acceptance",
+      "status": "Done",
+      "reason": "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 006 journal",
       "questions": [],
-      "approval": "Director approved Wave 5 v2 overhaul scope and acceptance"
+      "approval": "Director approved Wave 5 v2 overhaul scope and acceptance",
+      "branch": "feature/wave5-orbital-desert-v2-overhaul",
+      "completion": {
+        "evidence": "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 006 journal",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "41034e12dba07fd0b2fd9dad036a7ceacaced22d",
+        "squashCommit": "abd02652068ba1d058ab2d1820345223fc1b76bc"
+      }
     }
   ],
   "events": [
@@ -8506,6 +8513,36 @@
       "details": [
         "Ready",
         "Director approved Wave 5 v2 overhaul scope and acceptance"
+      ]
+    },
+    {
+      "at": "2026-12-15T13:27:48.417Z",
+      "command": "dispatch",
+      "ticket": "TRI-129",
+      "details": [
+        "..\\triumph-war-2099-tri-129",
+        "director"
+      ]
+    },
+    {
+      "at": "2026-12-15T14:27:12.682Z",
+      "command": "move",
+      "ticket": "TRI-129",
+      "details": [
+        "Review",
+        "Worker commit 41034e1; full suite passed; fidelity-auditor APPROVED"
+      ]
+    },
+    {
+      "at": "2026-12-15T14:27:23.919Z",
+      "command": "move",
+      "ticket": "TRI-129",
+      "details": [
+        "Done",
+        "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 006 journal",
+        "fidelity-auditor",
+        "abd02652068ba1d058ab2d1820345223fc1b76bc",
+        "41034e12dba07fd0b2fd9dad036a7ceacaced22d"
       ]
     }
   ]
