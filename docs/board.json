@@ -2157,10 +2157,17 @@
       "id": "TRI-127",
       "title": "Wave 3 v2 Overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)",
       "task": "docs/tasks/wave3-industrial-mercenary-marsh-v2-overhaul.md",
-      "status": "Ready",
-      "reason": "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)",
+      "status": "Done",
+      "reason": "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 004 journal",
       "questions": [],
-      "approval": "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)"
+      "approval": "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)",
+      "branch": "feature/wave3-industrial-mercenary-marsh-v2-overhaul",
+      "completion": {
+        "evidence": "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 004 journal",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "cb4af1f543b4a4eaaa39534f9fc1e8f4e2338fbf",
+        "squashCommit": "c52d3d30156e03b3aa93836f7d8d8619f2f129ee"
+      }
     }
   ],
   "events": [
@@ -8376,6 +8383,36 @@
       "details": [
         "Ready",
         "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:15:58.663Z",
+      "command": "dispatch",
+      "ticket": "TRI-127",
+      "details": [
+        "..\\triumph-war-2099-tri-127",
+        "gameplay-engineer"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:57:40.432Z",
+      "command": "move",
+      "ticket": "TRI-127",
+      "details": [
+        "Review",
+        "Worker commit cb4af1f; full suite passed; fidelity-auditor APPROVED"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:57:48.094Z",
+      "command": "move",
+      "ticket": "TRI-127",
+      "details": [
+        "Done",
+        "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 004 journal",
+        "fidelity-auditor",
+        "c52d3d30156e03b3aa93836f7d8d8619f2f129ee",
+        "cb4af1f543b4a4eaaa39534f9fc1e8f4e2338fbf"
       ]
     }
   ]
