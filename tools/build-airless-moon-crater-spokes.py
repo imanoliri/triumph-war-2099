@@ -32,8 +32,11 @@ def build(out_dir):
     c.draw_tiled_floor((212, 152, 302, 242), tile_size=14, variant="steel", border_caution=True, clear_mask=True)
     c.draw_tiled_floor((156, 268, 360, 344), tile_size=16, variant="industrial", border_caution=False, clear_mask=True)
 
-    # Bridge abutment over Eastern Vacuum Fissure (`bridges` span at 1024: x=760..840, y=268..352 N-S vertical crossing)
-    c.draw_bridge_abutment((760, 268, 840, 352), clear_if_walkable=False)
+    # Bridge deck + abutment over Eastern Vacuum Fissure (`bridges` span at 1024: x=760..840, y=268..352 N-S vertical crossing)
+    c.draw_tiled_floor((382, 134, 418, 176), tile_size=12, variant="metal", clear_mask=True)
+    c.draw_caution_strip((380, 134, 384, 176))
+    c.draw_caution_strip((416, 134, 420, 176))
+    c.draw_bridge_abutment((760, 268, 840, 352), clear_if_walkable=True)
 
     # Concentric citadel walls:
     # North Ridge Shield dividing North Rim (190,170)->(670,200)->(850,170) from mid sector with central 301 bulkhead gap

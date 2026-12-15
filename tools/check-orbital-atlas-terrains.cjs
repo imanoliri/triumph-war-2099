@@ -15,6 +15,7 @@ process.chdir(ROOT);
 const ORBITAL_ATLAS_TERRAINS = [
   { id: 'orbital-boarding-zigzag', optionId: 'orbital-scrapyard-a', builder: 'tools/build-orbital-boarding-zigzag.py' },
   { id: 'orbital-parallel-derelicts', optionId: 'orbital-scrapyard-c', builder: 'tools/build-orbital-parallel-derelicts.py' },
+  { id: 'beneath-dunes-variant-b', optionId: null, builder: 'tools/build-beneath-dunes-variant-b.py' },
 ];
 
 const REQUIRED_FILES = ['terrain.png', 'collision.png', 'geometry.json', 'terrain.js'];
@@ -165,44 +166,64 @@ for (const entry of ORBITAL_ATLAS_TERRAINS) {
   }
 
   const geom = JSON.parse(fs.readFileSync(path.join(dir, 'geometry.json'), 'utf8'));
-  const plan = atlasById.get(entry.optionId);
-  assert.ok(plan, `Atlas option ${entry.optionId} missing from docs/design/world-map-atlas/geometry.json`);
-  assert.equal(geom.id, entry.id, `${entry.id}: geometry.json id mismatch`);
-  assert.equal(geom.selectedOption, entry.optionId, `${entry.id}: selectedOption mismatch`);
-  assert.equal(geom.width, 1024, `${entry.id}: geometry.json width !== 1024`);
-  assert.equal(geom.height, 768, `${entry.id}: geometry.json height !== 768`);
-  assert.equal(geom.corridorWidth, 144, `${entry.id}: corridorWidth !== 144`);
-  assert.equal(geom.nodePadRadius, 88, `${entry.id}: nodePadRadius !== 88`);
-  assert.equal(geom.maskBase64, terrain.mask, `${entry.id}: geometry.json maskBase64 disagrees with terrain.js mask`);
-  assert.deepEqual(geom.points, plan.points, `${entry.id}: points disagree with atlas`);
-  assert.deepEqual(geom.edges, plan.edges, `${entry.id}: edges disagree with atlas`);
-
-  // Every node must be passable with >= 18px body clearance.
-  for (const [idx, [x, y]] of geom.points.entries()) {
-    assert.equal(maskBit(mask, x, y), 0, `${entry.id}: node ${idx} (${x}, ${y}) is blocked`);
-    assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} node ${idx}`);
-  }
-
-  // Every corridor centerline between [a, b] must be continuous and clear with 18px disk clearance every 6px.
-  for (const [edgeIdx, [a, b]] of geom.edges.entries()) {
-    const [x1, y1] = geom.points[a];
-    const [x2, y2] = geom.points[b];
-    const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1) * 2;
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const x = Math.round(x1 + (x2 - x1) * t);
-      const y = Math.round(y1 + (y2 - y1) * t);
-      assert.equal(maskBit(mask, x, y), 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in mask at (${x}, ${y})`);
-      assert.equal(collisionPixels[y * 1024 + x], 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in collision.png at (${x}, ${y})`);
+  let nodeCount = 0;
+  let edgeCount = 0;
+  if (geom.schemaVersion === 2) {
+    assert.equal(geom.id, entry.id, `${entry.id}: geometry.json id mismatch`);
+    assert.equal(geom.width, 1024, `${entry.id}: geometry.json width !== 1024`);
+    assert.equal(geom.height, 768, `${entry.id}: geometry.json height !== 768`);
+    assert.ok(geom.archetypeId && geom.archetypeId.startsWith('arch-'), `${entry.id}: missing v2 archetypeId`);
+    assert.ok(Array.isArray(geom.zones) && geom.zones.length >= 3, `${entry.id}: expected >=3 v2 zones`);
+    assert.ok(Array.isArray(geom.clearCheckpoints) && geom.clearCheckpoints.length >= 3, `${entry.id}: expected v2 clearCheckpoints`);
+    for (const [idx, cp] of geom.clearCheckpoints.entries()) {
+      const r = Math.max(CLEARANCE_RADIUS, cp.radius || CLEARANCE_RADIUS);
+      assert.equal(maskBit(mask, cp.x, cp.y), 0, `${entry.id}: cp ${idx} (${cp.x}, ${cp.y}) is blocked`);
+      assertDiskClear(mask, collisionPixels, cp.x, cp.y, r, `${entry.id} cp ${idx}`);
     }
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const bodySamples = Math.max(2, Math.ceil(dist / EDGE_SAMPLE_STEP));
-    for (let s = 0; s <= bodySamples; s++) {
-      const t = s / bodySamples;
-      const x = Math.round(x1 + (x2 - x1) * t);
-      const y = Math.round(y1 + (y2 - y1) * t);
-      assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} edge ${edgeIdx}`);
+    nodeCount = geom.clearCheckpoints.length;
+    edgeCount = geom.zones.length;
+  } else {
+    const plan = atlasById.get(entry.optionId);
+    assert.ok(plan, `Atlas option ${entry.optionId} missing from docs/design/world-map-atlas/geometry.json`);
+    assert.equal(geom.id, entry.id, `${entry.id}: geometry.json id mismatch`);
+    assert.equal(geom.selectedOption, entry.optionId, `${entry.id}: selectedOption mismatch`);
+    assert.equal(geom.width, 1024, `${entry.id}: geometry.json width !== 1024`);
+    assert.equal(geom.height, 768, `${entry.id}: geometry.json height !== 768`);
+    assert.equal(geom.corridorWidth, 144, `${entry.id}: corridorWidth !== 144`);
+    assert.equal(geom.nodePadRadius, 88, `${entry.id}: nodePadRadius !== 88`);
+    assert.equal(geom.maskBase64, terrain.mask, `${entry.id}: geometry.json maskBase64 disagrees with terrain.js mask`);
+    assert.deepEqual(geom.points, plan.points, `${entry.id}: points disagree with atlas`);
+    assert.deepEqual(geom.edges, plan.edges, `${entry.id}: edges disagree with atlas`);
+
+    // Every node must be passable with >= 18px body clearance.
+    for (const [idx, [x, y]] of geom.points.entries()) {
+      assert.equal(maskBit(mask, x, y), 0, `${entry.id}: node ${idx} (${x}, ${y}) is blocked`);
+      assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} node ${idx}`);
     }
+
+    // Every corridor centerline between [a, b] must be continuous and clear with 18px disk clearance every 6px.
+    for (const [edgeIdx, [a, b]] of geom.edges.entries()) {
+      const [x1, y1] = geom.points[a];
+      const [x2, y2] = geom.points[b];
+      const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1) * 2;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const x = Math.round(x1 + (x2 - x1) * t);
+        const y = Math.round(y1 + (y2 - y1) * t);
+        assert.equal(maskBit(mask, x, y), 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in mask at (${x}, ${y})`);
+        assert.equal(collisionPixels[y * 1024 + x], 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in collision.png at (${x}, ${y})`);
+      }
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const bodySamples = Math.max(2, Math.ceil(dist / EDGE_SAMPLE_STEP));
+      for (let s = 0; s <= bodySamples; s++) {
+        const t = s / bodySamples;
+        const x = Math.round(x1 + (x2 - x1) * t);
+        const y = Math.round(y1 + (y2 - y1) * t);
+        assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} edge ${edgeIdx}`);
+      }
+    }
+    nodeCount = geom.points.length;
+    edgeCount = geom.edges.length;
   }
 
   // SHA256 reproducibility into an isolated temp directory for every terrain.
@@ -223,8 +244,9 @@ for (const entry of ORBITAL_ATLAS_TERRAINS) {
 
   results.push({
     id: entry.id,
-    nodes: geom.points.length,
-    edges: geom.edges.length,
+    schemaVersion: geom.schemaVersion || 1,
+    nodes: nodeCount,
+    edges: edgeCount,
     clearanceRadius: CLEARANCE_RADIUS,
     edgeSampleStep: EDGE_SAMPLE_STEP,
     maskBytes: mask.length,

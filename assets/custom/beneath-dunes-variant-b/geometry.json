@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 2,
+  "id": "beneath-dunes-variant-b",
+  "name": "Beneath the Dunes (Broken Wells)",
+  "biome": "desert",
+  "archetypeId": "arch-canyon-outpost",
+  "loopId": "loop-convoy-escort",
+  "flowId": "flow-north-cqb-south",
+  "width": 1024,
+  "height": 768,
+  "seed": 5202,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "broken-wells-staging",
+      "kind": "wellhead-pad",
+      "rect": [
+        350,
+        54,
+        570,
+        195
+      ]
+    },
+    {
+      "id": "west-aqueduct-wadi",
+      "kind": "escort-canyon",
+      "rect": [
+        120,
+        160,
+        340,
+        640
+      ]
+    },
+    {
+      "id": "east-derrick-flank",
+      "kind": "escort-canyon",
+      "rect": [
+        730,
+        80,
+        920,
+        660
+      ]
+    },
+    {
+      "id": "southern-extraction-well",
+      "kind": "extraction-pad",
+      "rect": [
+        400,
+        610,
+        620,
+        728
+      ]
+    }
+  ],
+  "breaches": [
+    {
+      "id": "sandstone-spur-canister",
+      "kind": "optional-canister-flank",
+      "center": [
+        535,
+        420
+      ]
+    }
+  ],
+  "clearCheckpoints": [
+    {
+      "x": 72,
+      "y": 136,
+      "radius": 20,
+      "label": "dunes-b-0"
+    },
+    {
+      "x": 92,
+      "y": 200,
+      "radius": 20,
+      "label": "dunes-b-1"
+    },
+    {
+      "x": 200,
+      "y": 200,
+      "radius": 20,
+      "label": "dunes-b-2"
+    },
+    {
+      "x": 380,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-3"
+    },
+    {
+      "x": 420,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-4"
+    },
+    {
+      "x": 460,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-5"
+    },
+    {
+      "x": 470,
+      "y": 165,
+      "radius": 20,
+      "label": "dunes-b-6"
+    },
+    {
+      "x": 520,
+      "y": 165,
+      "radius": 20,
+      "label": "dunes-b-7"
+    },
+    {
+      "x": 510,
+      "y": 675,
+      "radius": 20,
+      "label": "dunes-b-8"
+    },
+    {
+      "x": 110,
+      "y": 250,
+      "radius": 20,
+      "label": "dunes-b-9"
+    },
+    {
+      "x": 920,
+      "y": 430,
+      "radius": 20,
+      "label": "dunes-b-10"
+    },
+    {
+      "x": 470,
+      "y": 580,
+      "radius": 20,
+      "label": "dunes-b-11"
+    },
+    {
+      "x": 280,
+      "y": 420,
+      "radius": 20,
+      "label": "dunes-b-12"
+    },
+    {
+      "x": 820,
+      "y": 370,
+      "radius": 20,
+      "label": "dunes-b-13"
+    },
+    {
+      "x": 360,
+      "y": 60,
+      "radius": 20,
+      "label": "dunes-b-14"
+    },
+    {
+      "x": 465,
+      "y": 90,
+      "radius": 20,
+      "label": "dunes-b-15"
+    },
+    {
+      "x": 470,
+      "y": 165,
+      "radius": 20,
+      "label": "dunes-b-16"
+    },
+    {
+      "x": 422,
+      "y": 184,
+      "radius": 20,
+      "label": "dunes-b-17"
+    },
+    {
+      "x": 375,
+      "y": 202,
+      "radius": 20,
+      "label": "dunes-b-18"
+    },
+    {
+      "x": 328,
+      "y": 221,
+      "radius": 20,
+      "label": "dunes-b-19"
+    },
+    {
+      "x": 280,
+      "y": 240,
+      "radius": 20,
+      "label": "dunes-b-20"
+    },
+    {
+      "x": 280,
+      "y": 240,
+      "radius": 20,
+      "label": "dunes-b-21"
+    },
+    {
+      "x": 280,
+      "y": 332,
+      "radius": 20,
+      "label": "dunes-b-22"
+    },
+    {
+      "x": 280,
+      "y": 425,
+      "radius": 20,
+      "label": "dunes-b-23"
+    },
+    {
+      "x": 280,
+      "y": 518,
+      "radius": 20,
+      "label": "dunes-b-24"
+    },
+    {
+      "x": 280,
+      "y": 610,
+      "radius": 20,
+      "label": "dunes-b-25"
+    },
+    {
+      "x": 280,
+      "y": 610,
+      "radius": 20,
+      "label": "dunes-b-26"
+    },
+    {
+      "x": 338,
+      "y": 626,
+      "radius": 20,
+      "label": "dunes-b-27"
+    },
+    {
+      "x": 395,
+      "y": 642,
+      "radius": 20,
+      "label": "dunes-b-28"
+    },
+    {
+      "x": 452,
+      "y": 659,
+      "radius": 20,
+      "label": "dunes-b-29"
+    },
+    {
+      "x": 510,
+      "y": 675,
+      "radius": 20,
+      "label": "dunes-b-30"
+    },
+    {
+      "x": 520,
+      "y": 165,
+      "radius": 20,
+      "label": "dunes-b-31"
+    },
+    {
+      "x": 520,
+      "y": 149,
+      "radius": 20,
+      "label": "dunes-b-32"
+    },
+    {
+      "x": 520,
+      "y": 132,
+      "radius": 20,
+      "label": "dunes-b-33"
+    },
+    {
+      "x": 520,
+      "y": 116,
+      "radius": 20,
+      "label": "dunes-b-34"
+    },
+    {
+      "x": 520,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-35"
+    },
+    {
+      "x": 520,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-36"
+    },
+    {
+      "x": 595,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-37"
+    },
+    {
+      "x": 670,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-38"
+    },
+    {
+      "x": 745,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-39"
+    },
+    {
+      "x": 820,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-40"
+    },
+    {
+      "x": 820,
+      "y": 100,
+      "radius": 20,
+      "label": "dunes-b-41"
+    },
+    {
+      "x": 820,
+      "y": 232,
+      "radius": 20,
+      "label": "dunes-b-42"
+    },
+    {
+      "x": 820,
+      "y": 365,
+      "radius": 20,
+      "label": "dunes-b-43"
+    },
+    {
+      "x": 820,
+      "y": 498,
+      "radius": 20,
+      "label": "dunes-b-44"
+    },
+    {
+      "x": 820,
+      "y": 630,
+      "radius": 20,
+      "label": "dunes-b-45"
+    },
+    {
+      "x": 820,
+      "y": 630,
+      "radius": 20,
+      "label": "dunes-b-46"
+    },
+    {
+      "x": 742,
+      "y": 641,
+      "radius": 20,
+      "label": "dunes-b-47"
+    },
+    {
+      "x": 665,
+      "y": 652,
+      "radius": 20,
+      "label": "dunes-b-48"
+    },
+    {
+      "x": 588,
+      "y": 664,
+      "radius": 20,
+      "label": "dunes-b-49"
+    },
+    {
+      "x": 510,
+      "y": 675,
+      "radius": 20,
+      "label": "dunes-b-50"
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Wave 5 v2 pixel-art rebuild for Proposal B Broken Wells; 2.5D sandstone mesas preserve exact 49px crawler routes and north-to-south wells."
+}

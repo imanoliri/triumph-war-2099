@@ -18,9 +18,9 @@ Complete Wave 5 (final wave) of the 14-planet v2 2.5D pixel-art and non-linear t
 
 ## Acceptance criteria
 
-- [ ] `orbital-boarding-zigzag`, `orbital-parallel-derelicts`, and `beneath-dunes-variant-b` build cleanly via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, `terrain.js` (`98,304`-byte LSB mask, solid `y < 32` HUD strip, `>=18px` `clearCheckpoints`), and pass visual `terrain.png` inspection; `assets/custom/orbital-scrapyard/` and `assets/custom/beneath-dunes/` remain untouched.
-- [ ] `src/custom-missions.js` wires Orbital M1-M3 (`orbital`, `orbitalM2`, `orbitalM3`) and `dunesB` with distinct non-linear flows, dynamic v2 mechanics, pre-gate `support`, and connected landings while keeping `check-orbital-scrapyard.cjs` and `check-beneath-dunes-variant-b.cjs` invariants intact, synced with `docs/design/level-design-catalogue/` and `docs/STATUS.md`.
-- [ ] `tools/check-orbital-atlas-terrains.cjs`, `tools/check-orbital-scrapyard.cjs`, `tools/check-beneath-dunes-variant-b.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-rendering.cjs`, `docs/design/level-design-catalogue/check.cjs`, and full `node tools/dev.cjs test` pass.
+- [x] `orbital-boarding-zigzag`, `orbital-parallel-derelicts`, and `beneath-dunes-variant-b` build cleanly via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, `terrain.js` (`98,304`-byte LSB mask, solid `y < 32` HUD strip, `>=18px` `clearCheckpoints`), and pass visual `terrain.png` inspection; `assets/custom/orbital-scrapyard/` and `assets/custom/beneath-dunes/` remain untouched.
+- [x] `src/custom-missions.js` wires Orbital M1-M3 (`orbital`, `orbitalM2`, `orbitalM3`) and `dunesB` with distinct non-linear flows, dynamic v2 mechanics, pre-gate `support`, and connected landings while keeping `check-orbital-scrapyard.cjs` and `check-beneath-dunes-variant-b.cjs` invariants intact, synced with `docs/design/level-design-catalogue/` and `docs/STATUS.md`.
+- [x] `tools/check-orbital-atlas-terrains.cjs`, `tools/check-orbital-scrapyard.cjs`, `tools/check-beneath-dunes-variant-b.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-rendering.cjs`, `docs/design/level-design-catalogue/check.cjs`, and full `node tools/dev.cjs test` pass.
 
 ## Scope and decisions
 
@@ -45,3 +45,4 @@ Complete Wave 5 (final wave) of the 14-planet v2 2.5D pixel-art and non-linear t
 - `node tools/dev.cjs test`
 
 ## Sessions
+- [2026-12-15 / 006](../journal/2026-12-15-006-wave5-orbital-desert-v2-overhaul.md)

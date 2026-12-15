@@ -542,9 +542,9 @@ const planetMatrix = [
     archetypeId: 'arch-derelict-hulls',
     flowId: 'flow-diagonal-sw-ne',
     loopId: 'loop-split-front-assault',
-    interactiveElements: ['elem-door-unlocked', 'elem-breakable-wall', 'elem-barrel-canister', 'elem-breach-chain', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-breakable-wall', 'elem-barrel-canister', 'elem-breach-chain', 'elem-tactical-pickups'],
     setPieces: ['setpiece-breach-flank', 'setpiece-barrel-killbox'],
-    tacticalNotes: 'Enrich existing western hull gallery & boarding bay with bulkhead doors, breakable hull panel for Breacher flanks, and canisters along cargo tether.'
+    tacticalNotes: 'Enrich existing western hull gallery & boarding bay with breakable hull panel for Breacher flanks and enemy-only canisters along cargo tether.'
   },
   {
     planetId: 'orbital-scrapyard',

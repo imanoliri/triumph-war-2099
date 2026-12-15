@@ -247,6 +247,9 @@ for (const spec of WAVE3_SPECS) {
       }
       for (const u of s.humans) checkPoint(u.x, u.y, `pre-gate human:${u.type}`, humanBlocked, 'pre');
       for (const sp of m.support || []) checkPoint(sp.x, sp.y, `pre-gate support:${sp.type}`, humanBlocked, 'pre');
+      if (spec.id === 'custom-orbital-boarding-zigzag-m2') {
+        assert.equal(b.w.TriumphNavigation.reachable(origin, { x: 850, y: 170 }, humanBlocked, 'pre'), false, `${spec.id} ${diff}: zigzag-north gated pre-gate`);
+      }
       for (const t of s.terminals.filter(t => gateKeys.has(t.key))) {
         checkPoint(t.x, t.y, `pre-gate terminal:${t.key}`, humanBlocked, 'pre');
       }
@@ -342,6 +345,11 @@ for (const spec of WAVE3_SPECS) {
         assert.equal(term.active, true);
         if (s.laserGates?.some(g => g.terminalKey === term.key)) {
           assert(s.laserGates.filter(g => g.terminalKey === term.key).every(g => !g.active), `${spec.id} ${diff}: ${term.key} drops laserGate`);
+        }
+        if (s.alarmTriggered && s.aliens.length) {
+          assert.equal(f.missionProgress().ready, false, `${spec.id} ${diff}: alarmReversal enemies gate victory before cleanup`);
+          s.aliens = [];
+          s.alarmPending = [];
         }
         assert.equal(f.missionProgress().ready, tIdx === s.terminals.length - 1, `${spec.id} ${diff}: M2 terminal ${tIdx + 1}`);
       }
@@ -500,6 +508,12 @@ console.log('Passed Wave-3 & Orbital campaign checks: all 10 M2/M3 missions x 5 
   for (const px of [490, 500, 514, 528, 540]) {
     assert(fx.blocked(px, 244, true), `Moon M2 301 north bulkhead sealed pre-blast at x=${px}`);
   }
+  assert.equal(st.bridges[0].active, false, 'Moon M2 East bridge starts inactive');
+  assert.equal(fx.blocked(800, 310, true), true, 'Moon M2 East bridge blocks traversal pre-gate');
+  const craterWest = st.terminals.find(t => t.key === 'crater-west');
+  fx.interact({ x: craterWest.x, y: craterWest.y }, craterWest);
+  assert.equal(st.bridges[0].active, true, 'Moon M2 crater-west activates East bridge');
+  assert.equal(fx.blocked(800, 310, true), false, 'Moon M2 East bridge walkable post-gate');
   const moonDrum = st.props.find(p => !p.wall && p.object === 71 && Math.hypot(p.x - 508, p.y - 190) < 16);
   assert(moonDrum, 'Moon M2 breach drum present');
   st.mode = 'playing';
@@ -531,4 +545,37 @@ console.log('Passed Wave-3 & Orbital campaign checks: all 10 M2/M3 missions x 5 
     api.loadCustomMission(vid);
     assert.equal(b.w.__fixture().state.vents.length, 2, `${vid}: 2 overhead vents active`);
   }
+}
+
+// 7. Wave 5 Orbital M2/M3 & Desert Variant B v2 mechanics verification
+{
+  b.doc.querySelector('#difficulty').value = 'normal';
+  api.loadCustomMission('custom-orbital-boarding-zigzag-m2');
+  let fx = b.w.__fixture(), st = fx.state;
+  assert.equal(st.vents.length, 2, 'Orbital M2: 2 overhead vents active');
+  const neDoor = st.doors.find(d => d.key === 'ne-vault-airlock');
+  assert(neDoor && neDoor.locked, 'Orbital M2 ne-vault-airlock starts locked');
+  const zigTerm = st.terminals.find(t => t.key === 'zigzag-south');
+  st.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  fx.interact({ x: zigTerm.x, y: zigTerm.y }, zigTerm);
+  fx.update(0.02);
+  assert.equal(neDoor.locked, false, 'Orbital M2 zigzag-south unlocks ne-vault-airlock');
+  assert(st.laserGates.every(g => !g.active), 'Orbital M2 zigzag-south drops se-laser-barrier');
+  assert.equal(st.alarmTriggered, true, 'Orbital M2 zigzag-south triggers alarmReversal');
+
+  api.loadCustomMission('custom-orbital-parallel-derelicts-m3');
+  fx = b.w.__fixture(); st = fx.state;
+  assert.equal(st.bridges.length, 1, 'Orbital M3 central umbilical bridge present');
+  assert.equal(st.bridges[0].active, false, 'Orbital M3 umbilical bridge starts inactive');
+  assert.equal(fx.blocked(500, 390, true), true, 'Orbital M3 umbilical bridge blocks traversal pre-gate');
+  assert.equal(b.w.TriumphNavigation.reachable({ x: 500, y: 170 }, { x: 500, y: 390 }, fx.blocked, 'umb-pre'), false, 'Orbital M3 bridge center unreachable pre-gate');
+  const umbTerm = st.terminals.find(t => t.key === 'umbilical-west');
+  fx.interact({ x: umbTerm.x, y: umbTerm.y }, umbTerm);
+  assert.equal(st.bridges[0].active, true, 'Orbital M3 umbilical-west activates umbilical bridge');
+  assert.equal(fx.blocked(500, 390, true), false, 'Orbital M3 umbilical bridge walkable post-gate');
+  assert.equal(b.w.TriumphNavigation.reachable({ x: 500, y: 170 }, { x: 500, y: 390 }, fx.blocked, 'umb-post'), true, 'Orbital M3 bridge center reachable post-gate');
+
+  api.loadCustomMission('custom-desert-beneath-dunes-variant-b');
+  assert.equal(b.w.__fixture().state.props.filter(p => !p.wall && p.object === 70).length, 2, 'Variant B: 2 off-route enemy-only canisters present');
 }

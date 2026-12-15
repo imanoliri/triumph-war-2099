@@ -31,8 +31,11 @@ def build(out_dir):
     c.draw_tiled_floor((326, 268, 372, 326), tile_size=12, variant="metal", clear_mask=True)   # South Staging <-> SE Climate Island
     c.draw_tiled_floor((404, 126, 450, 244), tile_size=12, variant="metal", clear_mask=True)   # NE <-> SE East Skybridge
 
-    # Bridge abutment for East-Center dynamic `bridges` energy shortcut (1024: x=654..812, y=344..424 spanning Spire -> East Spine)
-    c.draw_bridge_abutment((654, 344, 812, 424), clear_if_walkable=False)
+    # Bridge deck + abutment for East-Center dynamic `bridges` energy shortcut (1024: x=654..812, y=344..424 spanning Spire -> East Spine)
+    c.draw_tiled_floor((327, 174, 406, 210), tile_size=12, variant="metal", clear_mask=True)
+    c.draw_caution_strip((327, 172, 406, 176))
+    c.draw_caution_strip((327, 208, 406, 212))
+    c.draw_bridge_abutment((654, 344, 812, 424), clear_if_walkable=True)
 
     # Island habitat cover bulkheads & airlock thresholds
     c.draw_wall_segment((292, 54, 304, 128), door_gaps=[(290, 74, 306, 108)], solid=True)
