@@ -2120,6 +2120,15 @@
         "reviewedImplementationCommit": "ffa4640b212504740a9c4e21bb7374f222f6e016",
         "squashCommit": "7f239ee34ded0a657f35079557b20413750de930"
       }
+    },
+    {
+      "id": "TRI-125",
+      "title": "Wave 1 v2 Overhaul: Cryon (Snow art), Ignis (Volcanic M1-M3), Verdantia (Jungle M1-M3)",
+      "task": "docs/tasks/wave1-cryon-ignis-verdantia-v2-overhaul.md",
+      "status": "Ready",
+      "reason": "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies",
+      "questions": [],
+      "approval": "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies"
     }
   ],
   "events": [
@@ -8218,6 +8227,25 @@
         "fidelity-auditor",
         "7f239ee34ded0a657f35079557b20413750de930",
         "ffa4640b212504740a9c4e21bb7374f222f6e016"
+      ]
+    },
+    {
+      "at": "2026-12-15T10:41:52.988Z",
+      "command": "create",
+      "ticket": "TRI-125",
+      "details": [
+        "wave1-cryon-ignis-verdantia-v2-overhaul",
+        "Wave 1 v2 Overhaul: Cryon (Snow art), Ignis (Volcanic M1-M3), Verdantia (Jungle M1-M3)",
+        "Upgrade Snow M2/M3 onto pixel_terrain_engine.py and rebuild Volcanic & Jungle M1-M3 with v2 2.5D pixel-art, distinct non-linear flows, dynamic bridges/turrets/alarm-reversals/breach-chains, updated checkers and visuals."
+      ]
+    },
+    {
+      "at": "2026-12-15T10:42:25.574Z",
+      "command": "move",
+      "ticket": "TRI-125",
+      "details": [
+        "Ready",
+        "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies"
       ]
     }
   ]
