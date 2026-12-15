@@ -2141,10 +2141,17 @@
       "id": "TRI-126",
       "title": "Wave 2 v2 Overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity)",
       "task": "docs/tasks/wave2-capital-maritime-undercity-v2-overhaul.md",
-      "status": "Ready",
-      "reason": "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics",
+      "status": "Done",
+      "reason": "Audited APPROVED by fidelity-auditor; full dev.cjs test exit 0",
       "questions": [],
-      "approval": "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics"
+      "approval": "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics",
+      "branch": "feature/wave2-capital-maritime-undercity-v2-overhaul",
+      "completion": {
+        "evidence": "Audited APPROVED by fidelity-auditor; full dev.cjs test exit 0",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "d2dbf5acbc2e25557a336b3d0243e5961d72bd20",
+        "squashCommit": "68b6872b250f29b0e7fcb26961766ab80998aefa"
+      }
     }
   ],
   "events": [
@@ -8311,6 +8318,36 @@
       "details": [
         "Ready",
         "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics"
+      ]
+    },
+    {
+      "at": "2026-12-15T11:43:08.966Z",
+      "command": "dispatch",
+      "ticket": "TRI-126",
+      "details": [
+        "..\\triumph-war-2099-tri-126",
+        "gameplay-engineer"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:15:00.591Z",
+      "command": "move",
+      "ticket": "TRI-126",
+      "details": [
+        "Review",
+        "TRI-126 Wave 2 Capital/Maritime/Undercity v2 overhaul audited APPROVED on d2dbf5a"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:15:01.886Z",
+      "command": "move",
+      "ticket": "TRI-126",
+      "details": [
+        "Done",
+        "Audited APPROVED by fidelity-auditor; full dev.cjs test exit 0",
+        "fidelity-auditor",
+        "68b6872b250f29b0e7fcb26961766ab80998aefa",
+        "d2dbf5acbc2e25557a336b3d0243e5961d72bd20"
       ]
     }
   ]
