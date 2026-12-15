@@ -2152,6 +2152,15 @@
         "reviewedImplementationCommit": "d2dbf5acbc2e25557a336b3d0243e5961d72bd20",
         "squashCommit": "68b6872b250f29b0e7fcb26961766ab80998aefa"
       }
+    },
+    {
+      "id": "TRI-127",
+      "title": "Wave 3 v2 Overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)",
+      "task": "docs/tasks/wave3-industrial-mercenary-marsh-v2-overhaul.md",
+      "status": "Ready",
+      "reason": "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)",
+      "questions": [],
+      "approval": "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)"
     }
   ],
   "events": [
@@ -8348,6 +8357,25 @@
         "fidelity-auditor",
         "68b6872b250f29b0e7fcb26961766ab80998aefa",
         "d2dbf5acbc2e25557a336b3d0243e5961d72bd20"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:15:23.121Z",
+      "command": "create",
+      "ticket": "TRI-127",
+      "details": [
+        "wave3-industrial-mercenary-marsh-v2-overhaul",
+        "Wave 3 v2 Overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)",
+        "Rebuild all 9 Wave 3 terrains onto pixel_terrain_engine.py (schemaVersion 2), visually inspect all 9 terrain PNGs, wire bespoke non-linear flows and dynamic mechanics, sync catalogue & tests, and pass dev.cjs test."
+      ]
+    },
+    {
+      "at": "2026-12-15T12:15:51.508Z",
+      "command": "move",
+      "ticket": "TRI-127",
+      "details": [
+        "Ready",
+        "Approved Wave 3 overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)"
       ]
     }
   ]
