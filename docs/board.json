@@ -2104,6 +2104,15 @@
         "reviewedImplementationCommit": "7a8b04ff06c6b444eef206f0275ddad6308a82c1",
         "squashCommit": "0921db05fc5281f7785397fe2631b9ae2b225be4"
       }
+    },
+    {
+      "id": "TRI-124",
+      "title": "v2 2.5D Pixel-Art Terrain Engine, Dynamic Map Mechanics & Catalogue v2",
+      "task": "docs/tasks/v2-pixel-engine-dynamic-mechanics-catalogue.md",
+      "status": "Ready",
+      "reason": "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout",
+      "questions": [],
+      "approval": "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout"
     }
   ],
   "events": [
@@ -8153,6 +8162,25 @@
         "director",
         "0921db05fc5281f7785397fe2631b9ae2b225be4",
         "7a8b04ff06c6b444eef206f0275ddad6308a82c1"
+      ]
+    },
+    {
+      "at": "2026-12-15T10:20:03.132Z",
+      "command": "create",
+      "ticket": "TRI-124",
+      "details": [
+        "v2-pixel-engine-dynamic-mechanics-catalogue",
+        "v2 2.5D Pixel-Art Terrain Engine, Dynamic Map Mechanics & Catalogue v2",
+        "Promote and expand 2.5D pixel-art terrain engine with all 14 planet palettes, add 4 v2 dynamic map mechanics, and upgrade pattern catalogue to v2."
+      ]
+    },
+    {
+      "at": "2026-12-15T10:20:17.592Z",
+      "command": "move",
+      "ticket": "TRI-124",
+      "details": [
+        "Ready",
+        "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout"
       ]
     }
   ]
