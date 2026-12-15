@@ -453,4 +453,107 @@ function loadSmoke(overrides = {}) {
   assert.equal(s.mode, 'victory', 'Clearing all optional objective clauses wins the mission');
 }
 
-console.log('Passed TriumphMapElements: doors, breakable walls, enemy-only barrels, 16-dir cannons, growplants, crystal, pickups, laserGates, paired telepads, cryo/acid/slag floor hazards, and rendering early-return.');
+// 8. Verify v2 mechanics: bridges, powerTurrets, alarmReversal, and chained barrel-to-wall breach.
+{
+  const { f, s } = loadSmoke({
+    flowers: [],
+    nests: [],
+    bugs: [],
+    crystal: null,
+    objective: { activate: ['vault-alarm'], clearEnemies: true },
+    terminals: [
+      { object: 253, x: 160, y: 200, key: 'bridge-term' },
+      { object: 257, x: 160, y: 260, key: 'turret-term' },
+      { object: 257, x: 760, y: 200, key: 'vault-alarm' }
+    ],
+    doors: [
+      { key: 'escape-door', x: 520, y: 200, locked: true }
+    ],
+    props: [
+      { kind: 'wall', object: 301, x: 400, y: 380 },
+      { kind: 'drum', object: 71, x: 432, y: 410 }
+    ],
+    bridges: [
+      { key: 'gap-bridge', x: 320, y: 170, w: 60, h: 48, terminalKey: 'bridge-term', color: '#38e8ff' }
+    ],
+    powerTurrets: [
+      { key: 'north-turret', x: 240, y: 260, terminalKey: 'turret-term', range: 240, interval: 0.25, damage: 2 }
+    ],
+    alarmReversal: {
+      trigger: 'terminal',
+      triggerKey: 'vault-alarm',
+      unlockDoors: ['escape-door'],
+      wave: { points: [[860, 220], [860, 280]], bugsPerPoint: 2 }
+    }
+  });
+
+  // 8a. Energy bridge blocks before terminal, opens after terminal, updates revision().
+  const bridge = s.bridges[0];
+  assert.equal(bridge.active, false);
+  assert(w.TriumphMapElements.blocksPoint(s, bridge.x + 30, bridge.y + 24), 'Inactive bridge blocks point');
+  assert(f.blocked(bridge.x + 30, bridge.y + 24, true), 'Inactive bridge blocks human routing');
+  assert(w.TriumphMapElements.revision(s).endsWith('|0'));
+  const cmd = s.humans[0];
+  cmd.x = s.terminals[0].x;
+  cmd.y = s.terminals[0].y;
+  assert(f.interact(cmd));
+  assert.equal(bridge.active, true, 'Linked terminal activates energy bridge');
+  assert(!w.TriumphMapElements.blocksPoint(s, bridge.x + 30, bridge.y + 24), 'Active bridge unblocks crossing');
+  assert(!f.blocked(bridge.x + 30, bridge.y + 24, true), 'Human route passes active bridge');
+  assert(w.TriumphMapElements.revision(s).endsWith('|1'));
+
+  // 8b. Power-node auto-turret stays silent offline, fires plasma & kills visible alien once powered.
+  const turret = s.powerTurrets[0];
+  assert.equal(turret.active, false);
+  const turretTarget = { x: turret.x + 120, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 4, angle: Math.PI, cool: 10 };
+  s.aliens = [turretTarget];
+  s.bullets = [];
+  f.update(0.6);
+  assert.equal(s.bullets.length, 0, 'Offline powerTurret does not fire');
+  cmd.x = s.terminals[1].x;
+  cmd.y = s.terminals[1].y;
+  assert(f.interact(cmd));
+  assert.equal(turret.active, true, 'Linked terminal powers auto-turret');
+  for (let i = 0; i < 40 && turretTarget.alive; i++) f.update(0.05);
+  assert(!turretTarget.alive && turretTarget.hp <= 0, 'Active powerTurret targets and kills visible alien in range');
+
+  // 8c. Chained barrel-to-wall breach (enemy-only human safety intact).
+  const wall = s.props[0], drum = s.props[1];
+  const wallMid = { x: wall.left + 4, y: wall.top + 10 };
+  assert(f.blocked(wallMid.x, wallMid.y), 'Breakable wall blocks before barrel blast');
+  const ally = s.humans.find(u => u.type === 'soldier');
+  ally.x = drum.x + 24;
+  ally.y = drum.y;
+  const allyHpBefore = ally.hp;
+  for (let i = 0; i < 4; i++) {
+    s.bullets.push({ x: drum.x, y: drum.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
+    f.update(0.02);
+  }
+  assert(drum.destroyed && wall.destroyed, 'Barrel explosion chains into adjacent breakable wall');
+  assert(!f.blocked(wallMid.x, wallMid.y), 'Breached wall opens passage immediately');
+  assert.equal(ally.hp, allyHpBefore, 'Chained barrel blast keeps friendlies immune');
+
+  // 8d. Core-Grab Alarm Reversal triggers once, unlocks escape door, spawns pursuit wave.
+  assert.equal(s.alarmTriggered, false);
+  assert.equal(s.doors[0].locked, true);
+  s.aliens = [];
+  cmd.x = s.terminals[2].x;
+  cmd.y = s.terminals[2].y;
+  assert(f.interact(cmd));
+  assert.equal(s.alarmTriggered, true, 'Alarm reversal triggers on vault terminal');
+  assert.equal(s.doors[0].locked, false, 'Alarm reversal unlocks escape door');
+  assert.equal(s.doors[0].open, true, 'Alarm reversal opens escape door');
+  for (let i = 0; i < 30; i++) f.update(0.1);
+  assert.equal(s.aliens.length, 4, 'Alarm reversal spawns finite 4-bug pursuit wave');
+  // Trigger again does not duplicate wave.
+  cmd.x = s.terminals[2].x;
+  cmd.y = s.terminals[2].y;
+  f.interact(cmd);
+  assert.equal(s.aliens.length + (s.alarmPending?.length || 0), 4, 'Alarm reversal triggers only once');
+
+  const spy = spyCtx();
+  w.TriumphMapElements.draw(spy.ctx, s, { sprite: () => true });
+  assert(spy.calls.length > 0, 'Draws active bridges, powerTurrets, and alarm alert brackets');
+}
+
+console.log('Passed TriumphMapElements: doors, breakable walls, enemy-only barrels + chain wall breach, 16-dir cannons, growplants, crystal, pickups, laserGates, paired telepads, cryo/acid/slag floor hazards, bridges, powerTurrets, alarmReversal, and rendering early-return.');

@@ -214,6 +214,73 @@ const archetypes = [
   }
 ];
 
+const flows = [
+  {
+    id: 'flow-center-siege',
+    name: 'Center Hub Defense / Breakout',
+    layer: 'layer-1b-flow',
+    summary: 'Squad stages in a mid-center hub or central forge complex and pushes outward along radial spokes/bridges to break outer threats or activate perimeter nodes.',
+    tacticalImpact: 'Eliminates linear left-to-right marching; forces 360-degree flank watch, turret crossfire alignment, and deliberate outward raid timing from a defensible core.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; radial spokes must have asymmetric widths and cross-links so the hub never turns into a symmetric star.'
+  },
+  {
+    id: 'flow-split-pincer',
+    name: 'Split-Squad Pincer Reunification',
+    layer: 'layer-1b-flow',
+    summary: 'Squad inserts across two separate staging zones divided by an impassable chasm, bulkhead, or river, advancing along parallel flanks to reunite via a power bridge or lock release.',
+    tacticalImpact: 'Creates immediate split-command tension and cross-chasm overwatch before converging for a unified final push.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; both starting pockets must be viable for the planet roster and link within the first two beats.'
+  },
+  {
+    id: 'flow-south-north',
+    name: 'Vertical Bottom-to-Top Ascent',
+    layer: 'layer-1b-flow',
+    summary: 'South landing zone climbing upward across stepped horizontal terraces and switchback ramps into a fortified North sanctum or boss crest.',
+    tacticalImpact: 'Prioritizes upward sightline pushes, stair/ramp threshold control, and lateral terrace flanking instead of horizontal screen scrolling.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; include a secondary flank chute so squads never backtrack down a single choke.'
+  },
+  {
+    id: 'flow-diagonal-sw-ne',
+    name: 'Diagonal SW-to-NE Raid',
+    layer: 'layer-1b-flow',
+    summary: 'South-West insertion fighting diagonally across staggered midfield crossfire terraces and angled ruins toward a North-East vault or sanctum.',
+    tacticalImpact: 'Breaks axis-aligned corridor habits by forcing diagonal 8-direction fire angles, corner-peeking, and cross-corner intercept choices.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; preserve >=68px diagonal corridor clearance along 8-direction lanes.'
+  },
+  {
+    id: 'flow-diagonal-nw-se',
+    name: 'Diagonal NW-to-SE Sweep',
+    layer: 'layer-1b-flow',
+    summary: 'North-West elevated shelf insertion sweeping diagonally across angled waterways, ruins, or ridge spurs toward a South-East extraction pad or core.',
+    tacticalImpact: 'Reverses standard SW-to-NE visual rhythm, pairing high-to-low sightline drops with angled hazard bypasses.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; ensure top HUD strip (y < 32) stays solid/blocked above the NW shelf.'
+  },
+  {
+    id: 'flow-uturn-escape',
+    name: 'Clockwise Vault Raid & U-Turn Alarm Reversal',
+    layer: 'layer-1b-flow',
+    summary: 'Squad sweeps around an outer perimeter loop to seize a vault core, triggering an alarm reversal that opens a direct center shortcut back toward extraction under finite pursuit.',
+    tacticalImpact: 'Transforms the return leg from empty backtracking into a high-tempo fighting retreat through newly unlocked gates and bridges.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; alarm shortcut must stay sealed before core grab and open cleanly without stranding slow units.'
+  },
+  {
+    id: 'flow-north-cqb-south',
+    name: 'North CQB Outpost to South Open Glade',
+    layer: 'layer-1b-flow',
+    summary: 'Inserts into tight interior bunker rooms along the North flank before breaking downward into a wide Southern open glade, ambush clearing, or boss yard.',
+    tacticalImpact: 'Inverts the usual open-to-interior pacing: close-quarters breach specialists lead early, then transition into open-ground kiting and turret defense.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; North entry must stay below y >= 48 active actor exclusion.'
+  },
+  {
+    id: 'flow-east-west-counter',
+    name: 'East-to-West Counter-Assault',
+    layer: 'layer-1b-flow',
+    summary: 'East dropship apron or intake landing pushing westward into a fortified complex, seawall spine, or subterranean stronghold.',
+    tacticalImpact: 'Flips muscle-memory left-to-right assumptions and forces squads to fight into westward sun/shadow angles and reversed door approaches.',
+    antiRepetitionRule: 'May appear at most once per 3-mission planet trilogy; verify eastward extraction or terminal sightlines remain unobstructed.'
+  }
+];
+
 const elements = [
   {
     id: 'elem-door-unlocked',
@@ -317,8 +384,8 @@ const elements = [
     name: 'Timed / Terminal Laser Gate',
     layer: 'layer-2-element',
     objectIds: [],
-    status: 'planned-tri-122',
-    clearanceRules: 'TRI-122 reusable emitter pair spanning 48-96px corridor throats; blocks movement and optionally blocks projectiles while beam is energized. Must pair with either a visible cycle telegraph or linked terminal.',
+    status: 'implemented-engine',
+    clearanceRules: 'Implemented in `src/map-elements.js` (`laserGates`); reusable emitter pair spanning 48-96px corridor throats blocking movement (and optionally projectiles) while energized. Pairs with a visible cycle telegraph or linked terminal.',
     tacticalCounterplay: 'Alternates between open push windows and hard cutoff gates; players time dashes/Recon/Jetpack pushes or hack the flanking control terminal to drop the barrier permanently.'
   },
   {
@@ -326,8 +393,8 @@ const elements = [
     name: 'Paired Sector Telepad',
     layer: 'layer-2-element',
     objectIds: [386, 443],
-    status: 'planned-tri-122',
-    clearanceRules: 'Recovered telepad sprite IDs `386`/`443` wired for TRI-122 runtime; requires 56x56px unblocked landing disc at both endpoints and clear pad-pair visual linking.',
+    status: 'implemented-engine',
+    clearanceRules: 'Implemented in `src/map-elements.js` (`telepads`) using recovered sprite IDs `386`/`443`; requires 56x56px unblocked landing disc at both endpoints and clear pad-pair visual linking.',
     tacticalCounterplay: 'Connects disconnected hulls, islands, or spiral vaults without flying bugs; supports rapid flank pincers or emergency extraction while forcing defenders to watch warp pads.'
   },
   {
@@ -335,9 +402,47 @@ const elements = [
     name: 'Telegraphed Floor Hazard Zone',
     layer: 'layer-2-element',
     objectIds: [],
-    status: 'planned-tri-122',
-    clearanceRules: 'Generalizes `src/volcanic-hazards.js` (`triggerRadius: 45`, `warning -> active -> cooldown`) for magma vents, caustic marsh pools, cryo slicks, and shock grates; always leave a >=48px safe bypass rim or disarm terminal.',
+    status: 'implemented-engine',
+    clearanceRules: 'Implemented in `src/map-elements.js` (`floorHazards`), generalizing `src/volcanic-hazards.js` (`triggerRadius: 45`, `warning -> active -> cooldown`) for magma vents, caustic marsh pools, cryo slicks, and shock grates; always leave a >=48px safe bypass rim or disarm terminal.',
     tacticalCounterplay: 'Denies static turtling on optimal chokepoints; forces timed crossing, kiting enemies across active hazards, or prioritizing calibration terminals to cool the zone.'
+  },
+  {
+    id: 'elem-energy-bridge',
+    name: 'Dynamic Energy Bridge',
+    layer: 'layer-2-element',
+    objectIds: [],
+    linkedTerminalIds: [253, 257, 436],
+    status: 'implemented-tri-124',
+    clearanceRules: 'Implemented in `src/map-elements.js` (`bridges`); spans chasm, water, void, or lava gaps (`>=68px` clear deck width). Blocks both human and alien navigation while inactive; activating its linked terminal energizes the bridge deck and triggers `navigationRevision` rebuild.',
+    tacticalCounterplay: 'Enables split-squad pincer reunification (`flow-split-pincer`) and U-turn alarm shortcuts without gap-jumping; squads must hold the bridge terminal before crossing heavy armor or escorting survivors.'
+  },
+  {
+    id: 'elem-power-turret',
+    name: 'Power-Node Auto-Turret',
+    layer: 'layer-2-element',
+    objectIds: [],
+    linkedTerminalIds: [253, 257, 436],
+    status: 'implemented-tri-124',
+    clearanceRules: 'Implemented in `src/map-elements.js` (`powerTurrets`); remains offline until its linked power terminal is activated, then autonomously fires plasma bolts at visible bugs within range along clear 64px+ sightlines.',
+    tacticalCounterplay: 'Rewards aggressive side-node captures during center-hub sieges (`flow-center-siege`) or perimeter holds by converting contested approaches into automated crossfire support without consuming a 1 HP soldier operator.'
+  },
+  {
+    id: 'elem-alarm-reversal',
+    name: 'Core-Grab Alarm Reversal',
+    layer: 'layer-2-element',
+    objectIds: [],
+    status: 'implemented-tri-124',
+    clearanceRules: 'Implemented in `src/map-elements.js` + `game.js` (`alarmReversal`); triggers once upon core/terminal grab or proximity vault breach, simultaneously unlocking designated escape doors/gates/bridges, drawing alert HUD brackets, and spawning a finite pursuit wave.',
+    tacticalCounterplay: 'Powers `flow-uturn-escape` heists: squads must stage an exit rear-guard before grabbing the core, then sprint through newly opened center shortcuts ahead of finite flank pursuers.'
+  },
+  {
+    id: 'elem-breach-chain',
+    name: 'Chained Destructible Breach',
+    layer: 'layer-2-element',
+    objectIds: [70, 71, 301],
+    status: 'implemented-tri-124',
+    clearanceRules: 'Place explosive canister (`70`) or drum (`71`) within `60-75px` blast radius of a `12 HP` breakable bulkhead wall (`301`) inside a `48-72px` structural gap; keep >=24px clear of squad starts and >=80px clear of Crystal objectives.',
+    tacticalCounterplay: 'Shooting or grenading the barrel chains blast damage to breach the adjacent `301` wall and ignite enemy-only fire while keeping all humans and commanders 100% immune, opening surprise ambush flanks.'
   }
 ];
 
@@ -628,9 +733,9 @@ const artGrammar = {
   rules: [
     {
       id: 'grammar-ban-tube-circle-extrusion',
-      name: 'Ban Raw 144px Tube-and-Circle Extrusion',
-      rule: 'World-map-atlas `144px` line + `176px` disc geometry is strictly a legacy topological draft. New or rebuilt terrains (`full-rebuild`) must never directly extrude raw `144px` tubes and circular hubs into `collision.png` or `terrain.png`.',
-      rationale: 'Uniform tube-and-circle masks erase architectural identity, destroy room vs open-yard pacing, and make every planet M2/M3 feel identical.'
+      name: 'Ban Raw 144px Tube-and-Circle Extrusion & Enforce 2.5D Pixel-Art Engine',
+      rule: 'World-map-atlas `144px` line + `176px` disc geometry is strictly a legacy topological draft. New or rebuilt terrains (`full-rebuild`) must never directly extrude raw `144px` tubes and circular hubs into `collision.png` or `terrain.png`; instead author through the deterministic `512x384 -> 1024x768` nearest-neighbor 2.5D pixel-art engine (`tools/pixel_terrain_engine.py`, `geometry.json` `schemaVersion: 2`) with all 14 planet biome palettes, bevels, and 3-zone material transitions.',
+      rationale: 'Uniform tube-and-circle masks erase architectural identity, destroy room vs open-yard pacing, and make every planet M2/M3 feel identical; the 2.5D pixel-art engine guarantees crisp walkable planes, readable elevation cliffs, and cohesive planet aesthetics.'
     },
     {
       id: 'grammar-three-zone-transitions',
@@ -653,10 +758,10 @@ const artGrammar = {
     {
       id: 'grammar-canvas-hud-mask-invariants',
       name: '1024x768 Canvas, HUD Exclusion & 98,304-Byte Mask Invariants',
-      rule: 'Exact `1024x768` canvas (`x` right, `y` down). Keep top `32px` (`y < 32`) quiet/blocked behind the live HUD (`y >= 32` playable, `y >= 48` for active actors/pickups). Pack `collision.png` (`0` clear, `255` blocked) into an exact `98,304`-byte row-major bitmask in `terrain.js` via SHA256-reproducible Python generators (`tools/build-*.py`).',
-      rationale: 'Guarantees zero HUD occlusion, deterministic rebuilds, and strict compatibility with `navigation.js` and `check-project.cjs`.'
+      rule: 'Render at `512x384` logical pixel art and upscale strictly via nearest-neighbor (`2x`) to the exact `1024x768` canvas (`x` right, `y` down) inside `tools/pixel_terrain_engine.py` (`schemaVersion: 2`). Keep top `32px` (`y < 32`) solid/blocked behind the live HUD (`y >= 32` playable, `y >= 48` for active actors/pickups), verify `18px` `clearCheckpoints`, and pack `collision.png` (`0` clear, `255` blocked) into an exact `98,304`-byte LSB-first row-major bitmask in `terrain.js` via SHA256-reproducible Python generators.',
+      rationale: 'Guarantees zero HUD occlusion, crisp pixel-locked 2.5D art without bilinear blur, deterministic rebuilds, and strict compatibility with `navigation.js` and `check-project.cjs`.'
     }
   ]
 };
 
-module.exports = { archetypes, elements, setPieces, loops, artGrammar };
+module.exports = { archetypes, flows, elements, setPieces, loops, artGrammar };

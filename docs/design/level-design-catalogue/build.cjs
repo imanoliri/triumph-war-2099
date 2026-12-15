@@ -2,15 +2,16 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { archetypes, elements, setPieces, loops, artGrammar } = require('./patterns.cjs');
+const { archetypes, flows, elements, setPieces, loops, artGrammar } = require('./patterns.cjs');
 const { planetMatrix } = require('./planet-matrix.cjs');
 
 const data = {
-  schemaVersion: 1,
-  ticket: 'TRI-121',
-  description: 'Explicit 5-Layer Level Design Pattern Catalogue & 13-Planet Overhaul Matrix',
+  schemaVersion: 2,
+  ticket: 'TRI-124',
+  description: 'Explicit 5-Layer Level Design Pattern Catalogue v2 (with Directional Flows & Dynamic Mechanics) & 13-Planet Overhaul Matrix',
   counts: {
     archetypes: archetypes.length,
+    flows: flows.length,
     elements: elements.length,
     setPieces: setPieces.length,
     loops: loops.length,
@@ -18,6 +19,7 @@ const data = {
     planetMatrixEntries: planetMatrix.length
   },
   archetypes,
+  flows,
   elements,
   setPieces,
   loops,
@@ -39,7 +41,7 @@ const html = template.replace(
 fs.writeFileSync(path.join(__dirname, 'catalogue.html'), html, 'utf8');
 
 console.log(
-  `Built 5-layer level design catalogue: ${archetypes.length} archetypes, ` +
-  `${elements.length} elements, ${setPieces.length} set-pieces, ${loops.length} loops, ` +
+  `Built 5-layer level design catalogue v2: ${archetypes.length} archetypes, ` +
+  `${flows.length} flows, ${elements.length} elements, ${setPieces.length} set-pieces, ${loops.length} loops, ` +
   `${artGrammar.rules.length} art grammar rules, ${planetMatrix.length} planet matrix entries.`
 );

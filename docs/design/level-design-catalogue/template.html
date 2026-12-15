@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Triumph 5-Layer Level Design Pattern Catalogue</title>
+<title>Triumph 5-Layer Level Design Pattern Catalogue v2</title>
 <style>
   html{color-scheme:dark;scroll-behavior:auto}
   body{margin:0;background:#0e1720;color:#e1e8ee;font:15px/1.55 system-ui,-apple-system,sans-serif}
@@ -25,6 +25,7 @@
   .id{font-family:monospace;font-size:12px;color:#8cc0c9;margin:2px 0 6px}
   .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-family:monospace;margin-right:6px;background:#203647;color:#f6cd90}
   .tag.impl{background:#1b3b34;color:#7be382}
+  .tag.tri124{background:#1a3c4a;color:#7ef0e0}
   .tag.plan{background:#3a2847;color:#d6a7ff}
   .tag.rebuild{background:#3d2522;color:#ff9e85}
   .tag.bespoke{background:#1c3b47;color:#7edcf6}
@@ -42,15 +43,16 @@
 </head>
 <body>
 <header>
-  <p class="tag">TRI-121 · 5-Layer Level Design Pattern Catalogue · Zero Runtime Changes</p>
-  <h1>5-Layer Level Design Architecture</h1>
-  <p>Explicit spatial archetypes, interactive map elements, combat set-pieces, mission loops, and non-tube environmental art grammar. Every 3-mission planet trilogy enforces zero duplicate macro archetypes and zero duplicate mission loops.</p>
+  <p class="tag">TRI-124 · 5-Layer Level Design Pattern Catalogue v2 · Zero Runtime Changes</p>
+  <h1>5-Layer Level Design Architecture (v2)</h1>
+  <p>Explicit spatial archetypes, non-linear directional flows, interactive map elements, combat set-pieces, mission loops, and 2.5D pixel-art grammar. Every 3-mission planet trilogy enforces zero duplicate macro archetypes, zero duplicate directional flows, and zero duplicate mission loops.</p>
   <div class="summary-bar" id="summary-bar"></div>
   <div class="controls">
-    <input id="search" type="search" aria-label="Search patterns, elements, set-pieces, loops, worlds or IDs" placeholder="Filter by world, mission ID, element ID (e.g. elem-telepad), archetype, or rule...">
+    <input id="search" type="search" aria-label="Search patterns, flows, elements, set-pieces, loops, worlds or IDs" placeholder="Filter by world, mission ID, flow ID, element ID (e.g. elem-energy-bridge), archetype, or rule...">
     <div class="filters" id="layer-filters">
       <button type="button" class="filter-btn active" data-layer="all">All Layers</button>
       <button type="button" class="filter-btn" data-layer="layer-1-archetype">L1 Archetypes</button>
+      <button type="button" class="filter-btn" data-layer="layer-1b-flow">L1b Flows</button>
       <button type="button" class="filter-btn" data-layer="layer-2-element">L2 Elements</button>
       <button type="button" class="filter-btn" data-layer="layer-3-setpiece">L3 Set-Pieces</button>
       <button type="button" class="filter-btn" data-layer="layer-4-loop">L4 Loops</button>
@@ -61,7 +63,8 @@
 </header>
 <nav>
   <a href="#layer-1">L1: 10 Archetypes</a>
-  <a href="#layer-2">L2: 13 Elements</a>
+  <a href="#layer-1b">L1b: 8 Flows</a>
+  <a href="#layer-2">L2: 17 Elements</a>
   <a href="#layer-3">L3: 12 Set-Pieces</a>
   <a href="#layer-4">L4: 9 Loops</a>
   <a href="#layer-5">L5: Art Grammar</a>
@@ -77,9 +80,15 @@
     <div class="grid" id="archetype-cards"></div>
   </section>
 
+  <section id="layer-1b" data-section-layer="layer-1b-flow">
+    <h2>Layer 1b — 8 Non-Linear Directional Flows</h2>
+    <p>Distinct combat insertion, traversal, and retreat vectors ensuring no two missions on the same planet play from the same directional axis.</p>
+    <div class="grid" id="flow-cards"></div>
+  </section>
+
   <section id="layer-2" data-section-layer="layer-2-element">
-    <h2>Layer 2 — 13 Interactive Map Elements</h2>
-    <p>10 implemented engine elements with exact recovered object IDs + 3 planned TRI-122 mechanics (<code>elem-laser-gate</code>, <code>elem-telepad</code>, <code>elem-floor-hazard</code>).</p>
+    <h2>Layer 2 — 17 Interactive Map Elements</h2>
+    <p>13 engine-implemented elements (including TRI-122 <code>elem-laser-gate</code>, <code>elem-telepad</code>, <code>elem-floor-hazard</code>) + 4 TRI-124 dynamic mechanics (<code>elem-energy-bridge</code>, <code>elem-power-turret</code>, <code>elem-alarm-reversal</code>, <code>elem-breach-chain</code>).</p>
     <div class="grid" id="element-cards"></div>
   </section>
 
@@ -103,7 +112,7 @@
 
   <section id="matrix" data-section-layer="planet-matrix">
     <h2>13-Planet Overhaul Matrix (40 Missions)</h2>
-    <p>Covers all 13 expedition worlds &times; M1/M2/M3 (39) plus Desert <code>custom-desert-beneath-dunes</code>. Zero duplicate archetype or loop inside any planet trilogy.</p>
+    <p>Covers all 13 expedition worlds &times; M1/M2/M3 (39) plus Desert <code>custom-desert-beneath-dunes</code>. Zero duplicate archetype, directional flow, or loop inside any planet trilogy.</p>
     <div class="scroll">
       <table>
         <thead>
@@ -113,6 +122,7 @@
             <th>Mission ID / Terrain ID</th>
             <th>Rework Mode</th>
             <th>Archetype (L1)</th>
+            <th>Flow (L1b)</th>
             <th>Loop (L4)</th>
             <th>Elements (L2)</th>
             <th>Set-Pieces (L3)</th>
@@ -129,6 +139,7 @@ const data = /*CATALOGUE_DATA*/;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const allItems = [
   ...data.archetypes,
+  ...data.flows,
   ...data.elements,
   ...data.setPieces,
   ...data.loops,
@@ -144,6 +155,7 @@ const field = (label, val) => val ? `<p><strong>${esc(label)}:</strong> ${esc(va
 
 document.getElementById('summary-bar').innerHTML = [
   `L1 Archetypes: <strong>${data.archetypes.length}</strong>`,
+  `L1b Flows: <strong>${data.flows.length}</strong>`,
   `L2 Elements: <strong>${data.elements.length}</strong>`,
   `L3 Set-Pieces: <strong>${data.setPieces.length}</strong>`,
   `L4 Loops: <strong>${data.loops.length}</strong>`,
@@ -163,18 +175,29 @@ document.getElementById('archetype-cards').innerHTML = data.archetypes.map(a =>
   `</article>`
 ).join('');
 
-document.getElementById('element-cards').innerHTML = data.elements.map(e =>
-  `<article id="${esc(e.id)}" data-layer="${esc(e.layer)}">` +
-  `<h3>${esc(e.name)}</h3><p class="id">${esc(e.id)}</p>` +
-  `<p><span class="tag ${e.status === 'implemented-engine' ? 'impl' : 'plan'}">${esc(e.status)}</span>` +
-  (e.objectIds.length ? `<span class="tag">Object IDs: ${esc(e.objectIds.join(', '))}</span>` : `<span class="tag">Custom TRI-122</span>`) +
-  `</p>` +
-  (e.additionalObjectIds?.length ? field('Related Object IDs', e.additionalObjectIds.join(', ')) : '') +
-  (e.linkedTerminalIds?.length ? field('Linked Terminals', e.linkedTerminalIds.join(', ')) : '') +
-  field('Clearance Rules', e.clearanceRules) +
-  field('Tactical Counterplay', e.tacticalCounterplay) +
+document.getElementById('flow-cards').innerHTML = data.flows.map(f =>
+  `<article id="${esc(f.id)}" data-layer="${esc(f.layer)}" data-ids="${esc(f.id)}">` +
+  `<h3>${esc(f.name)}</h3><p class="id">${esc(f.id)}</p>` +
+  field('Summary', f.summary) +
+  field('Tactical Impact', f.tacticalImpact) +
+  field('Anti-Repetition Rule', f.antiRepetitionRule) +
   `</article>`
 ).join('');
+
+document.getElementById('element-cards').innerHTML = data.elements.map(e => {
+  const statusClass = e.status === 'implemented-engine' ? 'impl' : (e.status === 'implemented-tri-124' ? 'tri124' : 'plan');
+  const fallbackTag = e.status === 'implemented-tri-124' ? 'Dynamic TRI-124' : 'Custom Engine';
+  return `<article id="${esc(e.id)}" data-layer="${esc(e.layer)}">` +
+    `<h3>${esc(e.name)}</h3><p class="id">${esc(e.id)}</p>` +
+    `<p><span class="tag ${statusClass}">${esc(e.status)}</span>` +
+    (e.objectIds.length ? `<span class="tag">Object IDs: ${esc(e.objectIds.join(', '))}</span>` : `<span class="tag">${fallbackTag}</span>`) +
+    `</p>` +
+    (e.additionalObjectIds?.length ? field('Related Object IDs', e.additionalObjectIds.join(', ')) : '') +
+    (e.linkedTerminalIds?.length ? field('Linked Terminals', e.linkedTerminalIds.join(', ')) : '') +
+    field('Clearance Rules', e.clearanceRules) +
+    field('Tactical Counterplay', e.tacticalCounterplay) +
+    `</article>`;
+}).join('');
 
 document.getElementById('setpiece-cards').innerHTML = data.setPieces.map(sp =>
   `<article id="${esc(sp.id)}" data-layer="${esc(sp.layer)}" data-ids="${esc([sp.id, ...(sp.requiredElements || [])].join(' '))}">` +
@@ -205,12 +228,13 @@ document.getElementById('grammar-cards').innerHTML = data.artGrammar.rules.map(r
 ).join('');
 
 document.getElementById('matrix-rows').innerHTML = data.planetMatrix.map(row =>
-  `<tr data-planet="${esc(row.planetId)}" data-mode="${esc(row.reworkMode)}" data-ids="${esc([row.missionId, row.terrainId, row.archetypeId, row.loopId, ...row.interactiveElements, ...row.setPieces].join(' '))}">` +
+  `<tr data-planet="${esc(row.planetId)}" data-mode="${esc(row.reworkMode)}" data-ids="${esc([row.missionId, row.terrainId, row.archetypeId, row.flowId, row.loopId, ...row.interactiveElements, ...row.setPieces].join(' '))}">` +
   `<td><strong>${esc(row.planetName)}</strong><br><span class="id">${esc(row.planetId)}</span></td>` +
   `<td><strong>${esc(row.slot)}</strong></td>` +
   `<td><code>${esc(row.missionId)}</code><br><small>terrain: <code>${esc(row.terrainId)}</code></small></td>` +
   `<td><span class="tag ${row.reworkMode === 'enrich-bespoke' ? 'bespoke' : 'rebuild'}">${esc(row.reworkMode)}</span></td>` +
   `<td>${link(row.archetypeId)}</td>` +
+  `<td>${link(row.flowId)}</td>` +
   `<td>${link(row.loopId)}</td>` +
   `<td>${links(row.interactiveElements)}</td>` +
   `<td>${links(row.setPieces)}</td>` +

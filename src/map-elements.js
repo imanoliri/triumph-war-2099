@@ -150,6 +150,27 @@ window.TriumphMapElements = (() => {
       color: g.color || '#ff4d6d'
     }));
 
+    s.bridges = (m.bridges || []).map(b => ({
+      ...b,
+      active: b.active ?? false,
+      color: b.color || '#38e8ff'
+    }));
+
+    s.powerTurrets = (m.powerTurrets || []).map(t => ({
+      ...t,
+      active: t.active ?? !t.terminalKey,
+      angle: t.angle ?? 0,
+      cool: 0,
+      range: t.range ?? 230,
+      interval: t.interval ?? 0.55,
+      damage: t.damage ?? 2
+    }));
+
+    s.alarmReversal = m.alarmReversal ? { ...m.alarmReversal } : null;
+    s.alarmTriggered = false;
+    s.alarmTriggeredAt = -10;
+    s.alarmPending = [];
+
     s.telepads = (m.telepads || []).map(p => ({
       ...p,
       radius: p.radius || 20,
@@ -197,32 +218,125 @@ window.TriumphMapElements = (() => {
   }
 
   function blocksPoint(s, x, y) {
-    if (!s?.laserGates?.length) return false;
-    return s.laserGates.some(g => g.active && x >= g.x - 2 && x <= g.x + g.w + 2 && y >= g.y - 2 && y <= g.y + g.h + 2);
+    if (s?.laserGates?.some(g => g.active && x >= g.x - 2 && x <= g.x + g.w + 2 && y >= g.y - 2 && y <= g.y + g.h + 2)) {
+      return true;
+    }
+    if (s?.bridges?.some(b => !b.active && x >= b.x - 2 && x <= b.x + b.w + 2 && y >= b.y - 2 && y <= b.y + b.h + 2)) {
+      return true;
+    }
+    return false;
   }
 
   function revision(s) {
-    if (!s?.laserGates?.length) return '';
-    return s.laserGates.map(g => Number(!!g.active)).join('');
+    const gates = s?.laserGates?.length ? s.laserGates.map(g => Number(!!g.active)).join('') : '';
+    const bridges = s?.bridges?.length ? s.bridges.map(b => Number(!!b.active)).join('') : '';
+    if (!gates && !bridges) return '';
+    return gates + (bridges ? '|' + bridges : '');
   }
 
-  function onTerminalActivated(s, terminal, { sound, burst } = {}) {
+  function terminalHasLink(s, terminal) {
+    const key = terminal?.key;
+    if (!key || !s) return false;
+    return Boolean(
+      (s.laserGates || []).some(g => g.terminalKey === key) ||
+      (s.doors || []).some(d => d.terminalKey === key) ||
+      (s.floorHazards || []).some(h => h.terminalKey === key) ||
+      (s.bridges || []).some(b => b.terminalKey === key) ||
+      (s.powerTurrets || []).some(pt => pt.terminalKey === key) ||
+      (s.alarmReversal?.trigger === 'terminal' && s.alarmReversal.triggerKey === key)
+    );
+  }
+
+  function flushAlarmSpawns(s, { spawn, burst } = {}) {
+    if (!s?.alarmPending?.length || !spawn) return;
+    const maxAliens = s.rules?.maxAliens || 50;
+    while (s.alarmPending.length && s.alarmPending[0].at <= s.t) {
+      if ((s.aliens?.filter(a => a.alive).length || 0) >= maxAliens) {
+        s.alarmPending[0].at = s.t + 0.5;
+        break;
+      }
+      const next = s.alarmPending.shift();
+      spawn(next.x, next.y);
+      burst?.(next.x, next.y, 12, '#ff4d4d');
+    }
+  }
+
+  function triggerAlarm(s, services = {}) {
+    const ar = s?.alarmReversal;
+    if (!ar || s.alarmTriggered) return false;
+    const { sound, burst } = services;
+    s.alarmTriggered = true;
+    s.alarmTriggeredAt = s.t || 0;
+    for (const d of s.doors || []) {
+      if (d.key && ar.unlockDoors?.includes(d.key)) {
+        d.locked = false;
+        d.open = true;
+        burst?.(d.cx, d.cy, 14, '#ffb347');
+      }
+    }
+    for (const g of s.laserGates || []) {
+      if (g.active && g.key && ar.dropLaserGates?.includes(g.key)) {
+        g.active = false;
+        burst?.(g.x + g.w / 2, g.y + g.h / 2, 16, '#7ce8ff');
+      }
+    }
+    for (const b of s.bridges || []) {
+      if (!b.active && b.key && ar.openBridges?.includes(b.key)) {
+        b.active = true;
+        burst?.(b.x + b.w / 2, b.y + b.h / 2, 20, b.color || '#38e8ff');
+      }
+    }
+    if (ar.wave?.points?.length) {
+      const count = ar.wave.bugsPerPoint ?? 2;
+      s.alarmPending = s.alarmPending || [];
+      let delayIdx = 0;
+      for (let i = 0; i < count; i++) {
+        for (const [x, y] of ar.wave.points) {
+          s.alarmPending.push({ at: (s.t || 0) + (delayIdx === 0 ? 0 : i * 0.35), x, y });
+          delayIdx++;
+        }
+      }
+      flushAlarmSpawns(s, services);
+    }
+    sound?.(46, 0.5);
+    return true;
+  }
+
+  function onTerminalActivated(s, terminal, services = {}) {
     if (!s || !terminal) return;
+    const { sound, burst } = services;
     const key = terminal.key;
     for (const d of s.doors || []) {
       const byList = Boolean(d.key && terminal.unlocksDoors?.includes(d.key));
       const byTerm = Boolean(key && d.terminalKey && d.terminalKey === key);
       if (byList || byTerm) d.locked = false;
     }
-    let dropped = false;
+    let activated = false;
     for (const g of s.laserGates || []) {
       if (g.active && key && g.terminalKey === key) {
         g.active = false;
-        dropped = true;
+        activated = true;
         burst?.(g.x + g.w / 2, g.y + g.h / 2, 16, '#7ce8ff');
       }
     }
-    if (dropped) sound?.(46, 0.4);
+    for (const b of s.bridges || []) {
+      if (!b.active && key && b.terminalKey === key) {
+        b.active = true;
+        activated = true;
+        burst?.(b.x + b.w / 2, b.y + b.h / 2, 22, b.color || '#38e8ff');
+      }
+    }
+    for (const pt of s.powerTurrets || []) {
+      if (!pt.active && key && pt.terminalKey === key) {
+        pt.active = true;
+        activated = true;
+        burst?.(pt.x, pt.y, 18, '#7ce8ff');
+      }
+    }
+    if (s.alarmReversal?.trigger === 'terminal' && key && s.alarmReversal.triggerKey === key) {
+      triggerAlarm(s, services);
+    }
+    if (activated) sound?.(46, 0.4);
   }
 
   function speedMultiplier(s, u) {
@@ -330,17 +444,110 @@ window.TriumphMapElements = (() => {
     }
   }
 
+  function updatePowerTurrets(s, dt, { visible, dist, sound, bullets }) {
+    for (const pt of s.powerTurrets || []) {
+      if (!pt.active) continue;
+      pt.cool = Math.max(0, (pt.cool || 0) - dt);
+      if (pt.cool > 0) continue;
+      let best = null;
+      let bestD = pt.range ?? 230;
+      for (const a of s.aliens || []) {
+        if (!a.alive || a.hp <= 0) continue;
+        if (a.type === 'desert-worm' && window.TriumphDesertWorm && !window.TriumphDesertWorm.exposed(a)) continue;
+        if (a.boss?.untargetable) continue;
+        const d = distance(pt, a, dist);
+        if (d <= bestD && (!visible || visible(pt, a))) {
+          bestD = d;
+          best = a;
+        }
+      }
+      if (!best) continue;
+      pt.angle = Math.atan2(best.y - pt.y, best.x - pt.x);
+      pt.cool = pt.interval ?? 0.55;
+      bullets?.push({
+        x: pt.x + Math.cos(pt.angle) * 12,
+        y: pt.y + Math.sin(pt.angle) * 12,
+        dx: Math.cos(pt.angle),
+        dy: Math.sin(pt.angle),
+        team: 'human',
+        owner: 0,
+        life: (pt.range ?? 230) / 340,
+        speed: 340,
+        damage: pt.damage ?? 2,
+        plasma: true
+      });
+      sound?.(12, 0.14);
+    }
+  }
+
+  function updateAlarmReversal(s, services = {}) {
+    const ar = s.alarmReversal;
+    if (!ar || s.alarmTriggered) return;
+    const { dist } = services;
+    if (ar.trigger === 'crystal' && s.crystal) {
+      const r = ar.radius ?? 48;
+      if (s.crystal.recovered || (s.humans || []).some(u => u.alive && distance(u, s.crystal, dist) <= r)) {
+        triggerAlarm(s, services);
+      }
+    } else if (ar.trigger === 'proximity') {
+      const r = ar.radius ?? 52;
+      if ((s.humans || []).some(u => u.alive && distance(u, ar, dist) <= r)) {
+        triggerAlarm(s, services);
+      }
+    }
+  }
+
   function update(s, dt, services = {}) {
     if (!s) return;
     updateTelepads(s, services);
     updateFloorHazards(s, dt, services);
+    updatePowerTurrets(s, dt, services);
+    updateAlarmReversal(s, services);
+    flushAlarmSpawns(s, services);
   }
 
   function draw(ctx, s, { sprite } = {}) {
     const telepads = (s?.telepads || []).filter(isInteractiveTelepad);
-    if (!s?.floorHazards?.length && !telepads.length && !s?.laserGates?.length) return;
+    if (!s?.floorHazards?.length && !telepads.length && !s?.laserGates?.length && !s?.bridges?.length && !s?.powerTurrets?.length && !s?.alarmTriggered) return;
     const t = s.t || 0;
     ctx.save();
+    for (const b of s.bridges || []) {
+      const color = b.color || '#38e8ff';
+      const horiz = b.w >= b.h;
+      if (b.active) {
+        ctx.fillStyle = color + '33';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = '#d4faff99';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (horiz) {
+          ctx.moveTo(b.x, b.y + 4);
+          ctx.lineTo(b.x + b.w, b.y + 4);
+          ctx.moveTo(b.x, b.y + b.h - 4);
+          ctx.lineTo(b.x + b.w, b.y + b.h - 4);
+        } else {
+          ctx.moveTo(b.x + 4, b.y);
+          ctx.lineTo(b.x + 4, b.y + b.h);
+          ctx.moveTo(b.x + b.w - 4, b.y);
+          ctx.lineTo(b.x + b.w - 4, b.y + b.h);
+        }
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#ff6b5766';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = b.active ? color : '#ff6b57';
+      ctx.fillRect(b.x - 3, b.y - 3, 6, 6);
+      ctx.fillRect(b.x + b.w - 3, b.y - 3, 6, 6);
+      ctx.fillRect(b.x - 3, b.y + b.h - 3, 6, 6);
+      ctx.fillRect(b.x + b.w - 3, b.y + b.h - 3, 6, 6);
+    }
     for (const h of s.floorHazards || []) {
       const disarmed = isDisarmed(s, h);
       if (h.kind === 'cryo') {
@@ -433,6 +640,37 @@ window.TriumphMapElements = (() => {
       ctx.fillRect(e1.x - 2, e1.y - 2, 4, 4);
       ctx.fillRect(e2.x - 2, e2.y - 2, 4, 4);
     }
+
+    for (const pt of s.powerTurrets || []) {
+      ctx.save();
+      ctx.translate(Math.round(pt.x), Math.round(pt.y));
+      ctx.fillStyle = '#242b33';
+      ctx.fillRect(-10, -10, 20, 20);
+      ctx.strokeStyle = pt.active ? '#66e8ff' : '#856552';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-10, -10, 20, 20);
+      ctx.rotate(pt.angle || 0);
+      ctx.fillStyle = pt.active ? '#416376' : '#4a4742';
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.fillStyle = '#1b2228';
+      ctx.fillRect(2, -4, 12, 3);
+      ctx.fillRect(2, 1, 12, 3);
+      ctx.fillStyle = pt.active ? '#8cf4ff' : '#c27b52';
+      ctx.fillRect(-2, -2, 4, 4);
+      ctx.restore();
+    }
+
+    if (s.alarmTriggered) {
+      ctx.strokeStyle = Math.sin(t * 6) > 0 ? '#ff4438cc' : '#ff443855';
+      ctx.lineWidth = 3;
+      for (const [cx, cy, dx, dy] of [[8, 42, 1, 1], [1016, 42, -1, 1], [8, 760, 1, -1], [1016, 760, -1, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + 28 * dx, cy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, cy + 28 * dy);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 
@@ -440,6 +678,7 @@ window.TriumphMapElements = (() => {
     initialize,
     blocksPoint,
     revision,
+    terminalHasLink,
     onTerminalActivated,
     speedMultiplier,
     update,
