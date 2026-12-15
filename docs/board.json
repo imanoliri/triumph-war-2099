@@ -2136,6 +2136,15 @@
         "reviewedImplementationCommit": "b7a1ce3b2ccb4c7b93bdf18abeaafab0a78b1782",
         "squashCommit": "46d0d2eb24f9f24229a2e9ba0458f3a04fd0cfa6"
       }
+    },
+    {
+      "id": "TRI-126",
+      "title": "Wave 2 v2 Overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity)",
+      "task": "docs/tasks/wave2-capital-maritime-undercity-v2-overhaul.md",
+      "status": "Ready",
+      "reason": "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics",
+      "questions": [],
+      "approval": "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics"
     }
   ],
   "events": [
@@ -8283,6 +8292,25 @@
         "fidelity-auditor",
         "46d0d2eb24f9f24229a2e9ba0458f3a04fd0cfa6",
         "b7a1ce3"
+      ]
+    },
+    {
+      "at": "2026-12-15T11:42:40.501Z",
+      "command": "create",
+      "ticket": "TRI-126",
+      "details": [
+        "wave2-capital-maritime-undercity-v2-overhaul",
+        "Wave 2 v2 Overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity)",
+        "Rebuild 7 Wave 2 terrains onto pixel_terrain_engine.py (schemaVersion 2), enrich district-twelve and harbor-watch with dynamic v2 mechanics, visually inspect all 7 terrains, sync catalogue & tests, and pass dev.cjs test."
+      ]
+    },
+    {
+      "at": "2026-12-15T11:43:03.406Z",
+      "command": "move",
+      "ticket": "TRI-126",
+      "details": [
+        "Ready",
+        "Approved Wave 2 overhaul: Aurelia (Capital), Pelagos (Maritime), Umbra (Undercity) v2 pixel-art & mechanics"
       ]
     }
   ]
