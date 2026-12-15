@@ -2125,10 +2125,17 @@
       "id": "TRI-125",
       "title": "Wave 1 v2 Overhaul: Cryon (Snow art), Ignis (Volcanic M1-M3), Verdantia (Jungle M1-M3)",
       "task": "docs/tasks/wave1-cryon-ignis-verdantia-v2-overhaul.md",
-      "status": "Ready",
-      "reason": "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies",
+      "status": "Done",
+      "reason": "Audited APPROVED by fidelity-auditor; full dev.cjs test exit 0",
       "questions": [],
-      "approval": "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies"
+      "approval": "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies",
+      "branch": "feature/wave1-cryon-ignis-verdantia-v2-overhaul",
+      "completion": {
+        "evidence": "Audited APPROVED by fidelity-auditor; full dev.cjs test exit 0",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "b7a1ce3b2ccb4c7b93bdf18abeaafab0a78b1782",
+        "squashCommit": "46d0d2eb24f9f24229a2e9ba0458f3a04fd0cfa6"
+      }
     }
   ],
   "events": [
@@ -8246,6 +8253,36 @@
       "details": [
         "Ready",
         "Approved Wave 1 overhaul: Cryon art upgrade + Ignis & Verdantia v2 bespoke trilogies"
+      ]
+    },
+    {
+      "at": "2026-12-15T10:42:31.111Z",
+      "command": "dispatch",
+      "ticket": "TRI-125",
+      "details": [
+        "../triumph-war-2099-tri-125",
+        "studio-wave1"
+      ]
+    },
+    {
+      "at": "2026-12-15T11:41:55.187Z",
+      "command": "move",
+      "ticket": "TRI-125",
+      "details": [
+        "Review",
+        "TRI-125 Wave 1 Cryon/Ignis/Verdantia v2 overhaul audited APPROVED on b7a1ce3"
+      ]
+    },
+    {
+      "at": "2026-12-15T11:41:56.397Z",
+      "command": "move",
+      "ticket": "TRI-125",
+      "details": [
+        "Done",
+        "Audited APPROVED by fidelity-auditor; full dev.cjs test exit 0",
+        "fidelity-auditor",
+        "46d0d2eb24f9f24229a2e9ba0458f3a04fd0cfa6",
+        "b7a1ce3"
       ]
     }
   ]
