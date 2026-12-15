@@ -2168,6 +2168,15 @@
         "reviewedImplementationCommit": "cb4af1f543b4a4eaaa39534f9fc1e8f4e2338fbf",
         "squashCommit": "c52d3d30156e03b3aa93836f7d8d8619f2f129ee"
       }
+    },
+    {
+      "id": "TRI-128",
+      "title": "Wave 4 v2 overhaul (Moon, Floating Habitats, Abandoned)",
+      "task": "docs/tasks/wave4-moon-floating-abandoned-v2-overhaul.md",
+      "status": "Ready",
+      "reason": "Director approved Wave 4 v2 overhaul scope and acceptance",
+      "questions": [],
+      "approval": "Director approved Wave 4 v2 overhaul scope and acceptance"
     }
   ],
   "events": [
@@ -8413,6 +8422,25 @@
         "fidelity-auditor",
         "c52d3d30156e03b3aa93836f7d8d8619f2f129ee",
         "cb4af1f543b4a4eaaa39534f9fc1e8f4e2338fbf"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:58:01.564Z",
+      "command": "create",
+      "ticket": "TRI-128",
+      "details": [
+        "wave4-moon-floating-abandoned-v2-overhaul",
+        "Wave 4 v2 overhaul (Moon, Floating Habitats, Abandoned)",
+        "Rebuild Airless Moon M1-M3, Floating Habitats M1-M3, and Abandoned M2-M3 on pixel_terrain_engine.py, enrich Abandoned M1, and wire distinct dynamic flows across all 9 missions."
+      ]
+    },
+    {
+      "at": "2026-12-15T12:58:18.961Z",
+      "command": "move",
+      "ticket": "TRI-128",
+      "details": [
+        "Ready",
+        "Director approved Wave 4 v2 overhaul scope and acceptance"
       ]
     }
   ]
