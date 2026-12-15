@@ -21,9 +21,9 @@ Complete Wave 4 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Acceptance criteria
 
-- [ ] All 8 rebuilt Wave 4 terrains build via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, `terrain.js` (`98,304`-byte LSB mask, solid `y < 32` HUD strip, `>=18px` `clearCheckpoints`), pass visual `terrain.png` inspection, and pass `check-wave3-terrains.cjs` (plus abandoned M2/M3 checks) with SHA256 reproducibility; `abandoned-terraces` immutable geometry/mask/PNGs remain untouched.
-- [ ] All 9 Wave 4 missions in `src/custom-missions.js` wire distinct non-linear flows, dynamic v2 mechanics, pre-gate `support`, and connected `(92, 200)` NW carrier landings, synced with `docs/design/level-design-catalogue/`.
-- [ ] `tools/check-airless-moon-mission.cjs`, `tools/check-floating-habitats-mission.cjs`, `tools/check-abandoned-terrains`/`check-abandoned-terraces.cjs`, `tools/check-wave3-terrains.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-rendering.cjs`, `docs/design/level-design-catalogue/check.cjs`, and full `node tools/dev.cjs test` pass.
+- [x] All 8 rebuilt Wave 4 terrains build via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, `terrain.js` (`98,304`-byte LSB mask, solid `y < 32` HUD strip, `>=18px` `clearCheckpoints`), pass visual `terrain.png` inspection, and pass `check-wave3-terrains.cjs` (plus abandoned M2/M3 checks) with SHA256 reproducibility; `abandoned-terraces` immutable geometry/mask/PNGs remain untouched.
+- [x] All 9 Wave 4 missions in `src/custom-missions.js` wire distinct non-linear flows, dynamic v2 mechanics, pre-gate `support`, and connected `(92, 200)` NW carrier landings, synced with `docs/design/level-design-catalogue/`.
+- [x] `tools/check-airless-moon-mission.cjs`, `tools/check-floating-habitats-mission.cjs`, `tools/check-abandoned-terrains`/`check-abandoned-terraces.cjs`, `tools/check-wave3-terrains.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-rendering.cjs`, `docs/design/level-design-catalogue/check.cjs`, and full `node tools/dev.cjs test` pass.
 
 ## Scope and decisions
 
@@ -49,3 +49,4 @@ Complete Wave 4 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 - `node tools/dev.cjs test`
 
 ## Sessions
+- [2026-12-15 / 005](../journal/2026-12-15-005-wave4-moon-floating-abandoned-v2-overhaul.md)

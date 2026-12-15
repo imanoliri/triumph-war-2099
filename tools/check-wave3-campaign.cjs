@@ -330,6 +330,7 @@ for (const spec of WAVE3_SPECS) {
     s.customWaves.index = s.customWaves.arrivals.length;
     s.customWaves.queue = [];
     for (const n of s.nests) n.hp = 0;
+    if (s.vents) s.vents = [];
 
     if (spec.kind === 'm2') {
       assert.deepEqual(Array.from(s.terminals.map(t => t.key)), spec.terminals, `${spec.id} ${diff}: terminal keys`);
@@ -489,4 +490,45 @@ console.log('Passed Wave-3 & Orbital campaign checks: all 10 M2/M3 missions x 5 
   assert(drum.destroyed, 'Marsh M2 breach drum destroyed');
   assert(st.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), 'Marsh M2 all 4 wall 301 chained open');
   assert(!fx.blocked(821, 542, true), 'Marsh M2 301 dam passable post-blast');
+}
+
+// 6. Wave 4 dynamic 301 breaches, alarmReversal & vents verification
+{
+  b.doc.querySelector('#difficulty').value = 'normal';
+  api.loadCustomMission('custom-airless-moon-crater-spokes-m2');
+  let fx = b.w.__fixture(), st = fx.state;
+  for (const px of [490, 500, 514, 528, 540]) {
+    assert(fx.blocked(px, 244, true), `Moon M2 301 north bulkhead sealed pre-blast at x=${px}`);
+  }
+  const moonDrum = st.props.find(p => !p.wall && p.object === 71 && Math.hypot(p.x - 508, p.y - 190) < 16);
+  assert(moonDrum, 'Moon M2 breach drum present');
+  st.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  for (let i = 0; i < 4; i++) {
+    st.bullets.push({ x: moonDrum.x, y: moonDrum.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
+    fx.update(0.02);
+  }
+  assert(st.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), 'Moon M2 all 4 wall 301 chained open');
+  assert(!fx.blocked(514, 244, true), 'Moon M2 301 bulkhead passable post-blast');
+
+  api.loadCustomMission('custom-floating-habitats-platform-rings-m3');
+  fx = b.w.__fixture(); st = fx.state;
+  const ringDrum = st.props.find(p => !p.wall && p.object === 71 && Math.hypot(p.x - 630, p.y - 220) < 16);
+  assert(ringDrum, 'Floating M3 wind-baffle drum present');
+  st.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  for (let i = 0; i < 4; i++) {
+    st.bullets.push({ x: ringDrum.x, y: ringDrum.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
+    fx.update(0.02);
+  }
+  assert(st.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), 'Floating M3 wind-baffle 301 chained open');
+  const ringTerm = st.terminals.find(t => t.key === 'ring-lock');
+  fx.interact({ x: ringTerm.x, y: ringTerm.y }, ringTerm);
+  fx.update(0.02);
+  assert.equal(st.alarmTriggered, true, 'Floating M3 ring-lock triggers alarmReversal');
+
+  for (const vid of ['custom-floating-habitats-dock-chain-m2', 'custom-abandoned-collapsed-boulevard-m2']) {
+    api.loadCustomMission(vid);
+    assert.equal(b.w.__fixture().state.vents.length, 2, `${vid}: 2 overhead vents active`);
+  }
 }

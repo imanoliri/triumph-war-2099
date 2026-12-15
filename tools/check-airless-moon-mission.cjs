@@ -94,8 +94,14 @@ s.humans.forEach(u => (u.alive = false));
 run();
 assert.equal(s.mode, 'defeat', 'Defeat on total army loss');
 
-// Victory condition test
+// Victory condition test & locked south power airlock unlock
 fresh();
+assert.equal(s.doors?.length, 3, 'Airless Moon M1 airlock doors present');
+const lockedDoor = s.doors.find(d => d.key === 'lunar-power-airlock');
+assert(lockedDoor && lockedDoor.locked, 'lunar-power-airlock starts locked');
+const alphaTerm = s.terminals.find(t => t.key === 'lunar-comm-alpha');
+f.interact({ x: alphaTerm.x, y: alphaTerm.y }, alphaTerm);
+assert.equal(lockedDoor.locked, false, 'lunar-comm-alpha unlocks lunar-power-airlock');
 s.terminals.forEach(t => (t.active = true));
 s.nests.forEach(n => (n.hp = 0));
 s.aliens = [];

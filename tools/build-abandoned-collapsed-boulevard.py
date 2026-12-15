@@ -1,132 +1,89 @@
-"""TRI-102 authored Collapsed Boulevard (Abandoned World B); atlas abandoned-world-b source retained, no recovered pixels."""
+"""Wave 4 v2 builder: Ashen M2 - Collapsed Boulevard (arch-compound-breach / flow-diagonal-nw-se)."""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'abandoned-collapsed-boulevard'
-OPTION_ID = 'abandoned-world-b'
-DISPLAY_NAME = 'Collapsed Boulevard'
-SEED = 10207
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+from pixel_terrain_engine import PixelCanvas, export_terrain
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir):
+    c = PixelCanvas(biome_key="abandoned", seed=4302, base_solid=False)
+
+    # Diagonal NW->SE ash civic boulevard textures
+    c.paint_ground_patch([(24, 52), (240, 48), (475, 290), (475, 354), (240, 354), (24, 195)], edge_jitter=18)
+
+    # Perimeter ash cliffs (HUD y<32, outer walls leaving wide NW (72,136)/(92,200) & boulevard clear)
+    c.draw_cliff_mass([(0, 0), (511, 0), (511, 26), (340, 32), (160, 28), (0, 26)], face_h=8, solid=True)
+    c.draw_cliff_mass([(0, 356), (511, 356), (511, 383), (0, 383)], face_h=8, solid=True)
+    c.draw_cliff_mass([(0, 28), (18, 28), (18, 358), (0, 358)], face_h=8, solid=True)
+    c.draw_cliff_mass([(486, 28), (511, 28), (511, 358), (486, 358)], face_h=8, solid=True)
+
+    # Diagonal Civic Boulevard tiles + Flanking NE Archive Compound & SW Depot Ruin (wide >=48px robot lanes!)
+    c.draw_tiled_floor((48, 52, 225, 146), tile_size=14, variant="concrete", clear_mask=True)       # NW Staging Boulevard
+    c.draw_tiled_floor((185, 138, 330, 245), tile_size=14, variant="industrial", clear_mask=True)   # Central Boulevard Plaza
+    c.draw_tiled_floor((290, 240, 468, 344), tile_size=14, variant="concrete", clear_mask=True)     # SE Civic Relay Square
+    c.draw_tiled_floor((345, 52, 468, 175), tile_size=14, variant="steel", border_caution=True, clear_mask=True)   # NE Archive Compound
+    c.draw_tiled_floor((44, 246, 210, 344), tile_size=14, variant="concrete", border_caution=True, clear_mask=True)# SW Armory Ruin
+
+    # Ruined Masonry Compound Walls (preserving clean wide >=56px doors/streets so 7 HP Robot moves smoothly)
+    # NE Archive south wall with 272 door gap at (405..442 in 512 => 810..884 in 1024)
+    c.draw_wall_segment((345, 166, 468, 178), door_gaps=[(404, 164, 444, 180)], solid=True)
+    # NE Archive west partition with breach/flank opening
+    c.draw_wall_segment((338, 60, 350, 174), door_gaps=[(336, 92, 352, 132)], solid=True)
+    # SW Ruin wing partition separating SW Staging flank from Central Boulevard
+    c.draw_wall_segment((204, 248, 216, 342), door_gaps=[(202, 284, 218, 326)], solid=True)
+    # Center Boulevard dividing median pillars (creating flanking alleys around (512, 384))
+    c.draw_wall_segment((162, 152, 178, 210), door_gaps=[], solid=True)
+    c.draw_wall_segment((298, 200, 314, 250), door_gaps=[], solid=True)
+
+    # Ash ember fissure & overgrowth
+    c.draw_liquid_chasm([(252, 54), (294, 54), (294, 96), (252, 96)], solid=True)
+    c.draw_helipad(46, 100, r=14)
+    c.draw_helipad(84, 86, r=16)
+    c.draw_caution_strip((408, 170, 440, 182))
+    c.draw_conduit_line([(84, 86), (256, 192), (400, 300)], glowing=True)
+    c.draw_vine_flora(136, 205)
+    c.draw_vine_flora(372, 118)
+    c.draw_boulder_cluster(264, 322, count=4, solid=False)
+
+    clear_checkpoints = [
+        {"x": x, "y": y, "radius": 24, "label": f"abandoned-m2-{i}"}
+        for i, (x, y) in enumerate([
+            (72, 136), (92, 200), (150, 170), (280, 170), (430, 170), (430, 384),
+            (530, 384), (740, 424), (780, 580), (860, 580), (850, 180), (850, 270),
+            (150, 590), (280, 590), (540, 590), (650, 260),
+        ])
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+    zones = [
+        {"id": "nw-boulevard-entry", "kind": "civic-street", "rect": [96, 104, 450, 292]},
+        {"id": "central-ash-plaza", "kind": "ruined-plaza", "rect": [370, 276, 660, 490]},
+        {"id": "ne-archive-compound", "kind": "compound-vault", "rect": [690, 104, 936, 350]},
+        {"id": "sw-armory-ruin", "kind": "compound-wing", "rect": [88, 492, 420, 688]},
+        {"id": "se-relay-square", "kind": "civic-square", "rect": [580, 480, 936, 688]},
+    ]
+    breaches = [
+        {"id": "ne-archive-locked-door", "kind": "locked-door", "center": [848, 356]},
+    ]
+
+    export_terrain(
+        out_dir=out_dir,
+        terrain_id="abandoned-collapsed-boulevard",
+        display_name="Abandoned M2 · Collapsed Boulevard",
+        biome_key="abandoned",
+        archetype_id="arch-compound-breach",
+        loop_id="loop-compound-infiltration",
+        flow_id="flow-diagonal-nw-se",
+        seed=4302,
+        canvas=c,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        breaches=breaches,
+        notes="Wave 4 v2 pixel-art rebuild: NW->SE ruined civic boulevard with 24px+ Robot-clear lanes, NE locked archive & SW breach flank.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-i3px = interior_3.load()
-i7px = interior_7.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-# Dark ash/rubble blocks vs cracked pale boulevard stone
-solid_layer = Image.composite(
-    noisy_layer((44, 48, 42), noise_solid),
-    noisy_layer((66, 72, 60), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((106, 114, 94), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((168, 172, 146), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for y in range(44, 728, 32):
-    for x in range((y // 32 % 2) * 24 + 16, 960, 48):
-        x2 = x + 42
-        y2 = y + 26
-        if not mpx[x, y] and not mpx[x2, y] and not mpx[x, y2] and not mpx[x2, y2]:
-            pd.rectangle((x, y, x2, y2), outline=(150, 154, 130), width=1)
-            pd.line((x + 2, y + 2, x2 - 2, y + 2), fill=(180, 184, 158), width=1)
-            if rng.random() < 0.22:
-                pd.line((x + 6, y + 6, x + 20, y + 14, x + 32, y + 20), fill=(138, 142, 120), width=1)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(188, 192, 166), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(144, 148, 124), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for y in range(46, 730, 28):
-    for x in range((y // 28 % 2) * 24 + 10, 968, 48):
-        x2 = x + 40
-        y2 = y + 20
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 20, y + 10]:
-            sd.rectangle((x, y, x2, y2), fill=rng.choice([(52, 56, 48), (58, 62, 52), (46, 50, 44)]), outline=(78, 84, 70), width=2)
-            if i7px[x + 8, y + 5] and i7px[x2 - 8, y2 - 5] and rng.random() < 0.28:
-                sd.line((x + 5, y + 4, x + 18, y + 14, x2 - 6, y2 - 4), fill=(72, 88, 56), width=2)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(26, 30, 26))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-102 custom authored selected {OPTION_ID} collapsed boulevard, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "assets/custom/abandoned-collapsed-boulevard"
+    build(target)

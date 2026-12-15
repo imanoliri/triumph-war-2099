@@ -1,115 +1,104 @@
-"""Author Airless Moon planet lunar outpost mission terrain. Pillow build tool; runtime remains dependency-free.
-
-Generates assets/custom/airless-moon/ terrain.png, collision.png, geometry.json, terrain.js.
-Palette reference: Dark space backdrop, lunar regolith grays, impact crater wall rims, white/silver lunar station domes & solar arrays.
-"""
+"""Wave 4 v2 builder: Luna-IX M1 - Lunar Outpost Strike (arch-canyon-outpost / flow-center-siege)."""
 from pathlib import Path
-import random, json, base64
-from PIL import Image, ImageDraw
+import sys
 
-root = Path(__file__).resolve().parents[1]
-out = root / 'assets/custom/airless-moon'
-out.mkdir(parents=True, exist_ok=True)
-rng = random.Random(80808)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 
-# 512x384 authoring canvas, scaled 2x to 1024x768
-im = Image.new('RGB', (512, 384), (24, 26, 32))
-d = ImageDraw.Draw(im)
+from pixel_terrain_engine import PixelCanvas, export_terrain
 
-# Floor textures: lunar regolith noise, fine dust, impact dust motes
-regolith_colors = [(18, 20, 26), (28, 31, 38), (38, 41, 50), (48, 52, 62), (60, 65, 76), (22, 25, 32)]
-for _ in range(22000):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    d.line((x, y, x + rng.choice([0, 1, 2]), y), fill=rng.choice(regolith_colors))
 
-# Lunar dust highlights, crater rim dust lines, glowing lunar beacon accents (in 512x384 space)
-dust_colors = [(80, 95, 115), (110, 125, 145), (140, 155, 180), (170, 190, 215)]
-for _ in range(2500):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    if (135 <= x <= 205 and 50 <= y <= 130) or (250 <= x <= 315 and 130 <= y <= 250) or (410 <= x <= 470 and 50 <= y <= 350):
-        d.point((x, y), fill=rng.choice(dust_colors))
+def build(out_dir):
+    c = PixelCanvas(biome_key="airless-moon", seed=4101, base_solid=False)
 
-# UNIQUE polygon layout for Airless Moon (Lunar Crater Rims, Observatory Domes, Regolith Ridges) (in 1024x768 space)
-polygons = [
-    # Top vacuum border wall
-    [(0, 0), (1024, 0), (1024, 45), (0, 45)],
-    # Bottom vacuum border wall
-    [(0, 725), (1024, 725), (1024, 768), (0, 768)],
-    # West staging embankment North
-    [(0, 45), (75, 45), (75, 250), (0, 250)],
-    # West staging embankment South
-    [(0, 530), (75, 530), (75, 725), (0, 725)],
-    # NW Lunar Crater Ridge Wall (Horizontal upper crater wall)
-    [(180, 110), (440, 110), (440, 180), (180, 180)],
-    # SW Lunar Crater Ridge Wall (Horizontal lower crater wall)
-    [(180, 500), (380, 500), (380, 560), (180, 560)],
-    # Central Lunar Observatory Core (Large central square dome core)
-    [(490, 280), (630, 280), (630, 480), (490, 480)],
-    # NE Solar Substation Array Block
-    [(750, 100), (840, 100), (840, 240), (750, 240)],
-    # SE Oxygen Generator Plant Block
-    [(750, 520), (840, 520), (840, 620), (750, 620)],
-    # Far East Regolith Chokepoint Wall
-    [(880, 260), (950, 260), (950, 500), (880, 500)]
-]
+    # Regolith surface relief & dust flats
+    c.paint_ground_patch([(35, 60), (200, 48), (225, 190), (140, 345), (30, 348)], edge_jitter=18)
+    c.paint_ground_patch([(225, 42), (485, 42), (490, 352), (215, 348)], edge_jitter=20)
 
-mask = Image.new('1', (1024, 768), 0)
-md = ImageDraw.Draw(mask)
-for points in polygons:
-    md.polygon(points, fill=1)
-    p = [(x // 2, y // 2) for x, y in points]
-    d.polygon(p, fill=(48, 52, 64))
-    
-    # Layered lunar regolith & station metallic dome/panel shading
-    cx = sum(x for x, y in p) / len(p)
-    cy = sum(y for x, y in p) / len(p)
-    for scale, color in [(0.92, (38, 42, 54)), (0.78, (62, 68, 86)), (0.60, (90, 100, 122))]:
-        d.polygon([(int(cx + (x - cx) * scale), int(cy + (y - cy) * scale)) for x, y in p], fill=color)
+    # Canyon perimeter & crater-rim ridge clusters (512x384 space; y < 16 HUD solid at finalize)
+    # North canyon rim leaving NW carrier & upper rim pass open (y >= 46 in 512 => y >= 92 in 1024)
+    c.draw_cliff_mass([(0, 0), (511, 0), (511, 26), (390, 34), (240, 28), (110, 34), (0, 28)], face_h=8, solid=True)
+    # South canyon rim leaving lower corridor & (285, 680) tank pickup open (y <= 355 in 512 => y <= 710 in 1024)
+    c.draw_cliff_mass([(0, 356), (511, 356), (511, 383), (0, 383)], face_h=8, solid=True)
+    # West framing crags (keeping x=44..260 open around NW (72,136)/(92,200) and staging)
+    c.draw_cliff_mass([(0, 28), (18, 28), (18, 130), (0, 145)], face_h=8, solid=True)
+    c.draw_cliff_mass([(0, 240), (20, 255), (20, 358), (0, 358)], face_h=8, solid=True)
 
-# Texture noise on obstacles
-small_mask = mask.resize((512, 384), Image.Resampling.NEAREST)
-for _ in range(3500):
-    x, y = rng.randrange(512), rng.randrange(384)
-    if small_mask.getpixel((x, y)):
-        d.line((x, y, x + rng.randrange(1, 4), y), fill=rng.choice([(32, 36, 46), (54, 60, 74), (78, 86, 104), (102, 114, 136)]))
+    # Interior crater ridges dividing West Staging from Central Airlock Plaza
+    c.draw_cliff_mass([(145, 40), (225, 40), (228, 60), (165, 64), (142, 54)], face_h=6, solid=True)
+    c.draw_cliff_mass([(155, 226), (228, 224), (232, 268), (180, 274), (150, 252)], face_h=10, solid=True)
+    # Eastern vacuum ridge behind terminal bays
+    c.draw_cliff_mass([(476, 48), (511, 48), (511, 340), (476, 336), (468, 220)], face_h=10, solid=True)
 
-# HUD top strip
-d.rectangle((0, 0, 511, 15), fill=(16, 18, 22))
+    # Decorative impact craters (impassable crater walls on non-route corners, small dust bowls passable)
+    c.draw_crater_rim(98, 275, 22, 16, thickness=6, solid=False)
+    c.draw_crater_rim(275, 192, 18, 13, thickness=5, solid=False)
+    c.draw_crater_rim(460, 192, 16, 12, thickness=5, solid=True)
 
-im = im.resize((1024, 768), Image.Resampling.NEAREST)
-collision_mask = mask.resize((1024, 768), Image.Resampling.NEAREST)
+    # Pressurized Lunar Outpost tiled compound & Comm/Power Terminal Vaults
+    # Central Reactor & Airlock Crossing + North Comm Wing + South Power Wing
+    c.draw_tiled_floor((192, 54, 466, 134), tile_size=14, variant="steel", border_caution=True, clear_mask=True)
+    c.draw_tiled_floor((192, 244, 466, 330), tile_size=14, variant="concrete", border_caution=True, clear_mask=True)
+    c.draw_tiled_floor((235, 128, 375, 252), tile_size=16, variant="industrial", border_caution=False, clear_mask=True)
+    c.draw_tiled_floor((388, 134, 464, 248), tile_size=14, variant="steel", border_caution=False, clear_mask=True)
 
-im.save(out / 'terrain.png')
-collision_mask.convert('L').save(out / 'collision.png')
+    # Compound structural walls creating airlock bottlenecks + central comm wing
+    # West airlock partition wall (x=236) with wide N/S threshold & center 244/427 door gaps
+    c.draw_wall_segment((232, 126, 244, 232), door_gaps=[(230, 176, 246, 208)], solid=True)
+    # Central Comm Vault partition separating North Comm Alpha approach & Reactor Core
+    c.draw_wall_segment((268, 126, 386, 138), door_gaps=[(312, 124, 348, 140)], solid=True)
+    # South Power Vault upper baffle
+    c.draw_wall_segment((268, 244, 386, 256), door_gaps=[(312, 242, 348, 258)], solid=True)
+    # East Comm-to-Power bulkhead (with breachable / laser or airlock lane at x=402)
+    c.draw_wall_segment((394, 144, 406, 240), door_gaps=[(392, 176, 408, 208)], solid=True)
 
-bits = bytearray(1024 * 768 // 8)
-for y in range(768):
-    for x in range(1024):
-        if collision_mask.getpixel((x, y)):
-            n = y * 1024 + x
-            bits[n >> 3] |= 1 << (n & 7)
+    # Caution hatches, helipad staging & power conduits linking hubs
+    c.draw_helipad(46, 100, r=14)
+    c.draw_helipad(105, 195, r=16)
+    c.draw_caution_strip((246, 176, 260, 206))
+    c.draw_caution_strip((314, 122, 346, 134))
+    c.draw_caution_strip((314, 244, 346, 256))
+    c.draw_conduit_line([(125, 195), (210, 195), (330, 192), (425, 90)], glowing=True)
+    c.draw_conduit_line([(330, 192), (425, 290)], glowing=True)
+    c.draw_boulder_cluster(122, 95, count=3, solid=False)
+    c.draw_boulder_cluster(348, 340, count=4, solid=False)
 
-geometry = {
-    'width': 1024,
-    'height': 768,
-    'polygons': polygons,
-    'staging': [120, 390],
-    'terminals': [[850, 180], [850, 580]],
-    'nests': [[450, 170], [670, 170], [450, 600], [670, 600]]
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2), encoding='utf8')
+    clear_checkpoints = [
+        {"x": x, "y": y, "radius": 20, "label": f"moon-m1-{i}"}
+        for i, (x, y) in enumerate([
+            (72, 136), (92, 200), (96, 390), (160, 390), (210, 200), (210, 390), (285, 680),
+            (450, 170), (670, 170), (850, 180), (450, 600), (670, 600), (850, 580),
+            (520, 384), (660, 384), (850, 384), (670, 110), (850, 640), (380, 180), (380, 600),
+        ])
+    ]
+    zones = [
+        {"id": "nw-carrier-pad", "kind": "clear-regolith", "rect": [40, 96, 240, 250]},
+        {"id": "west-staging-ridge", "kind": "canyon-staging", "rect": [55, 290, 260, 695]},
+        {"id": "central-airlock-core", "kind": "tiled-compound", "rect": [470, 256, 750, 504]},
+        {"id": "comm-vault-north", "kind": "tiled-vault", "rect": [384, 108, 932, 268]},
+        {"id": "power-vault-south", "kind": "tiled-vault", "rect": [384, 488, 932, 660]},
+    ]
+    breaches = [
+        {"id": "south-armory-airlock-breach", "kind": "canister-door-shortcut", "center": [660, 496]},
+    ]
 
-metadata = {
-    'id': 'airless-moon',
-    'name': 'Airless Moon',
-    'width': 1024,
-    'height': 768,
-    'image': 'assets/custom/airless-moon/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': 'Authored deterministic airless moon lunar outpost terrain, seed 80808, no recovered pixels.'
-}
+    export_terrain(
+        out_dir=out_dir,
+        terrain_id="airless-moon",
+        display_name="Lunar Outpost Strike",
+        biome_key="airless-moon",
+        archetype_id="arch-canyon-outpost",
+        loop_id="loop-compound-infiltration",
+        flow_id="flow-center-siege",
+        seed=4101,
+        canvas=c,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        breaches=breaches,
+        notes="Wave 4 v2 pixel-art rebuild: Luna-IX crater-rim canyon passes converging on pressurized central/east outpost vaults.",
+    )
 
-js_content = "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'airless-moon':" + json.dumps(metadata, separators=(',', ':')) + "});\n"
-(out / 'terrain.js').write_text(js_content, encoding='utf8')
 
-print('Authored Airless Moon terrain, collision and JS payload.')
+if __name__ == "__main__":
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "assets/custom/airless-moon"
+    build(target)

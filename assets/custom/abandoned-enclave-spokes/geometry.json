@@ -1,74 +1,154 @@
 {
+  "schemaVersion": 2,
   "id": "abandoned-enclave-spokes",
+  "name": "Abandoned M3 Boss \u00b7 Enclave Spokes",
+  "biome": "abandoned",
+  "archetypeId": "arch-cavern-to-sanctum",
+  "loopId": "loop-two-stage-boss-siege",
+  "flowId": "flow-north-cqb-south",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#abandoned-world-c",
-  "selectedOption": "abandoned-world-c",
-  "points": [
-    [
-      160,
-      390
-    ],
-    [
-      400,
-      390
-    ],
-    [
-      400,
-      170
-    ],
-    [
-      760,
-      170
-    ],
-    [
-      640,
-      620
-    ],
-    [
-      870,
-      620
-    ],
-    [
-      870,
-      390
-    ]
+  "seed": 4303,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "north-cqb-nave",
+      "kind": "temple-nave",
+      "rect": [
+        48,
+        104,
+        940,
+        268
+      ]
+    },
+    {
+      "id": "west-reliquary-lane",
+      "kind": "ash-corridor",
+      "rect": [
+        140,
+        260,
+        364,
+        688
+      ]
+    },
+    {
+      "id": "center-cannon-perch",
+      "kind": "overwatch-perch",
+      "rect": [
+        412,
+        256,
+        608,
+        480
+      ]
+    },
+    {
+      "id": "east-spoke-lane",
+      "kind": "ash-corridor",
+      "rect": [
+        644,
+        260,
+        910,
+        688
+      ]
+    },
+    {
+      "id": "south-warden-sanctum",
+      "kind": "boss-sanctum",
+      "rect": [
+        152,
+        464,
+        944,
+        692
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      1,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      3
-    ],
-    [
-      1,
-      6
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "x": 72,
+      "y": 136,
+      "radius": 24,
+      "label": "abandoned-m3-0"
+    },
+    {
+      "x": 92,
+      "y": 200,
+      "radius": 24,
+      "label": "abandoned-m3-1"
+    },
+    {
+      "x": 240,
+      "y": 180,
+      "radius": 24,
+      "label": "abandoned-m3-2"
+    },
+    {
+      "x": 508,
+      "y": 176,
+      "radius": 24,
+      "label": "abandoned-m3-3"
+    },
+    {
+      "x": 760,
+      "y": 180,
+      "radius": 24,
+      "label": "abandoned-m3-4"
+    },
+    {
+      "x": 250,
+      "y": 380,
+      "radius": 24,
+      "label": "abandoned-m3-5"
+    },
+    {
+      "x": 512,
+      "y": 396,
+      "radius": 24,
+      "label": "abandoned-m3-6"
+    },
+    {
+      "x": 760,
+      "y": 380,
+      "radius": 24,
+      "label": "abandoned-m3-7"
+    },
+    {
+      "x": 250,
+      "y": 560,
+      "radius": 24,
+      "label": "abandoned-m3-8"
+    },
+    {
+      "x": 420,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m3-9"
+    },
+    {
+      "x": 540,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m3-10"
+    },
+    {
+      "x": 740,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m3-11"
+    },
+    {
+      "x": 840,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m3-12"
+    },
+    {
+      "x": 840,
+      "y": 380,
+      "radius": 24,
+      "label": "abandoned-m3-13"
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Wave 4 v2 pixel-art rebuild: North CQB temple chambers descending via dual ash corridors to Ash Warden south sanctum with relic crystal & cannon."
 }

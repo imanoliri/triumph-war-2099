@@ -1,139 +1,84 @@
-"""TRI-102 authored Dome Necklace (Airless Moon B); atlas airless-moon-b source retained, no recovered pixels."""
+"""Wave 4 v2 builder: Luna-IX M3 Boss - Dome Necklace (arch-cavern-to-sanctum / flow-diagonal-sw-ne)."""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'airless-moon-dome-necklace'
-OPTION_ID = 'airless-moon-b'
-DISPLAY_NAME = 'Dome Necklace'
-SEED = 10204
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+from pixel_terrain_engine import PixelCanvas, export_terrain
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir):
+    # Base solid vacuum caldera; carve natural SW->NE stepped lunar caverns & interconnected polygonal domes
+    c = PixelCanvas(biome_key="airless-moon", seed=4103, base_solid=True)
+
+    # Paint solid crater-cliff backdrop on rock areas so solid cliffs have rich lunar texture
+    c.paint_ground_patch([(0, 16), (511, 16), (511, 383), (0, 383)], alt_rgb=(54, 58, 68), edge_jitter=10, clear_mask=False)
+
+    # 1. NW Carrier pad & West Crater Rim Spine leading into SW Deployment Cavern
+    c.carve_organic_floor_polygon([(22, 54), (42, 46), (98, 48), (112, 86), (114, 224), (24, 224)], use_alt=True)
+    # 2. SW Staging Dome / Landing Cavern (x=60..300, y=440..700 in 1024)
+    c.carve_organic_floor_polygon([(24, 222), (168, 220), (194, 272), (186, 336), (150, 350), (36, 348), (22, 300)], use_alt=True)
+    c.draw_tiled_polygon([(46, 250), (146, 250), (162, 290), (146, 336), (46, 336), (32, 290)], tile_size=14, variant="concrete", clear_mask=True)
+
+    # 3. NW Crystal Terrace Spur (connected both to NW carrier and Central Dome)
+    c.carve_organic_floor_polygon([(108, 66), (196, 60), (222, 108), (218, 158), (108, 162)], use_alt=True)
+    c.draw_tiled_polygon([(120, 74), (202, 74), (212, 114), (202, 150), (120, 150), (110, 114)], tile_size=14, variant="steel", clear_mask=True)
+
+    # 4. Central Polygonal Pressurized Dome Plaza (rising NE from SW staging)
+    c.carve_organic_floor_polygon([(176, 172), (245, 134), (324, 130), (344, 238), (280, 266), (188, 286)], use_alt=False)
+    c.draw_tiled_polygon([(205, 160), (295, 152), (325, 192), (295, 238), (205, 238), (182, 198)], tile_size=14, variant="industrial", clear_mask=True)
+
+    # 5. SE Auxiliary Airlock Dome (low flank approach into NE Sanctum)
+    c.carve_organic_floor_polygon([(216, 272), (345, 254), (448, 248), (464, 304), (446, 344), (228, 344)], use_alt=True)
+
+    # 6. NE Crater Tyrant Vacuum Sanctum (x=568..952, y=96..548 in 1024)
+    c.carve_organic_floor_polygon([(284, 58), (340, 44), (460, 48), (484, 138), (476, 258), (314, 258), (288, 148)], use_alt=False)
+    c.draw_tiled_polygon([(316, 62), (456, 62), (472, 140), (456, 224), (316, 224), (298, 140)], tile_size=14, variant="steel", clear_mask=True)
+
+    # Architectural framing walls & crater-rim borders (purely surrounding carved corridors)
+    c.draw_wall_segment((286, 134, 338, 146), door_gaps=[(300, 132, 326, 148)], solid=True)
+    c.draw_conduit_line([(96, 290), (248, 195), (410, 150)], glowing=True)
+    c.draw_conduit_line([(160, 110), (248, 195), (360, 300), (415, 220)], glowing=True)
+    c.draw_helipad(46, 100, r=14)
+    c.draw_helipad(96, 294, r=18)
+    c.draw_crater_rim(252, 86, 14, 10, thickness=4, solid=True)
+    c.draw_crater_rim(196, 318, 16, 12, thickness=5, solid=True)
+    c.draw_boulder_cluster(412, 296, count=3, solid=False)
+
+    clear_checkpoints = [
+        {"x": x, "y": y, "radius": 20, "label": f"moon-m3-{i}"}
+        for i, (x, y) in enumerate([
+            (72, 136), (92, 200), (160, 600), (240, 580), (320, 220), (500, 390),
+            (610, 384), (740, 240), (840, 240), (840, 390), (600, 170), (720, 580),
+            (840, 580), (490, 590),
+        ])
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+    zones = [
+        {"id": "nw-carrier-pad", "kind": "airlock-pad", "rect": [56, 96, 218, 430]},
+        {"id": "sw-staging-dome", "kind": "biodome-plaza", "rect": [64, 480, 340, 680]},
+        {"id": "nw-crystal-terrace", "kind": "relic-terrace", "rect": [220, 140, 424, 308]},
+        {"id": "central-biodome-hub", "kind": "biodome-plaza", "rect": [364, 304, 650, 476]},
+        {"id": "ne-tyrant-sanctum", "kind": "boss-sanctum", "rect": [656, 112, 944, 460]},
+    ]
+
+    export_terrain(
+        out_dir=out_dir,
+        terrain_id="airless-moon-dome-necklace",
+        display_name="Moon M3 Boss · Dome Necklace",
+        biome_key="airless-moon",
+        archetype_id="arch-cavern-to-sanctum",
+        loop_id="loop-two-stage-boss-siege",
+        flow_id="flow-diagonal-sw-ne",
+        seed=4103,
+        canvas=c,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        breaches=[],
+        notes="Wave 4 v2 pixel-art rebuild: SW staging rising NE through polygonal biodome plazas and NW crystal spur into Crater Tyrant vacuum sanctum.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-interior_12 = solid_l.filter(ImageFilter.MinFilter(25))
-i3px = interior_3.load()
-i7px = interior_7.load()
-i12px = interior_12.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-# Deep crater shadow regolith vs lit lunar dust/dome pads
-solid_layer = Image.composite(
-    noisy_layer((38, 44, 54), noise_solid),
-    noisy_layer((64, 72, 86), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((110, 118, 132), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((182, 188, 194), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for _ in range(280):
-    x = rng.randrange(20, 960)
-    y = rng.randrange(40, 748)
-    length = rng.randrange(18, 42)
-    dy = rng.randrange(-2, 3)
-    if not mpx[x, y] and not mpx[min(x + length, 1023), max(32, min(y + dy, 767))]:
-        pd.line((x, y, x + length, y + dy), fill=rng.choice([(170, 176, 182), (192, 198, 204)]), width=2)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(202, 208, 214), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(160, 166, 174), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for _ in range(75):
-    cx = rng.randrange(24, 1000)
-    cy = rng.randrange(48, 744)
-    r = rng.randrange(8, 13)
-    if i12px[cx, cy]:
-        sd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(28, 33, 42), outline=(74, 82, 96), width=1)
-
-for y in range(48, 732, 34):
-    for x in range((y // 34 % 2) * 26 + 12, 968, 54):
-        x2 = x + 40
-        y2 = y + 20
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 20, y + 10]:
-            if rng.random() < 0.32:
-                sd.rectangle((x, y, x2, y2), fill=(48, 55, 68), outline=(76, 84, 98), width=2)
-                sd.line((x + 3, y + 3, x2 - 3, y + 3), fill=(90, 98, 114), width=1)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(24, 28, 36))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-102 custom authored selected {OPTION_ID} dome necklace, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "assets/custom/airless-moon-dome-necklace"
+    build(target)

@@ -1,218 +1,175 @@
 {
+  "schemaVersion": 2,
+  "id": "floating-habitats",
+  "name": "Floating Habitats Station Strike",
+  "biome": "floating-habitats",
+  "archetypeId": "arch-archipelago-bridges",
+  "loopId": "loop-outbreak-purge",
+  "flowId": "flow-south-north",
   "width": 1024,
   "height": 768,
-  "polygons": [
-    [
-      [
-        0,
-        0
-      ],
-      [
-        1024,
-        0
-      ],
-      [
-        1024,
-        45
-      ],
-      [
-        0,
-        45
+  "seed": 4201,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-carrier-spine",
+      "kind": "sky-pier",
+      "rect": [
+        48,
+        100,
+        312,
+        712
       ]
-    ],
-    [
-      [
-        0,
-        725
-      ],
-      [
-        1024,
-        725
-      ],
-      [
-        1024,
-        768
-      ],
-      [
-        0,
-        768
+    },
+    {
+      "id": "south-launch-deck",
+      "kind": "staging-island",
+      "rect": [
+        280,
+        512,
+        710,
+        708
       ]
-    ],
-    [
-      [
-        0,
-        45
-      ],
-      [
-        75,
-        45
-      ],
-      [
-        75,
-        250
-      ],
-      [
-        0,
-        250
+    },
+    {
+      "id": "central-overwatch-spire",
+      "kind": "turret-island",
+      "rect": [
+        368,
+        292,
+        648,
+        472
       ]
-    ],
-    [
-      [
-        0,
-        530
-      ],
-      [
-        75,
-        530
-      ],
-      [
-        75,
-        725
-      ],
-      [
-        0,
-        725
+    },
+    {
+      "id": "north-stabilizer-deck",
+      "kind": "terminal-island",
+      "rect": [
+        360,
+        96,
+        956,
+        268
       ]
-    ],
-    [
-      [
-        240,
-        100
-      ],
-      [
-        340,
-        100
-      ],
-      [
-        340,
-        280
-      ],
-      [
-        240,
-        280
+    },
+    {
+      "id": "se-climate-vault",
+      "kind": "terminal-island",
+      "rect": [
+        704,
+        464,
+        956,
+        692
       ]
-    ],
-    [
-      [
-        240,
-        480
-      ],
-      [
-        340,
-        480
-      ],
-      [
-        340,
-        660
-      ],
-      [
-        240,
-        660
-      ]
-    ],
-    [
-      [
-        400,
-        220
-      ],
-      [
-        480,
-        220
-      ],
-      [
-        480,
-        540
-      ],
-      [
-        400,
-        540
-      ]
-    ],
-    [
-      [
-        740,
-        100
-      ],
-      [
-        840,
-        100
-      ],
-      [
-        840,
-        240
-      ],
-      [
-        740,
-        240
-      ]
-    ],
-    [
-      [
-        740,
-        520
-      ],
-      [
-        840,
-        520
-      ],
-      [
-        840,
-        660
-      ],
-      [
-        740,
-        660
-      ]
-    ],
-    [
-      [
-        860,
-        270
-      ],
-      [
-        960,
-        270
-      ],
-      [
-        960,
-        490
-      ],
-      [
-        860,
-        490
-      ]
-    ]
+    }
   ],
-  "staging": [
-    120,
-    390
+  "breaches": [
+    {
+      "id": "east-center-energy-span",
+      "kind": "energy-bridge",
+      "center": [
+        692,
+        384
+      ]
+    }
   ],
-  "terminals": [
-    [
-      850,
-      170
-    ],
-    [
-      850,
-      590
-    ]
+  "clearCheckpoints": [
+    {
+      "x": 72,
+      "y": 136,
+      "radius": 20,
+      "label": "float-m1-0"
+    },
+    {
+      "x": 92,
+      "y": 200,
+      "radius": 20,
+      "label": "float-m1-1"
+    },
+    {
+      "x": 210,
+      "y": 200,
+      "radius": 20,
+      "label": "float-m1-2"
+    },
+    {
+      "x": 285,
+      "y": 680,
+      "radius": 20,
+      "label": "float-m1-3"
+    },
+    {
+      "x": 430,
+      "y": 610,
+      "radius": 20,
+      "label": "float-m1-4"
+    },
+    {
+      "x": 512,
+      "y": 384,
+      "radius": 20,
+      "label": "float-m1-5"
+    },
+    {
+      "x": 250,
+      "y": 175,
+      "radius": 20,
+      "label": "float-m1-6"
+    },
+    {
+      "x": 450,
+      "y": 170,
+      "radius": 20,
+      "label": "float-m1-7"
+    },
+    {
+      "x": 670,
+      "y": 170,
+      "radius": 20,
+      "label": "float-m1-8"
+    },
+    {
+      "x": 850,
+      "y": 170,
+      "radius": 20,
+      "label": "float-m1-9"
+    },
+    {
+      "x": 450,
+      "y": 600,
+      "radius": 20,
+      "label": "float-m1-10"
+    },
+    {
+      "x": 696,
+      "y": 600,
+      "radius": 20,
+      "label": "float-m1-11"
+    },
+    {
+      "x": 850,
+      "y": 590,
+      "radius": 20,
+      "label": "float-m1-12"
+    },
+    {
+      "x": 850,
+      "y": 384,
+      "radius": 20,
+      "label": "float-m1-13"
+    },
+    {
+      "x": 670,
+      "y": 110,
+      "radius": 20,
+      "label": "float-m1-14"
+    },
+    {
+      "x": 850,
+      "y": 640,
+      "radius": 20,
+      "label": "float-m1-15"
+    }
   ],
-  "nests": [
-    [
-      450,
-      170
-    ],
-    [
-      670,
-      170
-    ],
-    [
-      450,
-      600
-    ],
-    [
-      670,
-      600
-    ]
-  ]
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Wave 4 v2 pixel-art rebuild: S->N floating archipelago decks linked by varied-width skybridges, East-Center energy span & 300px overwatch spire."
 }

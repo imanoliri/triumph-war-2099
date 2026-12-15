@@ -1,132 +1,81 @@
-"""TRI-102 authored Enclave Spokes (Abandoned World C); atlas abandoned-world-c source retained, no recovered pixels."""
+"""Wave 4 v2 builder: Ashen M3 Boss - Enclave Spokes (arch-cavern-to-sanctum / flow-north-cqb-south)."""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'abandoned-enclave-spokes'
-OPTION_ID = 'abandoned-world-c'
-DISPLAY_NAME = 'Enclave Spokes'
-SEED = 10208
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+from pixel_terrain_engine import PixelCanvas, export_terrain
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir):
+    # Solid ash bedrock carved into North CQB Temple Chambers -> Ash Warden Southern Sanctum
+    c = PixelCanvas(biome_key="abandoned", seed=4303, base_solid=True)
+    c.paint_ground_patch([(0, 16), (511, 16), (511, 383), (0, 383)], alt_rgb=(70, 66, 62), edge_jitter=10, clear_mask=False)
+
+    # 1. NW Carrier pad & North Enclave CQB Chambers (y=96..256 in 1024)
+    c.carve_organic_floor_polygon([(24, 52), (464, 52), (470, 134), (24, 134)], use_alt=True)
+    c.draw_tiled_floor((130, 56, 360, 124), tile_size=14, variant="steel", clear_mask=True)
+
+    # 2. West Reliquary Corridor & South-West Crystal Shrine (x=140..360, y=240..660 in 1024)
+    c.carve_organic_floor_polygon([(70, 130), (176, 130), (190, 344), (66, 344)], use_alt=True)
+    # 3. East Ash Spoke Approach (x=660..880, y=240..660 in 1024)
+    c.carve_organic_floor_polygon([(322, 130), (454, 130), (462, 344), (318, 344)], use_alt=True)
+    # 4. Central Canyon Overlook & Cannon Bridge
+    c.carve_organic_floor_polygon([(210, 128), (298, 128), (304, 240), (206, 240)], use_alt=False)
+
+    # 5. Southern Obsidian Sanctum (Ash Warden Boss Arena y=480..688 in 1024)
+    c.carve_organic_floor_polygon([(76, 232), (462, 232), (472, 346), (68, 346)], use_alt=False)
+    c.draw_tiled_polygon([(130, 244), (390, 244), (428, 294), (390, 340), (130, 340), (92, 294)], tile_size=16, variant="industrial", clear_mask=True)
+
+    # Volcanic ash glow chasm tucked inside mid-pillars
+    c.draw_liquid_chasm([(186, 152), (208, 152), (208, 212), (186, 212)], solid=True)
+    c.draw_liquid_chasm([(302, 152), (324, 152), (324, 212), (302, 212)], solid=True)
+
+    # North CQB partition wall with 2 door gaps leading South
+    c.draw_wall_segment((144, 120, 360, 130), door_gaps=[(148, 118, 174, 132), (322, 118, 354, 132)], solid=True)
+
+    c.draw_helipad(46, 100, r=14)
+    c.draw_helipad(254, 88, r=18)
+    c.draw_turret_pad(512, 396)
+    c.draw_conduit_line([(160, 90), (254, 90), (338, 90)], glowing=True)
+    c.draw_conduit_line([(160, 126), (126, 210), (126, 294), (390, 294), (390, 210), (338, 126)], glowing=True)
+    c.draw_vine_flora(96, 190)
+    c.draw_vine_flora(422, 184)
+
+    clear_checkpoints = [
+        {"x": x, "y": y, "radius": 24, "label": f"abandoned-m3-{i}"}
+        for i, (x, y) in enumerate([
+            (72, 136), (92, 200), (240, 180), (508, 176), (760, 180),
+            (250, 380), (512, 396), (760, 380), (250, 560), (420, 590),
+            (540, 590), (740, 590), (840, 590), (840, 380),
+        ])
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+    zones = [
+        {"id": "north-cqb-nave", "kind": "temple-nave", "rect": [48, 104, 940, 268]},
+        {"id": "west-reliquary-lane", "kind": "ash-corridor", "rect": [140, 260, 364, 688]},
+        {"id": "center-cannon-perch", "kind": "overwatch-perch", "rect": [412, 256, 608, 480]},
+        {"id": "east-spoke-lane", "kind": "ash-corridor", "rect": [644, 260, 910, 688]},
+        {"id": "south-warden-sanctum", "kind": "boss-sanctum", "rect": [152, 464, 944, 692]},
+    ]
+
+    export_terrain(
+        out_dir=out_dir,
+        terrain_id="abandoned-enclave-spokes",
+        display_name="Abandoned M3 Boss · Enclave Spokes",
+        biome_key="abandoned",
+        archetype_id="arch-cavern-to-sanctum",
+        loop_id="loop-two-stage-boss-siege",
+        flow_id="flow-north-cqb-south",
+        seed=4303,
+        canvas=c,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        breaches=[],
+        notes="Wave 4 v2 pixel-art rebuild: North CQB temple chambers descending via dual ash corridors to Ash Warden south sanctum with relic crystal & cannon.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-i3px = interior_3.load()
-i7px = interior_7.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-# Dark ash/rubble blocks vs cracked pale boulevard stone
-solid_layer = Image.composite(
-    noisy_layer((44, 48, 42), noise_solid),
-    noisy_layer((66, 72, 60), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((106, 114, 94), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((168, 172, 146), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for y in range(44, 728, 32):
-    for x in range((y // 32 % 2) * 24 + 16, 960, 48):
-        x2 = x + 42
-        y2 = y + 26
-        if not mpx[x, y] and not mpx[x2, y] and not mpx[x, y2] and not mpx[x2, y2]:
-            pd.rectangle((x, y, x2, y2), outline=(150, 154, 130), width=1)
-            pd.line((x + 2, y + 2, x2 - 2, y + 2), fill=(180, 184, 158), width=1)
-            if rng.random() < 0.22:
-                pd.line((x + 6, y + 6, x + 20, y + 14, x + 32, y + 20), fill=(138, 142, 120), width=1)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(188, 192, 166), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(144, 148, 124), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for y in range(46, 730, 28):
-    for x in range((y // 28 % 2) * 24 + 10, 968, 48):
-        x2 = x + 40
-        y2 = y + 20
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 20, y + 10]:
-            sd.rectangle((x, y, x2, y2), fill=rng.choice([(52, 56, 48), (58, 62, 52), (46, 50, 44)]), outline=(78, 84, 70), width=2)
-            if i7px[x + 8, y + 5] and i7px[x2 - 8, y2 - 5] and rng.random() < 0.28:
-                sd.line((x + 5, y + 4, x + 18, y + 14, x2 - 6, y2 - 4), fill=(72, 88, 56), width=2)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(26, 30, 26))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-102 custom authored selected {OPTION_ID} enclave spokes, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "assets/custom/abandoned-enclave-spokes"
+    build(target)

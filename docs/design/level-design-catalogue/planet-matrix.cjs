@@ -498,9 +498,9 @@ const planetMatrix = [
     archetypeId: 'arch-tiered-bastion',
     flowId: 'flow-south-north',
     loopId: 'loop-outbreak-purge',
-    interactiveElements: ['elem-door-unlocked', 'elem-barrel-canister', 'elem-breakable-wall', 'elem-breach-chain', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-barrel-canister', 'elem-breakable-wall', 'elem-breach-chain', 'elem-tactical-pickups'],
     setPieces: ['setpiece-barrel-killbox', 'setpiece-breach-flank'],
-    tacticalNotes: 'Enrich bespoke terrace ruins with shattered threshold doors, breakable rubble wall shortcut, and incendiary canister traps near terrace mouths.'
+    tacticalNotes: 'Enrich bespoke terrace ruins with breakable rubble wall shortcut and incendiary canister traps near terrace mouths while preserving Robot 24px terrace routes.'
   },
   {
     planetId: 'abandoned',

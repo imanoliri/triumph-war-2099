@@ -1,74 +1,163 @@
 {
+  "schemaVersion": 2,
   "id": "floating-habitats-dock-chain",
+  "name": "Floating Habitats M2 \u00b7 Dock Chain",
+  "biome": "floating-habitats",
+  "archetypeId": "arch-pier-grid",
+  "loopId": "loop-vault-heist",
+  "flowId": "flow-east-west-counter",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#floating-habitats-b",
-  "selectedOption": "floating-habitats-b",
-  "points": [
-    [
-      150,
-      170
-    ],
-    [
-      150,
-      620
-    ],
-    [
-      440,
-      620
-    ],
-    [
-      440,
-      170
-    ],
-    [
-      720,
-      170
-    ],
-    [
-      870,
-      620
-    ],
-    [
-      870,
-      390
-    ]
+  "seed": 4202,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "east-staging-pier",
+      "kind": "moored-pier",
+      "rect": [
+        792,
+        104,
+        960,
+        688
+      ]
+    },
+    {
+      "id": "north-harbor-pier",
+      "kind": "pier-deck",
+      "rect": [
+        240,
+        104,
+        808,
+        252
+      ]
+    },
+    {
+      "id": "central-vent-deck",
+      "kind": "pier-deck",
+      "rect": [
+        240,
+        312,
+        808,
+        456
+      ]
+    },
+    {
+      "id": "south-cargo-pier",
+      "kind": "pier-deck",
+      "rect": [
+        240,
+        520,
+        808,
+        672
+      ]
+    },
+    {
+      "id": "west-vault-spine",
+      "kind": "terminal-pier",
+      "rect": [
+        48,
+        104,
+        252,
+        688
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      6
-    ],
-    [
-      6,
-      5
-    ],
-    [
-      5,
-      2
-    ],
-    [
-      3,
-      6
-    ]
+  "breaches": [
+    {
+      "id": "nw-airlock-vault",
+      "kind": "locked-airlock",
+      "center": [
+        300,
+        182
+      ]
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "x": 72,
+      "y": 136,
+      "radius": 20,
+      "label": "float-m2-0"
+    },
+    {
+      "x": 92,
+      "y": 200,
+      "radius": 20,
+      "label": "float-m2-1"
+    },
+    {
+      "x": 860,
+      "y": 590,
+      "radius": 20,
+      "label": "float-m2-2"
+    },
+    {
+      "x": 860,
+      "y": 180,
+      "radius": 20,
+      "label": "float-m2-3"
+    },
+    {
+      "x": 860,
+      "y": 384,
+      "radius": 20,
+      "label": "float-m2-4"
+    },
+    {
+      "x": 660,
+      "y": 600,
+      "radius": 20,
+      "label": "float-m2-5"
+    },
+    {
+      "x": 500,
+      "y": 600,
+      "radius": 20,
+      "label": "float-m2-6"
+    },
+    {
+      "x": 150,
+      "y": 600,
+      "radius": 20,
+      "label": "float-m2-7"
+    },
+    {
+      "x": 660,
+      "y": 384,
+      "radius": 20,
+      "label": "float-m2-8"
+    },
+    {
+      "x": 470,
+      "y": 384,
+      "radius": 20,
+      "label": "float-m2-9"
+    },
+    {
+      "x": 150,
+      "y": 384,
+      "radius": 20,
+      "label": "float-m2-10"
+    },
+    {
+      "x": 470,
+      "y": 180,
+      "radius": 20,
+      "label": "float-m2-11"
+    },
+    {
+      "x": 150,
+      "y": 180,
+      "radius": 20,
+      "label": "float-m2-12"
+    },
+    {
+      "x": 740,
+      "y": 180,
+      "radius": 20,
+      "label": "float-m2-13"
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Wave 4 v2 pixel-art rebuild: East->West moored sky-dock piers with airlock doors, cross-pier telepads & vent hangar drops."
 }

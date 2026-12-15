@@ -85,9 +85,12 @@ s.humans.forEach(u => (u.alive = false));
 run();
 assert.equal(s.mode, 'defeat', 'Defeat on total army loss');
 
-// Victory condition test
+// Victory condition test & East-Center dynamic skybridge activation
 fresh();
-s.terminals.forEach(t => (t.active = true));
+assert.equal(s.bridges?.length, 1, 'East-Center dynamic bridge present');
+assert.equal(s.bridges[0].active, false, 'Dynamic bridge starts inactive pre-gate');
+s.terminals.forEach(t => f.interact({ x: t.x, y: t.y }, t));
+assert.equal(s.bridges[0].active, true, 'climate-control-beta energizes East-Center skybridge');
 s.nests.forEach(n => (n.hp = 0));
 s.aliens = [];
 s.customWaves.emitted = s.customWaves.arrivals.length;

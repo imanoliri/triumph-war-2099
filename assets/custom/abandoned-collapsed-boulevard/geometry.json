@@ -1,82 +1,175 @@
 {
+  "schemaVersion": 2,
   "id": "abandoned-collapsed-boulevard",
+  "name": "Abandoned M2 \u00b7 Collapsed Boulevard",
+  "biome": "abandoned",
+  "archetypeId": "arch-compound-breach",
+  "loopId": "loop-compound-infiltration",
+  "flowId": "flow-diagonal-nw-se",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#abandoned-world-b",
-  "selectedOption": "abandoned-world-b",
-  "points": [
-    [
-      150,
-      170
-    ],
-    [
-      410,
-      170
-    ],
-    [
-      410,
-      380
-    ],
-    [
-      150,
-      620
-    ],
-    [
-      620,
-      620
-    ],
-    [
-      620,
-      380
-    ],
-    [
-      870,
-      380
-    ],
-    [
-      870,
-      170
-    ]
+  "seed": 4302,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "nw-boulevard-entry",
+      "kind": "civic-street",
+      "rect": [
+        96,
+        104,
+        450,
+        292
+      ]
+    },
+    {
+      "id": "central-ash-plaza",
+      "kind": "ruined-plaza",
+      "rect": [
+        370,
+        276,
+        660,
+        490
+      ]
+    },
+    {
+      "id": "ne-archive-compound",
+      "kind": "compound-vault",
+      "rect": [
+        690,
+        104,
+        936,
+        350
+      ]
+    },
+    {
+      "id": "sw-armory-ruin",
+      "kind": "compound-wing",
+      "rect": [
+        88,
+        492,
+        420,
+        688
+      ]
+    },
+    {
+      "id": "se-relay-square",
+      "kind": "civic-square",
+      "rect": [
+        580,
+        480,
+        936,
+        688
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      7
-    ],
-    [
-      7,
-      2
-    ],
-    [
-      2,
-      5
-    ]
+  "breaches": [
+    {
+      "id": "ne-archive-locked-door",
+      "kind": "locked-door",
+      "center": [
+        848,
+        356
+      ]
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "x": 72,
+      "y": 136,
+      "radius": 24,
+      "label": "abandoned-m2-0"
+    },
+    {
+      "x": 92,
+      "y": 200,
+      "radius": 24,
+      "label": "abandoned-m2-1"
+    },
+    {
+      "x": 150,
+      "y": 170,
+      "radius": 24,
+      "label": "abandoned-m2-2"
+    },
+    {
+      "x": 280,
+      "y": 170,
+      "radius": 24,
+      "label": "abandoned-m2-3"
+    },
+    {
+      "x": 430,
+      "y": 170,
+      "radius": 24,
+      "label": "abandoned-m2-4"
+    },
+    {
+      "x": 430,
+      "y": 384,
+      "radius": 24,
+      "label": "abandoned-m2-5"
+    },
+    {
+      "x": 530,
+      "y": 384,
+      "radius": 24,
+      "label": "abandoned-m2-6"
+    },
+    {
+      "x": 740,
+      "y": 424,
+      "radius": 24,
+      "label": "abandoned-m2-7"
+    },
+    {
+      "x": 780,
+      "y": 580,
+      "radius": 24,
+      "label": "abandoned-m2-8"
+    },
+    {
+      "x": 860,
+      "y": 580,
+      "radius": 24,
+      "label": "abandoned-m2-9"
+    },
+    {
+      "x": 850,
+      "y": 180,
+      "radius": 24,
+      "label": "abandoned-m2-10"
+    },
+    {
+      "x": 850,
+      "y": 270,
+      "radius": 24,
+      "label": "abandoned-m2-11"
+    },
+    {
+      "x": 150,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m2-12"
+    },
+    {
+      "x": 280,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m2-13"
+    },
+    {
+      "x": 540,
+      "y": 590,
+      "radius": 24,
+      "label": "abandoned-m2-14"
+    },
+    {
+      "x": 650,
+      "y": 260,
+      "radius": 24,
+      "label": "abandoned-m2-15"
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Wave 4 v2 pixel-art rebuild: NW->SE ruined civic boulevard with 24px+ Robot-clear lanes, NE locked archive & SW breach flank."
 }

@@ -1,74 +1,177 @@
 {
+  "schemaVersion": 2,
   "id": "floating-habitats-platform-rings",
+  "name": "Floating Habitats M3 Boss \u00b7 Platform Rings",
+  "biome": "floating-habitats",
+  "archetypeId": "arch-concentric-citadel",
+  "loopId": "loop-boss-fortress-defense",
+  "flowId": "flow-uturn-escape",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#floating-habitats-c",
-  "selectedOption": "floating-habitats-c",
-  "points": [
-    [
-      160,
-      390
-    ],
-    [
-      390,
-      170
-    ],
-    [
-      630,
-      170
-    ],
-    [
-      630,
-      390
-    ],
-    [
-      390,
-      620
-    ],
-    [
-      870,
-      620
-    ],
-    [
-      870,
-      170
-    ]
+  "seed": 4203,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-escape-bailey",
+      "kind": "staging-deck",
+      "rect": [
+        48,
+        104,
+        256,
+        688
+      ]
+    },
+    {
+      "id": "north-ring-promenade",
+      "kind": "orbital-ring",
+      "rect": [
+        240,
+        96,
+        952,
+        256
+      ]
+    },
+    {
+      "id": "east-anchor-spine",
+      "kind": "boss-ring",
+      "rect": [
+        776,
+        240,
+        952,
+        692
+      ]
+    },
+    {
+      "id": "south-escape-causeway",
+      "kind": "return-deck",
+      "rect": [
+        240,
+        544,
+        952,
+        692
+      ]
+    },
+    {
+      "id": "central-sovereign-citadel",
+      "kind": "boss-citadel",
+      "rect": [
+        504,
+        304,
+        788,
+        480
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      0
-    ],
-    [
-      3,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      2
-    ]
+  "breaches": [
+    {
+      "id": "wind-baffle-301",
+      "kind": "breakable-wall-301",
+      "center": [
+        630,
+        272
+      ]
+    },
+    {
+      "id": "sanctum-laser-airlock",
+      "kind": "laser-gate",
+      "center": [
+        530,
+        390
+      ]
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "clearCheckpoints": [
+    {
+      "x": 72,
+      "y": 136,
+      "radius": 20,
+      "label": "float-m3-0"
+    },
+    {
+      "x": 92,
+      "y": 200,
+      "radius": 20,
+      "label": "float-m3-1"
+    },
+    {
+      "x": 150,
+      "y": 610,
+      "radius": 20,
+      "label": "float-m3-2"
+    },
+    {
+      "x": 160,
+      "y": 380,
+      "radius": 20,
+      "label": "float-m3-3"
+    },
+    {
+      "x": 160,
+      "y": 180,
+      "radius": 20,
+      "label": "float-m3-4"
+    },
+    {
+      "x": 390,
+      "y": 170,
+      "radius": 20,
+      "label": "float-m3-5"
+    },
+    {
+      "x": 630,
+      "y": 170,
+      "radius": 20,
+      "label": "float-m3-6"
+    },
+    {
+      "x": 870,
+      "y": 170,
+      "radius": 20,
+      "label": "float-m3-7"
+    },
+    {
+      "x": 870,
+      "y": 390,
+      "radius": 20,
+      "label": "float-m3-8"
+    },
+    {
+      "x": 870,
+      "y": 620,
+      "radius": 20,
+      "label": "float-m3-9"
+    },
+    {
+      "x": 630,
+      "y": 620,
+      "radius": 20,
+      "label": "float-m3-10"
+    },
+    {
+      "x": 390,
+      "y": 620,
+      "radius": 20,
+      "label": "float-m3-11"
+    },
+    {
+      "x": 630,
+      "y": 390,
+      "radius": 20,
+      "label": "float-m3-12"
+    },
+    {
+      "x": 740,
+      "y": 390,
+      "radius": 20,
+      "label": "float-m3-13"
+    },
+    {
+      "x": 490,
+      "y": 390,
+      "radius": 20,
+      "label": "float-m3-14"
+    }
+  ],
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Wave 4 v2 pixel-art rebuild: U-turn orbital ring bastions with laser airlock, 301 wind-baffle & Sky Sovereign 3-anchor arena."
 }

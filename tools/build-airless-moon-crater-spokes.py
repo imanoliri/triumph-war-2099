@@ -1,139 +1,96 @@
-"""TRI-102 authored Crater Rim Spokes (Airless Moon A); atlas airless-moon-a source retained, no recovered pixels."""
+"""Wave 4 v2 builder: Luna-IX M2 - Crater Spokes (arch-concentric-citadel / flow-split-pincer)."""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'airless-moon-crater-spokes'
-OPTION_ID = 'airless-moon-a'
-DISPLAY_NAME = 'Crater Rim Spokes'
-SEED = 10203
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+from pixel_terrain_engine import PixelCanvas, export_terrain
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir):
+    c = PixelCanvas(biome_key="airless-moon", seed=4102, base_solid=False)
+
+    # South Bailey regolith & West/East pincer terraces
+    c.paint_ground_patch([(34, 52), (482, 52), (482, 352), (34, 352)], edge_jitter=16)
+
+    # Outer vacuum caldera cliffs (HUD top + South ridge + outer E/W flanks)
+    c.draw_cliff_mass([(0, 0), (511, 0), (511, 26), (360, 32), (180, 30), (0, 26)], face_h=8, solid=True)
+    c.draw_cliff_mass([(0, 356), (511, 356), (511, 383), (0, 383)], face_h=8, solid=True)
+    c.draw_cliff_mass([(0, 28), (18, 28), (18, 358), (0, 358)], face_h=8, solid=True)
+    c.draw_cliff_mass([(482, 28), (511, 28), (511, 358), (482, 358)], face_h=8, solid=True)
+
+    # Stepped concentric bastion walls & cryo-vacuum chasm isolating East Crater Relay & Central Sanctum
+    # Deep cryo-vacuum fissure dividing North-Center hub & East Flank (bridged on east spoke by dynamic `bridges`)
+    c.draw_liquid_chasm([(326, 134), (478, 134), (478, 174), (326, 174)], crust_islands=[[(348, 148), (376, 146), (372, 162), (344, 160)]], solid=True)
+    # West cryo chasm separating SW Bailey from West Relay spoke except wide West Rim Causeway & Bridge/Telepad
+    c.draw_liquid_chasm([(140, 140), (192, 140), (192, 240), (140, 240)], solid=True)
+
+    # Pressurized Sector Floors: West Crater Hub, East Crater Hub, Central Core Citadel, South Bailey Staging
+    c.draw_tiled_floor((54, 48, 138, 138), tile_size=14, variant="concrete", border_caution=True, clear_mask=True)
+    c.draw_tiled_floor((368, 48, 466, 132), tile_size=14, variant="concrete", border_caution=True, clear_mask=True)
+    c.draw_tiled_floor((212, 152, 302, 242), tile_size=14, variant="steel", border_caution=True, clear_mask=True)
+    c.draw_tiled_floor((156, 268, 360, 344), tile_size=16, variant="industrial", border_caution=False, clear_mask=True)
+
+    # Bridge abutment over Eastern Vacuum Fissure (`bridges` span at 1024: x=760..840, y=268..352 N-S vertical crossing)
+    c.draw_bridge_abutment((760, 268, 840, 352), clear_if_walkable=False)
+
+    # Concentric citadel walls:
+    # North Ridge Shield dividing North Rim (190,170)->(670,200)->(850,170) from mid sector with central 301 bulkhead gap
+    c.draw_wall_segment((144, 114, 232, 128), door_gaps=[], solid=True)
+    c.draw_wall_segment((286, 114, 366, 128), door_gaps=[], solid=True)
+    # Citadel central South Shield separating Bailey from Core Hub (Central Laser Gate sits at x=468..556, y=492)
+    c.draw_wall_segment((194, 244, 234, 258), door_gaps=[], solid=True)
+    c.draw_wall_segment((278, 244, 318, 258), door_gaps=[], solid=True)
+    # West/East spoke flank ribs leaving open rim roads at x=60..136 and x=384..468
+    c.draw_wall_segment((194, 150, 206, 244), door_gaps=[], solid=True)
+    c.draw_wall_segment((306, 150, 318, 244), door_gaps=[], solid=True)
+
+    c.draw_helipad(46, 100, r=14)
+    c.draw_helipad(255, 308, r=18)
+    c.draw_caution_strip((240, 74, 272, 92))
+    c.draw_conduit_line([(96, 95), (255, 195), (420, 95)], glowing=True)
+    c.draw_conduit_line([(255, 308), (110, 308), (96, 95)], glowing=True)
+    c.draw_crater_rim(102, 200, 14, 11, thickness=4, solid=False)
+    c.draw_boulder_cluster(425, 290, count=3, solid=False)
+
+    clear_checkpoints = [
+        {"x": x, "y": y, "radius": 20, "label": f"moon-m2-{i}"}
+        for i, (x, y) in enumerate([
+            (72, 136), (92, 200), (510, 620), (210, 620), (760, 620), (510, 505),
+            (190, 170), (190, 395), (510, 170), (510, 390), (850, 170), (850, 620),
+            (800, 396), (670, 200), (350, 620), (512, 168),
+        ])
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+    zones = [
+        {"id": "nw-carrier-link", "kind": "west-rim-road", "rect": [64, 96, 250, 670]},
+        {"id": "south-bailey", "kind": "staged-bailey", "rect": [140, 530, 880, 690]},
+        {"id": "central-core-citadel", "kind": "concentric-hub", "rect": [420, 296, 610, 488]},
+        {"id": "west-crater-hub", "kind": "terminal-vault", "rect": [108, 96, 276, 276]},
+        {"id": "east-crater-hub", "kind": "terminal-vault", "rect": [736, 96, 932, 264]},
+    ]
+    breaches = [
+        {"id": "north-bulkhead-301", "kind": "breakable-wall-301", "center": [512, 172]},
+        {"id": "east-energy-bridge", "kind": "energy-bridge", "center": [800, 308]},
+    ]
+
+    export_terrain(
+        out_dir=out_dir,
+        terrain_id="airless-moon-crater-spokes",
+        display_name="Moon M2 · Crater Spokes",
+        biome_key="airless-moon",
+        archetype_id="arch-concentric-citadel",
+        loop_id="loop-split-front-assault",
+        flow_id="flow-split-pincer",
+        seed=4102,
+        canvas=c,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        breaches=breaches,
+        notes="Wave 4 v2 pixel-art rebuild: stepped crater citadel with East dynamic bridge, Central Laser Gate, paired telepads & North 301 breach.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-interior_12 = solid_l.filter(ImageFilter.MinFilter(25))
-i3px = interior_3.load()
-i7px = interior_7.load()
-i12px = interior_12.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-# Deep crater shadow regolith vs lit lunar dust/dome pads
-solid_layer = Image.composite(
-    noisy_layer((38, 44, 54), noise_solid),
-    noisy_layer((64, 72, 86), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((110, 118, 132), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((182, 188, 194), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for _ in range(280):
-    x = rng.randrange(20, 960)
-    y = rng.randrange(40, 748)
-    length = rng.randrange(18, 42)
-    dy = rng.randrange(-2, 3)
-    if not mpx[x, y] and not mpx[min(x + length, 1023), max(32, min(y + dy, 767))]:
-        pd.line((x, y, x + length, y + dy), fill=rng.choice([(170, 176, 182), (192, 198, 204)]), width=2)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(202, 208, 214), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(160, 166, 174), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for _ in range(75):
-    cx = rng.randrange(24, 1000)
-    cy = rng.randrange(48, 744)
-    r = rng.randrange(8, 13)
-    if i12px[cx, cy]:
-        sd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(28, 33, 42), outline=(74, 82, 96), width=1)
-
-for y in range(48, 732, 34):
-    for x in range((y // 34 % 2) * 26 + 12, 968, 54):
-        x2 = x + 40
-        y2 = y + 20
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 20, y + 10]:
-            if rng.random() < 0.32:
-                sd.rectangle((x, y, x2, y2), fill=(48, 55, 68), outline=(76, 84, 98), width=2)
-                sd.line((x + 3, y + 3, x2 - 3, y + 3), fill=(90, 98, 114), width=1)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(24, 28, 36))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-102 custom authored selected {OPTION_ID} crater rim spokes, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "assets/custom/airless-moon-crater-spokes"
+    build(target)
