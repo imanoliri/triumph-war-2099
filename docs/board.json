@@ -2109,10 +2109,17 @@
       "id": "TRI-124",
       "title": "v2 2.5D Pixel-Art Terrain Engine, Dynamic Map Mechanics & Catalogue v2",
       "task": "docs/tasks/v2-pixel-engine-dynamic-mechanics-catalogue.md",
-      "status": "Ready",
-      "reason": "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout",
+      "status": "Done",
+      "reason": "Squashed TRI-124: 14-biome pixel_terrain_engine.py, bridges/powerTurrets/alarmReversal/breach-chain, Catalogue v2",
       "questions": [],
-      "approval": "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout"
+      "approval": "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout",
+      "branch": "feature/v2-pixel-engine-dynamic-mechanics-catalogue",
+      "completion": {
+        "evidence": "Squashed TRI-124: 14-biome pixel_terrain_engine.py, bridges/powerTurrets/alarmReversal/breach-chain, Catalogue v2",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "ffa4640b212504740a9c4e21bb7374f222f6e016",
+        "squashCommit": "7f239ee34ded0a657f35079557b20413750de930"
+      }
     }
   ],
   "events": [
@@ -8181,6 +8188,36 @@
       "details": [
         "Ready",
         "User approved v2 2.5D pixel-art engine, dynamic mechanics, and full 14-planet rollout"
+      ]
+    },
+    {
+      "at": "2026-12-15T10:20:23.511Z",
+      "command": "dispatch",
+      "ticket": "TRI-124",
+      "details": [
+        "../triumph-war-2099-tri-124",
+        "studio-v2-core"
+      ]
+    },
+    {
+      "at": "2026-12-15T10:41:36.378Z",
+      "command": "move",
+      "ticket": "TRI-124",
+      "details": [
+        "Review",
+        "fidelity-auditor APPROVED ffa4640; full dev.cjs test & catalogue check.cjs passed"
+      ]
+    },
+    {
+      "at": "2026-12-15T10:41:37.231Z",
+      "command": "move",
+      "ticket": "TRI-124",
+      "details": [
+        "Done",
+        "Squashed TRI-124: 14-biome pixel_terrain_engine.py, bridges/powerTurrets/alarmReversal/breach-chain, Catalogue v2",
+        "fidelity-auditor",
+        "7f239ee34ded0a657f35079557b20413750de930",
+        "ffa4640b212504740a9c4e21bb7374f222f6e016"
       ]
     }
   ]
