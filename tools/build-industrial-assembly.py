@@ -1,112 +1,105 @@
-"""Author Industrial planet assembly strike mission terrain. Pillow build tool; runtime remains dependency-free.
+"""Ferrum (Industrial) M1 Assembly Foundry (industrial-assembly) — v2 2.5D Pixel-Art.
 
-Generates assets/custom/industrial-assembly/ terrain.png, collision.png, geometry.json, terrain.js.
-Palette reference: Dark steel plates, rust metal flooring, industrial machinery pillars, assembly conduits.
+Archetype: arch-compound-breach | Flow: flow-south-north | Loop: loop-outbreak-purge
+South->North compound breach: deploy on South Foundry Apron (keeping NW West Gantry (72,136) & (92,200)
+open for tank/troops drops), push North through twin conveyor machinery bays, flip assembly-power-alpha
+to energize the Center Plaza auto-turret, blast the East 301 bulkhead + drum shortcut, and hit beta.
 """
 from pathlib import Path
-import random, json, base64
-from PIL import Image, ImageDraw
+import sys
 
-root = Path(__file__).resolve().parents[1]
-out = root / 'assets/custom/industrial-assembly'
-out.mkdir(parents=True, exist_ok=True)
-rng = random.Random(90909)
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-# 512x384 authoring canvas, scaled 2x to 1024x768
-im = Image.new('RGB', (512, 384), (30, 32, 36))
-d = ImageDraw.Draw(im)
+import pixel_terrain_engine as pe
 
-# Floor textures: metallic grating noise, dark steel, rust accents
-steel_colors = [(26, 28, 32), (36, 38, 44), (46, 48, 54), (22, 24, 28), (54, 44, 38)]
-for _ in range(22000):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    d.line((x, y, x + rng.choice([0, 1, 2]), y), fill=rng.choice(steel_colors))
+TERRAIN_ID = "industrial-assembly"
+DISPLAY_NAME = "Ferrum Assembly Foundry"
+ARCHETYPE_ID = "arch-compound-breach"
+LOOP_ID = "loop-outbreak-purge"
+FLOW_ID = "flow-south-north"
+SEED = 34011
 
-# Cyan/electric energy conduit lines and copper trim (in 512x384 space)
-conduit_colors = [(0, 180, 200), (40, 210, 220), (80, 230, 240), (200, 140, 40)]
-for _ in range(2500):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    if (140 <= x <= 190 and 100 <= y <= 280) or (300 <= x <= 330 and 30 <= y <= 350):
-        d.point((x, y), fill=rng.choice(conduit_colors))
 
-# Polygons for obstacle structures and industrial machinery pillars (in 1024x768 space)
-polygons = [
-    # Top border wall
-    [(0, 0), (1024, 0), (1024, 50), (0, 50)],
-    # Bottom border wall
-    [(0, 725), (1024, 725), (1024, 768), (0, 768)],
-    # West outer steel walls (North & South of staging)
-    [(0, 50), (60, 50), (60, 250), (0, 250)],
-    [(0, 530), (60, 530), (60, 725), (0, 725)],
-    # North Industrial Machine Block (Horizontal assembly line)
-    [(180, 100), (380, 100), (380, 170), (180, 170)],
-    # South Industrial Machine Block
-    [(180, 520), (380, 520), (380, 590), (180, 590)],
-    # Central Heavy Generator Core (Central island block)
-    [(500, 300), (660, 300), (660, 470), (500, 470)],
-    # Northeast Smelting Furnace Pillar
-    [(760, 110), (860, 110), (860, 270), (760, 270)],
-    # Southeast Conveyor Control Post
-    [(760, 490), (860, 490), (860, 650), (760, 650)]
-]
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("industrial", seed=SEED)
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
 
-mask = Image.new('1', (1024, 768), 0)
-md = ImageDraw.Draw(mask)
-for points in polygons:
-    md.polygon(points, fill=1)
-    p = [(x // 2, y // 2) for x, y in points]
-    d.polygon(p, fill=(40, 44, 52))
-    
-    # Layered steel plate & industrial shading
-    cx = sum(x for x, y in p) / len(p)
-    cy = sum(y for x, y in p) / len(p)
-    for scale, color in [(0.92, (32, 36, 42)), (0.78, (50, 56, 66)), (0.60, (70, 78, 90))]:
-        d.polygon([(int(cx + (x - cx) * scale), int(cy + (y - cy) * scale)) for x, y in p], fill=color)
+    # Center Assembly Machinery Floor & Conveyor Belts
+    pc.draw_tiled_floor((104, 140, 494, 256), tile_size=16, variant="alt")
+    pc.draw_liquid_chasm([(118, 184), (178, 184), (178, 228), (118, 228)])
+    pc.draw_liquid_chasm([(330, 184), (390, 184), (390, 228), (330, 228)])
+    pc.draw_conveyor_belt((198, 160, 312, 182), horizontal=True)
+    pc.draw_turret_pad(512, 396)
+    pc.draw_conduit_line([(140, 74), (256, 74), (256, 198)], glowing=True)
 
-# Texture noise on obstacles
-small_mask = mask.resize((512, 384), Image.Resampling.NEAREST)
-for _ in range(3500):
-    x, y = rng.randrange(512), rng.randrange(384)
-    if small_mask.getpixel((x, y)):
-        d.line((x, y, x + rng.randrange(1, 4), y), fill=rng.choice([(28, 32, 38), (48, 54, 64), (68, 76, 88), (88, 96, 110)]))
+    # North Fabrication & Conveyor Vault
+    pc.draw_tiled_floor((104, 28, 494, 128), tile_size=16, variant="concrete")
+    pc.draw_grate_bay((226, 56, 290, 110))
+    pc.draw_creep_breach(340, 78, 18, 14, vines=False)
 
-# HUD top strip
-d.rectangle((0, 0, 511, 15), fill=(20, 22, 26))
+    # Interior Compound Dividers:
+    # - West Gantry divider (open NW/Mid/South)
+    pc.draw_wall_segment((98, 24, 108, 362), door_gaps=[(96, 62, 110, 106), (96, 182, 110, 222), (96, 294, 110, 336)])
+    # - South->Mid bulkhead: Center open arch (232..280) + 56px East breachable gap (398..426 -> 796..852px)
+    pc.draw_wall_segment((104, 254, 496, 264), door_gaps=[(232, 252, 280, 266), (398, 252, 426, 266)])
+    # - Mid->North bulkhead: West unlocked loading door (140..182) + East unlocked loading door (330..372)
+    pc.draw_wall_segment((104, 126, 496, 136), door_gaps=[(140, 124, 182, 138), (330, 124, 372, 138)])
 
-im = im.resize((1024, 768), Image.Resampling.NEAREST)
-collision_mask = mask.resize((1024, 768), Image.Resampling.NEAREST)
+    clear_checkpoints = [
+        {"label": "nw-tank-drop", "x": 72, "y": 136, "radius": 18},
+        {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},
+        {"label": "west-gantry-s", "x": 120, "y": 630, "radius": 18},
+        # South Foundry Staging Squad
+        {"label": "commander-1", "x": 380, "y": 584, "radius": 18},
+        {"label": "commander-2", "x": 380, "y": 624, "radius": 18},
+        {"label": "commander-3", "x": 380, "y": 664, "radius": 18},
+        {"label": "commander-4", "x": 420, "y": 584, "radius": 18},
+        {"label": "soldier-1", "x": 420, "y": 624, "radius": 18},
+        {"label": "soldier-2", "x": 420, "y": 664, "radius": 18},
+        {"label": "soldier-3", "x": 460, "y": 584, "radius": 18},
+        {"label": "soldier-4", "x": 460, "y": 624, "radius": 18},
+        {"label": "soldier-5", "x": 460, "y": 664, "radius": 18},
+        {"label": "soldier-6", "x": 500, "y": 624, "radius": 18},
+        # Mid & North Fabrication Bays
+        {"label": "south-center-arch", "x": 512, "y": 516, "radius": 18},
+        {"label": "mid-center", "x": 512, "y": 430, "radius": 18},
+        {"label": "north-door-w", "x": 322, "y": 262, "radius": 18},
+        {"label": "north-door-e", "x": 702, "y": 262, "radius": 18},
+        {"label": "terminal-alpha", "x": 280, "y": 148, "radius": 18},
+        {"label": "terminal-beta", "x": 870, "y": 148, "radius": 18},
+        {"label": "support-troops", "x": 240, "y": 630, "radius": 18},
+        {"label": "support-tank", "x": 660, "y": 630, "radius": 18},
+        {"label": "east-breach-mouth", "x": 824, "y": 516, "radius": 18},
+    ]
 
-im.save(out / 'terrain.png')
-collision_mask.convert('L').save(out / 'collision.png')
+    zones = [
+        {"id": "west-gantry", "kind": "staging", "rect": [36, 56, 200, 716]},
+        {"id": "south-apron", "kind": "staging", "rect": [208, 532, 988, 716]},
+        {"id": "mid-conveyors", "kind": "hub", "rect": [208, 280, 988, 508]},
+        {"id": "north-vault", "kind": "objective", "rect": [208, 56, 988, 252]},
+    ]
 
-bits = bytearray(1024 * 768 // 8)
-for y in range(768):
-    for x in range(1024):
-        if collision_mask.getpixel((x, y)):
-            n = y * 1024 + x
-            bits[n >> 3] |= 1 << (n & 7)
+    pe.export_terrain(
+        out_dir=out_dir,
+        terrain_id=TERRAIN_ID,
+        display_name=DISPLAY_NAME,
+        biome_key="industrial",
+        archetype_id=ARCHETYPE_ID,
+        loop_id=LOOP_ID,
+        flow_id=FLOW_ID,
+        seed=SEED,
+        canvas=pc,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        notes="Ferrum M1 v2: South->North Assembly Foundry with East 301 drum breach, plasma turret, & twin conveyor bays.",
+    )
 
-geometry = {
-    'width': 1024,
-    'height': 768,
-    'polygons': polygons,
-    'staging': [120, 390],
-    'terminals': [[845, 190], [845, 580]],
-    'nests': [[450, 160], [720, 180], [450, 600], [720, 580]]
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2), encoding='utf8')
 
-metadata = {
-    'id': 'industrial-assembly',
-    'name': 'Industrial Assembly',
-    'width': 1024,
-    'height': 768,
-    'image': 'assets/custom/industrial-assembly/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': 'Authored deterministic industrial assembly terrain, seed 90909, no recovered pixels.'
-}
-
-js_content = "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'industrial-assembly':" + json.dumps(metadata, separators=(',', ':')) + "});\n"
-(out / 'terrain.js').write_text(js_content, encoding='utf8')
-
-print('Authored Industrial Assembly terrain, collision and JS payload.')
+if __name__ == "__main__":
+    default_out = ROOT / "assets" / "custom" / TERRAIN_ID
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else default_out)

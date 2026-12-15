@@ -1,131 +1,115 @@
-"""TRI-101 authored Conveyor Braid (Industrial A); atlas industrial-a source retained, no recovered pixels."""
+"""Ferrum (Industrial) M2 Fabrication Quadrants (industrial-conveyor-braid) — v2 2.5D Pixel-Art.
+
+Archetype: arch-quadrant-vault | Flow: flow-split-pincer | Loop: loop-vault-heist
+Split pincer fabrication bays: deploy SW & Center-East Promenade, fight up West Gantry to hit
+conveyor-south (disarms press hazards, drops NE Conveyor Vault laserGate & unlocks SE Armory door 272),
+and secure conveyor-north inside NE Fabrication Vault.
+"""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'industrial-conveyor-braid'
-OPTION_ID = 'industrial-a'
-DISPLAY_NAME = 'Conveyor Braid'
-SEED = 10105
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+import pixel_terrain_engine as pe
+
+TERRAIN_ID = "industrial-conveyor-braid"
+DISPLAY_NAME = "Fabrication Quadrants"
+ARCHETYPE_ID = "arch-quadrant-vault"
+LOOP_ID = "loop-vault-heist"
+FLOW_ID = "flow-split-pincer"
+SEED = 34022
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("industrial", seed=SEED)
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
+
+    # Central Press-Slag Coolant Pits separating NW/NE/SW/SE quadrants
+    pc.draw_liquid_chasm([(176, 154), (234, 154), (234, 214), (176, 214)])
+    pc.draw_liquid_chasm([(278, 154), (336, 154), (336, 214), (278, 214)])
+
+    # West Gantry + South Pincer Promenade (keeps (92, 200) connected to both pincer squads)
+    pc.draw_tiled_floor((18, 28, 102, 358), tile_size=16, variant="concrete")
+    pc.draw_tiled_floor((102, 256, 494, 358), tile_size=16, variant="concrete")
+    # Center Cross-Conveyor Causeway
+    pc.draw_tiled_floor((236, 146, 276, 258), tile_size=16, variant="alt")
+    pc.draw_conveyor_belt((242, 152, 270, 248), horizontal=False)
+
+    # North Gated Fabrication Bay + NE Vault (x=104..494, y=28..146)
+    pc.draw_tiled_floor((104, 28, 494, 146), tile_size=16, variant="concrete")
+    pc.draw_conveyor_belt((148, 62, 284, 88), horizontal=True)
+    pc.draw_grate_bay((370, 54, 446, 118))
+    pc.draw_caution_strip((358, 134, 412, 144))
+    pc.draw_caution_strip((418, 268, 456, 276))
+
+    # SE Locked Tool Armory (x=384..492, y=274..358) with 56px North doorway (x=422..450 -> 844..900px)
+    pc.draw_tiled_floor((388, 276, 490, 354), tile_size=16, variant="alt")
+    pc.draw_wall_segment((382, 268, 494, 278), door_gaps=[(422, 266, 450, 280)])
+    pc.draw_wall_segment((382, 278, 392, 360))
+
+    # North Bay Divider (only NE Laser Gate mouth 358..412 open, keeping North Fabrication Bay gated until conveyor-south!)
+    pc.draw_wall_segment((98, 24, 108, 152))
+    pc.draw_wall_segment((98, 140, 496, 150), door_gaps=[(358, 138, 412, 152)])
+    pc.draw_conduit_line([(64, 224), (384, 224), (384, 146)], glowing=True)
+
+    clear_checkpoints = [
+        {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},
+        {"label": "west-gantry-m", "x": 116, "y": 420, "radius": 18},
+        {"label": "terminal-south", "x": 116, "y": 456, "radius": 18},
+        # Pincer Alpha (SW Bay)
+        {"label": "commander-1", "x": 200, "y": 584, "radius": 18},
+        {"label": "commander-2", "x": 200, "y": 624, "radius": 18},
+        {"label": "soldier-1", "x": 236, "y": 584, "radius": 18},
+        {"label": "soldier-2", "x": 236, "y": 624, "radius": 18},
+        {"label": "soldier-3", "x": 236, "y": 664, "radius": 18},
+        {"label": "riveter-1", "x": 272, "y": 604, "radius": 18},
+        {"label": "tech-1", "x": 272, "y": 644, "radius": 18},
+        # Pincer Beta (Center-East Bay)
+        {"label": "commander-3", "x": 580, "y": 584, "radius": 18},
+        {"label": "commander-4", "x": 580, "y": 624, "radius": 18},
+        {"label": "soldier-4", "x": 616, "y": 584, "radius": 18},
+        {"label": "soldier-5", "x": 616, "y": 624, "radius": 18},
+        {"label": "soldier-6", "x": 616, "y": 664, "radius": 18},
+        {"label": "riveter-2", "x": 652, "y": 604, "radius": 18},
+        {"label": "tech-2", "x": 652, "y": 644, "radius": 18},
+        # Pre-gate support, Causeway, Laser Gate & Vault
+        {"label": "support-sw", "x": 120, "y": 624, "radius": 18},
+        {"label": "support-c", "x": 512, "y": 470, "radius": 18},
+        {"label": "causeway-m", "x": 512, "y": 370, "radius": 18},
+        {"label": "ne-gate-mouth", "x": 770, "y": 292, "radius": 18},
+        {"label": "terminal-north", "x": 860, "y": 170, "radius": 18},
+        {"label": "nw-bay", "x": 340, "y": 170, "radius": 18},
+        {"label": "armory-vault", "x": 872, "y": 636, "radius": 18},
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+
+    zones = [
+        {"id": "west-control", "kind": "relay", "rect": [36, 56, 192, 716]},
+        {"id": "south-pincers", "kind": "staging", "rect": [200, 512, 988, 716]},
+        {"id": "se-armory", "kind": "vault", "rect": [776, 556, 980, 712]},
+        {"id": "north-vault", "kind": "objective", "rect": [216, 56, 988, 280]},
+    ]
+
+    pe.export_terrain(
+        out_dir=out_dir,
+        terrain_id=TERRAIN_ID,
+        display_name=DISPLAY_NAME,
+        biome_key="industrial",
+        archetype_id=ARCHETYPE_ID,
+        loop_id=LOOP_ID,
+        flow_id=FLOW_ID,
+        seed=SEED,
+        canvas=pc,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        notes="Ferrum M2 v2: Split Pincer Fabrication Quadrants + conveyor-south laserGate & SE Tool Armory unlock.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-i3px = interior_3.load()
-i7px = interior_7.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-solid_layer = Image.composite(
-    noisy_layer((44, 52, 60), noise_solid),
-    noisy_layer((72, 80, 90), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((126, 108, 62), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((174, 164, 136), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for y in range(48, 740, 48):
-    for x in range(24, 960, 48):
-        if not mpx[x, y] and not mpx[x + 44, y] and not mpx[x, y + 44] and not mpx[x + 44, y + 44]:
-            pd.rectangle((x, y, x + 44, y + 44), outline=(156, 146, 120), width=1)
-            for gx in range(x + 11, x + 40, 11):
-                pd.line((gx, y + 4, gx, y + 40), fill=(164, 154, 128), width=1)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(194, 184, 156), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(148, 138, 114), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for y in range(44, 738, 28):
-    for x in range((y // 28 % 2) * 26 + 8, 970, 52):
-        x2 = x + 44
-        y2 = y + 20
-        if i3px[x, y] and i3px[x2, y] and i3px[x, y2] and i3px[x2, y2] and i3px[x + 22, y + 10]:
-            sd.rectangle((x, y, x2, y2), fill=(54, 62, 72), outline=(82, 92, 102), width=2)
-            if i7px[x + 8, y + 5] and i7px[x2 - 8, y2 - 5]:
-                for lx in range(x + 8, x2 - 8, 8):
-                    sd.line((lx, y + 5, lx, y2 - 5), fill=(32, 38, 44), width=2)
-                if rng.random() < 0.28:
-                    sd.line((x + 4, y + 2, x + 14, y + 2), fill=(116, 98, 52), width=2)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(28, 32, 38))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-101 custom authored selected {OPTION_ID} conveyor braid, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    default_out = ROOT / "assets" / "custom" / TERRAIN_ID
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else default_out)

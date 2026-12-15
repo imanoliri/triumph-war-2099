@@ -8,6 +8,9 @@ function setup() {
 }
 
 const b = setup(), w = b.sandbox.window, id = 'custom-mercenary-outpost-strike';
+const geometry = JSON.parse(fs.readFileSync('assets/custom/mercenary-outpost/geometry.json', 'utf8'));
+assert.equal(geometry.schemaVersion, 2);
+assert.equal(geometry.flowId, 'flow-center-siege');
 let f, s;
 
 function fresh(d = 'normal') {

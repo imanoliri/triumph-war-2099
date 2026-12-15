@@ -306,7 +306,7 @@ const planetMatrix = [
     archetypeId: 'arch-concentric-citadel',
     flowId: 'flow-uturn-escape',
     loopId: 'loop-two-stage-boss-siege',
-    interactiveElements: ['elem-plasma-cannon', 'elem-telepad', 'elem-alarm-reversal', 'elem-barrel-canister', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-plasma-cannon', 'elem-telepad', 'elem-alarm-reversal', 'elem-door-locked', 'elem-barrel-canister', 'elem-tactical-pickups'],
     setPieces: ['setpiece-fortified-boss-sanctum', 'setpiece-turret-overwatch'],
     tacticalNotes: 'Rebuild horseshoe tubes into concentric smelter gantry ring + central maintenance telepad flanking Foundry Juggernaut slag bay.'
   },
@@ -336,7 +336,7 @@ const planetMatrix = [
     archetypeId: 'arch-tiered-bastion',
     flowId: 'flow-diagonal-sw-ne',
     loopId: 'loop-split-front-assault',
-    interactiveElements: ['elem-breakable-wall', 'elem-door-locked', 'elem-barrel-drum', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-breakable-wall', 'elem-breach-chain', 'elem-door-locked', 'elem-barrel-drum', 'elem-tactical-pickups'],
     setPieces: ['setpiece-breach-flank', 'setpiece-locked-armory'],
     tacticalNotes: 'Rebuild escarpment tubes into tiered mercenary cliffside redoubts with locked supply bunker and breakable flank walls for Weapon Specialists.'
   },
@@ -380,7 +380,7 @@ const planetMatrix = [
     archetypeId: 'arch-warren-atrium',
     flowId: 'flow-north-cqb-south',
     loopId: 'loop-split-front-assault',
-    interactiveElements: ['elem-breakable-wall', 'elem-door-locked', 'elem-barrel-drum', 'elem-tactical-pickups'],
+    interactiveElements: ['elem-breakable-wall', 'elem-breach-chain', 'elem-door-locked', 'elem-barrel-drum', 'elem-tactical-pickups'],
     setPieces: ['setpiece-breach-flank', 'setpiece-barrel-killbox'],
     tacticalNotes: 'Replace reed-fan tubes with organic reed-island warrens and locked containment sluices favoring Tracker marks and Chemical Trooper cones.'
   },

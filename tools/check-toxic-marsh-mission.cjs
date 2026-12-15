@@ -8,6 +8,9 @@ function setup() {
 }
 
 const b = setup(), w = b.window, id = 'custom-toxic-marsh-containment-strike';
+const geometry = JSON.parse(fs.readFileSync('assets/custom/toxic-marsh/geometry.json', 'utf8'));
+assert.equal(geometry.schemaVersion, 2);
+assert.equal(geometry.flowId, 'flow-diagonal-nw-se');
 let f, s;
 
 function fresh(d = 'normal') {
@@ -33,6 +36,16 @@ for (const d of ['veryeasy', 'easy', 'normal', 'hard', 'veryhard']) {
   budget = s.customWaves.arrivals.length;
   interval = s.customMission.nestInterval;
 
+  const humanBlocked = (x, y) => f.blocked(x, y, true);
+  assert(s.bridges.every(br => !br.active), `${d} bridge starts inactive`);
+  for (const [x, y] of [...s.customMission.commanders, ...s.customMission.soldiers, ...s.customMission.support.map(p => [p.x, p.y])]) {
+    assert(!humanBlocked(x, y), `${d} pre-bridge clear ${x},${y}`);
+    assert(w.TriumphNavigation.reachable(s.humans[0], { x, y }, humanBlocked, 'pre'), `${d} pre-bridge connected ${x},${y}`);
+  }
+  const alphaTerm = s.terminals.find(t => t.key === 'bio-containment-alpha');
+  f.interact({ x: alphaTerm.x, y: alphaTerm.y }, alphaTerm);
+  assert(s.bridges.every(br => br.active), `${d} bio-containment-alpha activates energy bridge`);
+
   const points = [
     ...s.customMission.commanders,
     ...s.customMission.soldiers,
@@ -45,8 +58,8 @@ for (const d of ['veryeasy', 'easy', 'normal', 'hard', 'veryhard']) {
   ];
 
   for (const [x, y] of points) {
-    assert(!f.blocked(x, y), `${d} clear ${x},${y}`);
-    assert(w.TriumphNavigation.reachable(s.humans[0], { x, y }, f.blocked), `${d} connected ${x},${y}`);
+    assert(!humanBlocked(x, y), `${d} clear ${x},${y}`);
+    assert(w.TriumphNavigation.reachable(s.humans[0], { x, y }, humanBlocked, 'post'), `${d} connected ${x},${y}`);
   }
 
   for (const n of s.nests) {
@@ -56,8 +69,10 @@ for (const d of ['veryeasy', 'easy', 'normal', 'hard', 'veryhard']) {
   }
 }
 
-// 2. Route travel check
+// 2. Route travel check (with bio-containment-alpha engaging Energy Dyke Bridge)
 fresh();
+const bridgeTerm = s.terminals.find(t => t.key === 'bio-containment-alpha');
+f.interact({ x: bridgeTerm.x, y: bridgeTerm.y }, bridgeTerm);
 const walker = s.humans.find(u => u.type === 'soldier' || u.tracker || u.chemical);
 for (const [x, y] of s.customMission.route) {
   walker.attackMove = { x, y, force: true };

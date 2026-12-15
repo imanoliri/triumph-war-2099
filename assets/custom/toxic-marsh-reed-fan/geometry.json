@@ -1,74 +1,192 @@
 {
+  "schemaVersion": 2,
   "id": "toxic-marsh-reed-fan",
+  "name": "Reed Sluice Warren",
+  "biome": "toxic-marsh",
+  "archetypeId": "arch-warren-atrium",
+  "loopId": "loop-split-front-assault",
+  "flowId": "flow-north-cqb-south",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#toxic-marsh-b",
-  "selectedOption": "toxic-marsh-b",
-  "points": [
-    [
-      150,
-      620
-    ],
-    [
-      380,
-      390
-    ],
-    [
-      380,
-      160
-    ],
-    [
-      650,
-      160
-    ],
-    [
-      650,
-      620
-    ],
-    [
-      870,
-      620
-    ],
-    [
-      870,
-      390
-    ]
+  "seed": 36022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "north-cqb",
+      "kind": "staging",
+      "rect": [
+        208,
+        48,
+        988,
+        292
+      ]
+    },
+    {
+      "id": "reed-atrium",
+      "kind": "atrium",
+      "rect": [
+        208,
+        316,
+        988,
+        532
+      ]
+    },
+    {
+      "id": "sw-armory",
+      "kind": "vault",
+      "rect": [
+        216,
+        548,
+        396,
+        712
+      ]
+    },
+    {
+      "id": "se-dam",
+      "kind": "objective",
+      "rect": [
+        704,
+        552,
+        984,
+        712
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      1,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      3
-    ],
-    [
-      3,
-      4
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-apron-s",
+      "x": 116,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 266,
+      "y": 112,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 266,
+      "y": 152,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 266,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 306,
+      "y": 112,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 306,
+      "y": 152,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 306,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 346,
+      "y": 112,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 346,
+      "y": 152,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 346,
+      "y": 192,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 346,
+      "y": 232,
+      "radius": 18
+    },
+    {
+      "label": "tracker-1",
+      "x": 456,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "tracker-2",
+      "x": 456,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "chemical-1",
+      "x": 496,
+      "y": 116,
+      "radius": 18
+    },
+    {
+      "label": "chemical-2",
+      "x": 496,
+      "y": 156,
+      "radius": 18
+    },
+    {
+      "label": "terminal-north",
+      "x": 850,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "support-w",
+      "x": 280,
+      "y": 460,
+      "radius": 18
+    },
+    {
+      "label": "support-e",
+      "x": 760,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "armory-vault",
+      "x": 320,
+      "y": 640,
+      "radius": 18
+    },
+    {
+      "label": "se-dam-breach",
+      "x": 820,
+      "y": 540,
+      "radius": 18
+    },
+    {
+      "label": "terminal-south",
+      "x": 860,
+      "y": 640,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Vex-Mire M2 v2: North CQB -> Organic Reed Warren -> SW Locked Sluice Armory & SE 301 Breakable Dam."
 }

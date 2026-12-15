@@ -1,74 +1,204 @@
 {
+  "schemaVersion": 2,
   "id": "industrial-conveyor-braid",
+  "name": "Fabrication Quadrants",
+  "biome": "industrial",
+  "archetypeId": "arch-quadrant-vault",
+  "loopId": "loop-vault-heist",
+  "flowId": "flow-split-pincer",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#industrial-a",
-  "selectedOption": "industrial-a",
-  "points": [
-    [
-      150,
-      620
-    ],
-    [
-      380,
-      620
-    ],
-    [
-      380,
-      170
-    ],
-    [
-      640,
-      170
-    ],
-    [
-      640,
-      620
-    ],
-    [
-      870,
-      620
-    ],
-    [
-      870,
-      170
-    ]
+  "seed": 34022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-control",
+      "kind": "relay",
+      "rect": [
+        36,
+        56,
+        192,
+        716
+      ]
+    },
+    {
+      "id": "south-pincers",
+      "kind": "staging",
+      "rect": [
+        200,
+        512,
+        988,
+        716
+      ]
+    },
+    {
+      "id": "se-armory",
+      "kind": "vault",
+      "rect": [
+        776,
+        556,
+        980,
+        712
+      ]
+    },
+    {
+      "id": "north-vault",
+      "kind": "objective",
+      "rect": [
+        216,
+        56,
+        988,
+        280
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      3,
-      6
-    ],
-    [
-      1,
-      4
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-gantry-m",
+      "x": 116,
+      "y": 420,
+      "radius": 18
+    },
+    {
+      "label": "terminal-south",
+      "x": 116,
+      "y": 456,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 200,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 200,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 236,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 236,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 236,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "riveter-1",
+      "x": 272,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "tech-1",
+      "x": 272,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 580,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 580,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 616,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 616,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 616,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "riveter-2",
+      "x": 652,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "tech-2",
+      "x": 652,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "support-sw",
+      "x": 120,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "support-c",
+      "x": 512,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "causeway-m",
+      "x": 512,
+      "y": 370,
+      "radius": 18
+    },
+    {
+      "label": "ne-gate-mouth",
+      "x": 770,
+      "y": 292,
+      "radius": 18
+    },
+    {
+      "label": "terminal-north",
+      "x": 860,
+      "y": 170,
+      "radius": 18
+    },
+    {
+      "label": "nw-bay",
+      "x": 340,
+      "y": 170,
+      "radius": 18
+    },
+    {
+      "label": "armory-vault",
+      "x": 872,
+      "y": 636,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Ferrum M2 v2: Split Pincer Fabrication Quadrants + conveyor-south laserGate & SE Tool Armory unlock."
 }

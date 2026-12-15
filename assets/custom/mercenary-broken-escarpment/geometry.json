@@ -1,66 +1,198 @@
 {
+  "schemaVersion": 2,
   "id": "mercenary-broken-escarpment",
+  "name": "Broken Escarpment Redoubts",
+  "biome": "mercenary",
+  "archetypeId": "arch-tiered-bastion",
+  "loopId": "loop-split-front-assault",
+  "flowId": "flow-diagonal-sw-ne",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#mercenary-frontier-b",
-  "selectedOption": "mercenary-frontier-b",
-  "points": [
-    [
-      150,
-      170
-    ],
-    [
-      460,
-      170
-    ],
-    [
-      460,
-      390
-    ],
-    [
-      160,
-      620
-    ],
-    [
-      790,
-      620
-    ],
-    [
-      850,
-      170
-    ]
+  "seed": 35022,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "sw-foothills",
+      "kind": "staging",
+      "rect": [
+        44,
+        480,
+        408,
+        716
+      ]
+    },
+    {
+      "id": "mid-escarpment",
+      "kind": "gallery",
+      "rect": [
+        416,
+        268,
+        728,
+        536
+      ]
+    },
+    {
+      "id": "se-armory",
+      "kind": "vault",
+      "rect": [
+        776,
+        516,
+        984,
+        712
+      ]
+    },
+    {
+      "id": "ne-redoubt",
+      "kind": "objective",
+      "rect": [
+        596,
+        56,
+        988,
+        256
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      1
-    ],
-    [
-      2,
-      4
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-ramp-m",
+      "x": 116,
+      "y": 400,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 130,
+      "y": 564,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 130,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 130,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 168,
+      "y": 564,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 168,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 168,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 206,
+      "y": 564,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 206,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 206,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 244,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "wspec-1",
+      "x": 244,
+      "y": 564,
+      "radius": 18
+    },
+    {
+      "label": "wspec-2",
+      "x": 244,
+      "y": 644,
+      "radius": 18
+    },
+    {
+      "label": "bhunter-1",
+      "x": 282,
+      "y": 564,
+      "radius": 18
+    },
+    {
+      "label": "bhunter-2",
+      "x": 282,
+      "y": 604,
+      "radius": 18
+    },
+    {
+      "label": "center-terrace",
+      "x": 512,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "terminal-south",
+      "x": 660,
+      "y": 460,
+      "radius": 18
+    },
+    {
+      "label": "ne-east-stairs",
+      "x": 880,
+      "y": 262,
+      "radius": 18
+    },
+    {
+      "label": "terminal-north",
+      "x": 860,
+      "y": 150,
+      "radius": 18
+    },
+    {
+      "label": "armory-vault",
+      "x": 872,
+      "y": 620,
+      "radius": 18
+    },
+    {
+      "label": "support-w",
+      "x": 140,
+      "y": 320,
+      "radius": 18
+    },
+    {
+      "label": "support-sw",
+      "x": 380,
+      "y": 620,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Vanguard M2 v2: SW->NE Tiered Escarpment Redoubts with SE Locked Armory + NE 301 breakable ridge wall."
 }

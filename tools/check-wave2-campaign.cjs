@@ -402,24 +402,25 @@ console.log('Passed Wave-2 campaign checks: all 10 M2/M3 missions x 5 difficulti
 // 4. Verify v2 301 breakable walls & crystal alarmReversal across Wave 2 maps
 b.doc.querySelector('#difficulty').value = 'normal';
 for (const breachCase of [
-  { id: 'custom-undercity-service-ladder-m2', xList: [788, 799, 813, 827, 838], y: 514, cx: 812, cy: 554 },
-  { id: 'custom-maritime-breakwater-crescent-m2', xList: [240, 251, 265, 279, 288], y: 454, cx: 264, cy: 400 },
-  { id: 'custom-capital-transit-loop-m3', xList: [488, 499, 513, 527, 536], y: 244, cx: 512, cy: 190 }
+  { id: 'custom-undercity-service-ladder-m2', xList: [788, 799, 813, 827, 838], y: 514, cx: 812, cy: 554, obj: 70 },
+  { id: 'custom-maritime-breakwater-crescent-m2', xList: [240, 251, 265, 279, 288], y: 454, cx: 264, cy: 400, obj: 70 },
+  { id: 'custom-capital-transit-loop-m3', xList: [488, 499, 513, 527, 536], y: 244, cx: 512, cy: 190, obj: 70 },
+  { id: 'custom-mercenary-broken-escarpment-m2', xList: [664, 675, 689, 703, 714], y: 266, cx: 688, cy: 308, obj: 71 }
 ]) {
   api.loadCustomMission(breachCase.id);
   const fx = b.w.__fixture(), st = fx.state;
   for (const px of breachCase.xList) {
     assert(fx.blocked(px, breachCase.y, true), `${breachCase.id} 301 breach sealed pre-blast at x=${px}`);
   }
-  const can = st.props.find(p => !p.wall && p.object === 70 && Math.hypot(p.x - breachCase.cx, p.y - breachCase.cy) < 16);
-  assert(can, `${breachCase.id} canister present`);
+  const can = st.props.find(p => !p.wall && p.object === breachCase.obj && Math.hypot(p.x - breachCase.cx, p.y - breachCase.cy) < 16);
+  assert(can, `${breachCase.id} barrel present`);
   st.mode = 'playing';
   if (api.state().paused) b.elements['#pause'].onclick();
   for (let i = 0; i < 4; i++) {
     st.bullets.push({ x: can.x, y: can.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
     fx.update(0.02);
   }
-  assert(can.destroyed, `${breachCase.id} canister destroyed`);
+  assert(can.destroyed, `${breachCase.id} barrel destroyed`);
   assert(st.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), `${breachCase.id} all 4 wall 301 chained open`);
   assert(!fx.blocked(breachCase.xList[2], breachCase.y, true), `${breachCase.id} breach passable post-blast`);
 }
@@ -437,4 +438,19 @@ for (const breachCase of [
   assert.equal(st.alarmTriggered, true, 'Capital M3 crystal contact triggers alarmReversal');
   assert(!eastDoor.locked && eastDoor.open, 'Capital M3 alarmReversal unlocks concourse-east-door');
   assert(!fx.blocked(eastDoor.x + eastDoor.w / 2, eastDoor.y + eastDoor.h / 2, true), 'Capital M3 eastDoor passable post-alarm');
+}
+{
+  api.loadCustomMission('custom-industrial-horseshoe-foundry-m3');
+  const fx = b.w.__fixture(), st = fx.state;
+  const gateDoor = st.doors.find(d => d.key === 'foundry-east-gate');
+  assert(gateDoor && gateDoor.locked, 'Industrial M3 foundry-east-gate starts locked');
+  assert(fx.blocked(gateDoor.x + gateDoor.w / 2, gateDoor.y + gateDoor.h / 2, true), 'Industrial M3 gateDoor blocks humans pre-alarm');
+  st.mode = 'playing';
+  if (api.state().paused) b.elements['#pause'].onclick();
+  st.humans[0].x = 512;
+  st.humans[0].y = 384;
+  fx.update(0.5);
+  assert.equal(st.alarmTriggered, true, 'Industrial M3 proximity triggers alarmReversal');
+  assert(!gateDoor.locked && gateDoor.open, 'Industrial M3 alarmReversal unlocks foundry-east-gate');
+  assert(!fx.blocked(gateDoor.x + gateDoor.w / 2, gateDoor.y + gateDoor.h / 2, true), 'Industrial M3 gateDoor passable post-alarm');
 }

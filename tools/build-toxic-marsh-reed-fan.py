@@ -1,144 +1,111 @@
-"""TRI-102 authored Reed Fan (Toxic Marsh B); atlas toxic-marsh-b source retained, no recovered pixels."""
+"""Vex-Mire (Toxic Marsh) M2 Reed Sluice Warren (toxic-marsh-reed-fan) — v2 2.5D Pixel-Art.
+
+Archetype: arch-warren-atrium | Flow: flow-north-cqb-south | Loop: loop-split-front-assault
+North CQB containment chambers descending into organic reed-island warrens: flip reed-north
+to unlock SW Containment Sluice Armory (door 272), blast the 56px SE Reed-Dam breakable 301 wall + drum,
+and activate reed-south.
+"""
 from pathlib import Path
-import base64
-import json
-import random
 import sys
-from PIL import Image, ImageDraw, ImageFilter
 
-TERRAIN_ID = 'toxic-marsh-reed-fan'
-OPTION_ID = 'toxic-marsh-b'
-DISPLAY_NAME = 'Reed Fan'
-SEED = 10201
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-BIT_REV = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+import pixel_terrain_engine as pe
+
+TERRAIN_ID = "toxic-marsh-reed-fan"
+DISPLAY_NAME = "Reed Sluice Warren"
+ARCHETYPE_ID = "arch-warren-atrium"
+LOOP_ID = "loop-split-front-assault"
+FLOW_ID = "flow-north-cqb-south"
+SEED = 36022
 
 
-def noisy_layer(base_rgb, noise_bytes):
-    r0, g0, b0 = base_rgb
-    lut = [
-        bytes((
-            max(0, min(255, r0 + (i % 11) - 5)),
-            max(0, min(255, g0 + (i % 11) - 5)),
-            max(0, min(255, b0 + (i % 11) - 5)),
-        ))
-        for i in range(256)
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("toxic-marsh", seed=SEED)
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
+
+    # Organic Marsh Reed Pools & West Sluice Apron (keeps (92,200) cleanly connected to North CQB & South Atrium)
+    pc.draw_tiled_floor((16, 24, 102, 362), tile_size=16, variant="concrete")
+    pc.paint_ground_patch([(104, 158), (202, 158), (202, 266), (104, 266)], alt_rgb=(54, 72, 48))
+    pc.paint_ground_patch([(304, 158), (492, 158), (492, 266), (304, 266)], alt_rgb=(54, 72, 48))
+    pc.draw_liquid_chasm([(208, 178), (298, 178), (298, 248), (208, 248)], crust_islands=[[(236, 198), (270, 198), (270, 228), (236, 228)]])
+    pc.draw_vine_flora(154, 212)
+    pc.draw_vine_flora(354, 212)
+
+    # North CQB Reed Containment Chambers
+    pc.draw_tiled_floor((104, 24, 494, 152), tile_size=16, variant="concrete")
+    pc.draw_grate_bay((228, 44, 286, 86))
+    pc.draw_wall_segment((102, 20, 112, 158), door_gaps=[(100, 74, 114, 118)])
+    pc.draw_wall_segment((196, 20, 206, 152), door_gaps=[(194, 58, 208, 102)])
+    pc.draw_wall_segment((304, 20, 314, 152), door_gaps=[(302, 58, 316, 102)])
+    pc.draw_wall_segment((102, 146, 496, 156), door_gaps=[(136, 144, 180, 158), (340, 144, 384, 158)])
+
+    # SW Locked Sluice Armory (56px north doorway at x=146..174 -> 292..348px)
+    pc.draw_tiled_floor((108, 274, 200, 356), tile_size=16, variant="alt")
+    pc.draw_caution_strip((144, 268, 176, 276))
+    pc.draw_wall_segment((104, 266, 204, 276), door_gaps=[(146, 264, 174, 278)])
+    pc.draw_wall_segment((198, 276, 208, 364))
+
+    # SE Reed-Dam Reservoir (56px breakable gap x=396..424 -> 792..848px sealed by 4x 301 + open west flank 340,294..334)
+    pc.draw_tiled_floor((346, 274, 492, 356), tile_size=16, variant="alt")
+    pc.draw_wall_segment((342, 266, 496, 276), door_gaps=[(396, 264, 424, 278)])
+    pc.draw_wall_segment((342, 276, 352, 364), door_gaps=[(340, 294, 354, 334)])
+
+    clear_checkpoints = [
+        {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},
+        {"label": "west-apron-s", "x": 116, "y": 620, "radius": 18},
+        # North CQB Squad Staging
+        {"label": "commander-1", "x": 266, "y": 112, "radius": 18},
+        {"label": "commander-2", "x": 266, "y": 152, "radius": 18},
+        {"label": "commander-3", "x": 266, "y": 192, "radius": 18},
+        {"label": "commander-4", "x": 306, "y": 112, "radius": 18},
+        {"label": "soldier-1", "x": 306, "y": 152, "radius": 18},
+        {"label": "soldier-2", "x": 306, "y": 192, "radius": 18},
+        {"label": "soldier-3", "x": 346, "y": 112, "radius": 18},
+        {"label": "soldier-4", "x": 346, "y": 152, "radius": 18},
+        {"label": "soldier-5", "x": 346, "y": 192, "radius": 18},
+        {"label": "soldier-6", "x": 346, "y": 232, "radius": 18},
+        {"label": "tracker-1", "x": 456, "y": 116, "radius": 18},
+        {"label": "tracker-2", "x": 456, "y": 156, "radius": 18},
+        {"label": "chemical-1", "x": 496, "y": 116, "radius": 18},
+        {"label": "chemical-2", "x": 496, "y": 156, "radius": 18},
+        # Warren, Terminals & Vaults
+        {"label": "terminal-north", "x": 850, "y": 150, "radius": 18},
+        {"label": "support-w", "x": 280, "y": 460, "radius": 18},
+        {"label": "support-e", "x": 760, "y": 430, "radius": 18},
+        {"label": "armory-vault", "x": 320, "y": 640, "radius": 18},
+        {"label": "se-dam-breach", "x": 820, "y": 540, "radius": 18},
+        {"label": "terminal-south", "x": 860, "y": 640, "radius": 18},
     ]
-    return Image.frombytes('RGB', (1024, 768), b''.join(lut[b] for b in noise_bytes))
+
+    zones = [
+        {"id": "north-cqb", "kind": "staging", "rect": [208, 48, 988, 292]},
+        {"id": "reed-atrium", "kind": "atrium", "rect": [208, 316, 988, 532]},
+        {"id": "sw-armory", "kind": "vault", "rect": [216, 548, 396, 712]},
+        {"id": "se-dam", "kind": "objective", "rect": [704, 552, 984, 712]},
+    ]
+
+    pe.export_terrain(
+        out_dir=out_dir,
+        terrain_id=TERRAIN_ID,
+        display_name=DISPLAY_NAME,
+        biome_key="toxic-marsh",
+        archetype_id=ARCHETYPE_ID,
+        loop_id=LOOP_ID,
+        flow_id=FLOW_ID,
+        seed=SEED,
+        canvas=pc,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        notes="Vex-Mire M2 v2: North CQB -> Organic Reed Warren -> SW Locked Sluice Armory & SE 301 Breakable Dam.",
+    )
 
 
-root = Path(__file__).resolve().parents[1]
-atlas = json.loads((root / 'docs/design/world-map-atlas/geometry.json').read_text(encoding='utf-8'))
-plan = next(o for w in atlas['worlds'] for o in w['options'] if o.get('id') == OPTION_ID)
-
-out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'assets/custom' / TERRAIN_ID
-out.mkdir(parents=True, exist_ok=True)
-
-mask = Image.new('1', (1024, 768), 1)
-md = ImageDraw.Draw(mask)
-for a, b in plan['edges']:
-    md.line([tuple(plan['points'][a]), tuple(plan['points'][b])], fill=0, width=144)
-for x, y in plan['points']:
-    md.ellipse((x - 88, y - 88, x + 88, y + 88), fill=0)
-md.rectangle((0, 0, 1023, 31), fill=1)
-
-mpx = mask.load()
-solid_l = mask.convert('L')
-interior_3 = solid_l.filter(ImageFilter.MinFilter(7))
-interior_7 = solid_l.filter(ImageFilter.MinFilter(15))
-i3px = interior_3.load()
-i7px = interior_7.load()
-
-rng = random.Random(SEED)
-noise_solid = rng.randbytes(1024 * 768)
-noise_pass = rng.randbytes(1024 * 768)
-
-# Murky bio-mire/sluice stone vs bright boardwalks/causeways
-solid_layer = Image.composite(
-    noisy_layer((34, 54, 46), noise_solid),
-    noisy_layer((52, 78, 65), noise_solid),
-    interior_7,
-)
-solid_layer = Image.composite(
-    solid_layer,
-    noisy_layer((90, 114, 92), noise_solid),
-    interior_3,
-)
-passable_layer = noisy_layer((156, 176, 126), noise_pass)
-
-pd = ImageDraw.Draw(passable_layer)
-for y in range(44, 740, 28):
-    for x in range((y // 28 % 2) * 24 + 16, 960, 48):
-        x2 = x + 42
-        y2 = y + 22
-        if not mpx[x, y] and not mpx[x2, y] and not mpx[x, y2] and not mpx[x2, y2]:
-            pd.rectangle((x, y, x2, y2), outline=(140, 160, 112), width=1)
-            pd.line((x + 2, y + 2, x2 - 2, y + 2), fill=(168, 188, 138), width=1)
-
-for x, y in plan['points']:
-    pd.ellipse((x - 65, y - 65, x + 65, y + 65), outline=(176, 196, 146), width=2)
-    pd.line((x - 38, y, x + 38, y), fill=(136, 156, 108), width=2)
-
-sd = ImageDraw.Draw(solid_layer)
-for _ in range(260):
-    wx = rng.randrange(20, 960)
-    wy = rng.randrange(44, 748)
-    wlen = rng.randrange(16, 36)
-    if i7px[wx, wy] and i7px[min(wx + wlen, 1023), wy]:
-        sd.line((wx, wy, wx + wlen, wy), fill=rng.choice([(44, 72, 58), (58, 92, 70)]), width=2)
-
-for y in range(48, 732, 34):
-    for x in range((y // 34 % 2) * 26 + 14, 968, 54):
-        x2 = x + 38
-        y2 = y + 22
-        if i7px[x, y] and i7px[x2, y] and i7px[x, y2] and i7px[x2, y2] and i7px[x + 19, y + 11]:
-            if rng.random() < 0.34:
-                sd.rectangle((x, y, x2, y2), fill=(42, 66, 56), outline=(64, 94, 76), width=2)
-                sd.line((x + 4, y + 3, x2 - 4, y + 3), fill=(76, 108, 86), width=1)
-
-for _ in range(95):
-    rx = rng.randrange(24, 1000)
-    ry = rng.randrange(48, 748)
-    if i7px[rx, ry] and i7px[rx, max(32, ry - 10)]:
-        sd.line((rx, ry, rx - 3, ry - 9), fill=(62, 96, 68), width=2)
-        sd.line((rx + 3, ry, rx + 5, ry - 8), fill=(52, 84, 62), width=2)
-
-im = Image.composite(solid_layer, passable_layer, mask)
-ImageDraw.Draw(im).rectangle((0, 0, 1023, 31), fill=(22, 36, 30))
-
-im.save(out / 'terrain.png')
-solid_l.save(out / 'collision.png')
-bits = mask.tobytes().translate(BIT_REV)
-
-geometry = {
-    'id': TERRAIN_ID,
-    'width': 1024,
-    'height': 768,
-    'source': f'docs/design/world-map-atlas/geometry.json#{OPTION_ID}',
-    'selectedOption': OPTION_ID,
-    'points': plan['points'],
-    'edges': plan['edges'],
-    'corridorWidth': plan.get('corridorWidth', 144),
-    'nodePadRadius': plan.get('nodePadRadius', 88),
-    'collisionContract': 'Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope.',
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2) + '\n', encoding='utf-8')
-
-metadata = {
-    'id': TERRAIN_ID,
-    'name': DISPLAY_NAME,
-    'width': 1024,
-    'height': 768,
-    'image': f'assets/custom/{TERRAIN_ID}/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': f'TRI-102 custom authored selected {OPTION_ID} reed fan, deterministic seed {SEED}; no recovered pixels.',
-}
-(out / 'terrain.js').write_text(
-    "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'"
-    + TERRAIN_ID
-    + "':"
-    + json.dumps(metadata, separators=(',', ':'))
-    + '});\n',
-    encoding='utf-8',
-)
-print(f'Built {TERRAIN_ID} terrain and collision.')
+if __name__ == "__main__":
+    default_out = ROOT / "assets" / "custom" / TERRAIN_ID
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else default_out)

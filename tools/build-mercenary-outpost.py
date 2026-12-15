@@ -1,112 +1,100 @@
-"""Author Mercenary planet frontier outpost mission terrain. Pillow build tool; runtime remains dependency-free.
+"""Vanguard (Mercenary) M1 Frontier Canyon Compound (mercenary-outpost) — v2 2.5D Pixel-Art.
 
-Generates assets/custom/mercenary-outpost/ terrain.png, collision.png, geometry.json, terrain.js.
-Palette reference: Dusty frontier soil, rusted metal plating, scrap barricades, yellow hazard trim.
+Archetype: arch-canyon-outpost | Flow: flow-center-siege | Loop: loop-outbreak-purge
+Deploy inside Fortified Center Mercenary Compound armed with a Mountable Plasma Cannon & Auto-Turret
+(energized by outpost-comm-alpha), keep West Canyon Apron (72,136) & (92,200) connected for tank & troops drops,
+and purge 4 frontier canyon nests + secure alpha & outpost-vault-beta.
 """
 from pathlib import Path
-import random, json, base64
-from PIL import Image, ImageDraw
+import sys
 
-root = Path(__file__).resolve().parents[1]
-out = root / 'assets/custom/mercenary-outpost'
-out.mkdir(parents=True, exist_ok=True)
-rng = random.Random(70707)
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
-# 512x384 authoring canvas, scaled 2x to 1024x768
-im = Image.new('RGB', (512, 384), (36, 30, 24))
-d = ImageDraw.Draw(im)
+import pixel_terrain_engine as pe
 
-# Floor textures: frontier dirt/rust metal noise, dark steel, sand accents
-frontier_colors = [(32, 26, 20), (44, 36, 28), (54, 44, 34), (28, 22, 18), (62, 48, 36)]
-for _ in range(22000):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    d.line((x, y, x + rng.choice([0, 1, 2]), y), fill=rng.choice(frontier_colors))
+TERRAIN_ID = "mercenary-outpost"
+DISPLAY_NAME = "Vanguard Canyon Redoubt"
+ARCHETYPE_ID = "arch-canyon-outpost"
+LOOP_ID = "loop-outbreak-purge"
+FLOW_ID = "flow-center-siege"
+SEED = 35011
 
-# Orange/rust hazard lines and copper metal trim (in 512x384 space)
-hazard_colors = [(200, 100, 20), (220, 130, 30), (240, 160, 40), (180, 80, 20)]
-for _ in range(2500):
-    x, y = rng.randrange(512), rng.randrange(16, 384)
-    if (140 <= x <= 190 and 100 <= y <= 280) or (300 <= x <= 330 and 30 <= y <= 350):
-        d.point((x, y), fill=rng.choice(hazard_colors))
 
-# Polygons for obstacle structures and scrap metal barricades (in 1024x768 space)
-polygons = [
-    # Top border wall
-    [(0, 0), (1024, 0), (1024, 50), (0, 50)],
-    # Bottom border wall
-    [(0, 725), (1024, 725), (1024, 768), (0, 768)],
-    # West outer scrap barricades (North & South of staging)
-    [(0, 50), (60, 50), (60, 250), (0, 250)],
-    [(0, 530), (60, 530), (60, 725), (0, 725)],
-    # North Outpost Bunker
-    [(260, 100), (360, 100), (360, 170), (260, 170)],
-    # South Outpost Bunker
-    [(260, 500), (360, 500), (360, 570), (260, 570)],
-    # Central Watchtower / Command Post (Island block)
-    [(480, 280), (620, 280), (620, 480), (480, 480)],
-    # Northeast Storage Depot
-    [(780, 230), (880, 230), (880, 310), (780, 310)],
-    # Southeast Fuel Vault
-    [(780, 430), (880, 430), (880, 510), (780, 510)]
-]
+def build(out_dir: Path):
+    pc = pe.PixelCanvas("mercenary", seed=SEED)
+    pc.draw_wall_segment((0, 0, 511, 20))
+    pc.draw_wall_segment((0, 368, 511, 383))
+    pc.draw_wall_segment((0, 20, 12, 368))
+    pc.draw_wall_segment((500, 20, 511, 368))
 
-mask = Image.new('1', (1024, 768), 0)
-md = ImageDraw.Draw(mask)
-for points in polygons:
-    md.polygon(points, fill=1)
-    p = [(x // 2, y // 2) for x, y in points]
-    d.polygon(p, fill=(48, 40, 32))
-    
-    # Layered steel plate & rust metal shading
-    cx = sum(x for x, y in p) / len(p)
-    cy = sum(y for x, y in p) / len(p)
-    for scale, color in [(0.92, (38, 32, 26)), (0.78, (58, 48, 38)), (0.60, (78, 64, 50))]:
-        d.polygon([(int(cx + (x - cx) * scale), int(cy + (y - cy) * scale)) for x, y in p], fill=color)
+    # Rocky Frontier Canyon Ridge Masses (leaving (72, 136) & (92, 200) NW Drop Apron completely open)
+    pc.draw_cliff_mass([(108, 26), (176, 24), (184, 74), (112, 78)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(336, 26), (412, 24), (416, 72), (340, 76)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(108, 304), (186, 300), (192, 356), (112, 360)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(336, 304), (414, 300), (416, 356), (340, 360)], face_h=14, add_vines=False)
+    pc.draw_boulder_cluster(468, 192, count=3, solid=False)
 
-# Texture noise on obstacles
-small_mask = mask.resize((512, 384), Image.Resampling.NEAREST)
-for _ in range(3500):
-    x, y = rng.randrange(512), rng.randrange(384)
-    if small_mask.getpixel((x, y)):
-        d.line((x, y, x + rng.randrange(1, 4), y), fill=rng.choice([(34, 28, 22), (54, 44, 34), (74, 60, 46), (94, 76, 58)]))
+    # Central Fortified Mercenary Compound (x=184..332, y=120..264 -> 368..664, 240..528)
+    pc.draw_tiled_floor((184, 120, 332, 264), tile_size=16, variant="concrete")
+    pc.draw_turret_pad(512, 330)
+    pc.draw_conduit_line([(72, 194), (256, 194), (256, 165)], glowing=True)
 
-# HUD top strip
-d.rectangle((0, 0, 511, 15), fill=(24, 20, 16))
+    # Compound Perimeter Walls with 4 Cardinal Canyon Entrances (unlocked doors on West & East)
+    pc.draw_wall_segment((180, 116, 336, 126), door_gaps=[(236, 114, 280, 128)])
+    pc.draw_wall_segment((180, 258, 336, 268), door_gaps=[(236, 256, 280, 270)])
+    pc.draw_wall_segment((180, 126, 190, 258), door_gaps=[(178, 174, 192, 214)])
+    pc.draw_wall_segment((326, 126, 336, 258), door_gaps=[(324, 174, 338, 214)])
 
-im = im.resize((1024, 768), Image.Resampling.NEAREST)
-collision_mask = mask.resize((1024, 768), Image.Resampling.NEAREST)
+    # NW Helipad for Tank / Carrier Drops
+    pc.draw_helipad(44, 84, r=22)
 
-im.save(out / 'terrain.png')
-collision_mask.convert('L').save(out / 'collision.png')
+    clear_checkpoints = [
+        {"label": "nw-tank-drop", "x": 72, "y": 136, "radius": 18},
+        {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},
+        # Center Compound Deployment (flow-center-siege)
+        {"label": "commander-1", "x": 456, "y": 360, "radius": 18},
+        {"label": "commander-2", "x": 456, "y": 400, "radius": 18},
+        {"label": "commander-3", "x": 496, "y": 360, "radius": 18},
+        {"label": "commander-4", "x": 496, "y": 400, "radius": 18},
+        {"label": "soldier-1", "x": 536, "y": 360, "radius": 18},
+        {"label": "soldier-2", "x": 536, "y": 400, "radius": 18},
+        {"label": "soldier-3", "x": 576, "y": 360, "radius": 18},
+        {"label": "soldier-4", "x": 576, "y": 400, "radius": 18},
+        {"label": "soldier-5", "x": 516, "y": 292, "radius": 18},
+        {"label": "soldier-6", "x": 516, "y": 468, "radius": 18},
+        # Canyon Sectors, Support & Terminals
+        {"label": "west-approach", "x": 240, "y": 388, "radius": 18},
+        {"label": "east-approach", "x": 780, "y": 388, "radius": 18},
+        {"label": "terminal-alpha", "x": 144, "y": 388, "radius": 18},
+        {"label": "terminal-beta", "x": 864, "y": 560, "radius": 18},
+        {"label": "support-troops", "x": 160, "y": 540, "radius": 18},
+        {"label": "support-tank", "x": 512, "y": 640, "radius": 18},
+    ]
 
-bits = bytearray(1024 * 768 // 8)
-for y in range(768):
-    for x in range(1024):
-        if collision_mask.getpixel((x, y)):
-            n = y * 1024 + x
-            bits[n >> 3] |= 1 << (n & 7)
+    zones = [
+        {"id": "center-compound", "kind": "staging", "rect": [368, 240, 664, 528]},
+        {"id": "west-canyon", "kind": "canyon", "rect": [36, 56, 356, 712]},
+        {"id": "east-canyon", "kind": "objective", "rect": [676, 56, 988, 712]},
+    ]
 
-geometry = {
-    'width': 1024,
-    'height': 768,
-    'polygons': polygons,
-    'staging': [120, 390],
-    'terminals': [[845, 190], [845, 580]],
-    'nests': [[450, 160], [720, 180], [450, 600], [720, 580]]
-}
-(out / 'geometry.json').write_text(json.dumps(geometry, indent=2), encoding='utf8')
+    pe.export_terrain(
+        out_dir=out_dir,
+        terrain_id=TERRAIN_ID,
+        display_name=DISPLAY_NAME,
+        biome_key="mercenary",
+        archetype_id=ARCHETYPE_ID,
+        loop_id=LOOP_ID,
+        flow_id=FLOW_ID,
+        seed=SEED,
+        canvas=pc,
+        zones=zones,
+        clear_checkpoints=clear_checkpoints,
+        notes="Vanguard M1 v2: Center-Siege Frontier Canyon Compound with Cannon + Power Turret + West/East canyon wings.",
+    )
 
-metadata = {
-    'id': 'mercenary-outpost',
-    'name': 'Mercenary Outpost',
-    'width': 1024,
-    'height': 768,
-    'image': 'assets/custom/mercenary-outpost/terrain.png',
-    'mask': base64.b64encode(bits).decode(),
-    'provenance': 'Authored deterministic mercenary frontier outpost terrain, seed 70707, no recovered pixels.'
-}
 
-js_content = "'use strict';\nwindow.TriumphTerrains=Object.freeze({...window.TriumphTerrains,'mercenary-outpost':" + json.dumps(metadata, separators=(',', ':')) + "});\n"
-(out / 'terrain.js').write_text(js_content, encoding='utf8')
-
-print('Authored Mercenary Outpost terrain, collision and JS payload.')
+if __name__ == "__main__":
+    default_out = ROOT / "assets" / "custom" / TERRAIN_ID
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else default_out)

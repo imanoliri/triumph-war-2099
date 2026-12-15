@@ -1,200 +1,192 @@
 {
+  "schemaVersion": 2,
+  "id": "industrial-assembly",
+  "name": "Ferrum Assembly Foundry",
+  "biome": "industrial",
+  "archetypeId": "arch-compound-breach",
+  "loopId": "loop-outbreak-purge",
+  "flowId": "flow-south-north",
   "width": 1024,
   "height": 768,
-  "polygons": [
-    [
-      [
-        0,
-        0
-      ],
-      [
-        1024,
-        0
-      ],
-      [
-        1024,
-        50
-      ],
-      [
-        0,
-        50
+  "seed": 34011,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "west-gantry",
+      "kind": "staging",
+      "rect": [
+        36,
+        56,
+        200,
+        716
       ]
-    ],
-    [
-      [
-        0,
-        725
-      ],
-      [
-        1024,
-        725
-      ],
-      [
-        1024,
-        768
-      ],
-      [
-        0,
-        768
+    },
+    {
+      "id": "south-apron",
+      "kind": "staging",
+      "rect": [
+        208,
+        532,
+        988,
+        716
       ]
-    ],
-    [
-      [
-        0,
-        50
-      ],
-      [
-        60,
-        50
-      ],
-      [
-        60,
-        250
-      ],
-      [
-        0,
-        250
+    },
+    {
+      "id": "mid-conveyors",
+      "kind": "hub",
+      "rect": [
+        208,
+        280,
+        988,
+        508
       ]
-    ],
-    [
-      [
-        0,
-        530
-      ],
-      [
-        60,
-        530
-      ],
-      [
-        60,
-        725
-      ],
-      [
-        0,
-        725
+    },
+    {
+      "id": "north-vault",
+      "kind": "objective",
+      "rect": [
+        208,
+        56,
+        988,
+        252
       ]
-    ],
-    [
-      [
-        180,
-        100
-      ],
-      [
-        380,
-        100
-      ],
-      [
-        380,
-        170
-      ],
-      [
-        180,
-        170
-      ]
-    ],
-    [
-      [
-        180,
-        520
-      ],
-      [
-        380,
-        520
-      ],
-      [
-        380,
-        590
-      ],
-      [
-        180,
-        590
-      ]
-    ],
-    [
-      [
-        500,
-        300
-      ],
-      [
-        660,
-        300
-      ],
-      [
-        660,
-        470
-      ],
-      [
-        500,
-        470
-      ]
-    ],
-    [
-      [
-        760,
-        110
-      ],
-      [
-        860,
-        110
-      ],
-      [
-        860,
-        270
-      ],
-      [
-        760,
-        270
-      ]
-    ],
-    [
-      [
-        760,
-        490
-      ],
-      [
-        860,
-        490
-      ],
-      [
-        860,
-        650
-      ],
-      [
-        760,
-        650
-      ]
-    ]
+    }
   ],
-  "staging": [
-    120,
-    390
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-tank-drop",
+      "x": 72,
+      "y": 136,
+      "radius": 18
+    },
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "west-gantry-s",
+      "x": 120,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 380,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 380,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 380,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 420,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 420,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 420,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 460,
+      "y": 584,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 460,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 460,
+      "y": 664,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 500,
+      "y": 624,
+      "radius": 18
+    },
+    {
+      "label": "south-center-arch",
+      "x": 512,
+      "y": 516,
+      "radius": 18
+    },
+    {
+      "label": "mid-center",
+      "x": 512,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "north-door-w",
+      "x": 322,
+      "y": 262,
+      "radius": 18
+    },
+    {
+      "label": "north-door-e",
+      "x": 702,
+      "y": 262,
+      "radius": 18
+    },
+    {
+      "label": "terminal-alpha",
+      "x": 280,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "terminal-beta",
+      "x": 870,
+      "y": 148,
+      "radius": 18
+    },
+    {
+      "label": "support-troops",
+      "x": 240,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "support-tank",
+      "x": 660,
+      "y": 630,
+      "radius": 18
+    },
+    {
+      "label": "east-breach-mouth",
+      "x": 824,
+      "y": 516,
+      "radius": 18
+    }
   ],
-  "terminals": [
-    [
-      845,
-      190
-    ],
-    [
-      845,
-      580
-    ]
-  ],
-  "nests": [
-    [
-      450,
-      160
-    ],
-    [
-      720,
-      180
-    ],
-    [
-      450,
-      600
-    ],
-    [
-      720,
-      580
-    ]
-  ]
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Ferrum M1 v2: South->North Assembly Foundry with East 301 drum breach, plasma turret, & twin conveyor bays."
 }

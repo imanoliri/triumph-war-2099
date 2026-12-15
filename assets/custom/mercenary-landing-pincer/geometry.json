@@ -1,74 +1,214 @@
 {
+  "schemaVersion": 2,
   "id": "mercenary-landing-pincer",
+  "name": "Armored Runway Piers",
+  "biome": "mercenary",
+  "archetypeId": "arch-pier-grid",
+  "loopId": "loop-two-stage-boss-siege",
+  "flowId": "flow-east-west-counter",
   "width": 1024,
   "height": 768,
-  "source": "docs/design/world-map-atlas/geometry.json#mercenary-frontier-c",
-  "selectedOption": "mercenary-frontier-c",
-  "points": [
-    [
-      150,
-      390
-    ],
-    [
-      380,
-      390
-    ],
-    [
-      380,
-      150
-    ],
-    [
-      750,
-      150
-    ],
-    [
-      870,
-      390
-    ],
-    [
-      680,
-      620
-    ],
-    [
-      340,
-      620
-    ]
+  "seed": 35033,
+  "hudExclusionHeight": 32,
+  "zones": [
+    {
+      "id": "east-landing",
+      "kind": "staging",
+      "rect": [
+        760,
+        60,
+        988,
+        716
+      ]
+    },
+    {
+      "id": "north-pier",
+      "kind": "pier",
+      "rect": [
+        316,
+        68,
+        760,
+        216
+      ]
+    },
+    {
+      "id": "mid-pier",
+      "kind": "pier",
+      "rect": [
+        316,
+        320,
+        760,
+        448
+      ]
+    },
+    {
+      "id": "south-pier",
+      "kind": "pier",
+      "rect": [
+        316,
+        556,
+        760,
+        708
+      ]
+    },
+    {
+      "id": "west-spire",
+      "kind": "boss",
+      "rect": [
+        40,
+        60,
+        316,
+        716
+      ]
+    }
   ],
-  "edges": [
-    [
-      0,
-      1
-    ],
-    [
-      1,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      6
-    ],
-    [
-      6,
-      1
-    ],
-    [
-      1,
-      4
-    ]
+  "breaches": [],
+  "clearCheckpoints": [
+    {
+      "label": "nw-carrier-drop",
+      "x": 92,
+      "y": 200,
+      "radius": 18
+    },
+    {
+      "label": "commander-1",
+      "x": 816,
+      "y": 330,
+      "radius": 18
+    },
+    {
+      "label": "commander-2",
+      "x": 816,
+      "y": 370,
+      "radius": 18
+    },
+    {
+      "label": "commander-3",
+      "x": 816,
+      "y": 410,
+      "radius": 18
+    },
+    {
+      "label": "commander-4",
+      "x": 816,
+      "y": 450,
+      "radius": 18
+    },
+    {
+      "label": "soldier-1",
+      "x": 856,
+      "y": 310,
+      "radius": 18
+    },
+    {
+      "label": "soldier-2",
+      "x": 856,
+      "y": 350,
+      "radius": 18
+    },
+    {
+      "label": "soldier-3",
+      "x": 856,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "soldier-4",
+      "x": 856,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "soldier-5",
+      "x": 856,
+      "y": 470,
+      "radius": 18
+    },
+    {
+      "label": "soldier-6",
+      "x": 896,
+      "y": 350,
+      "radius": 18
+    },
+    {
+      "label": "wspec-1",
+      "x": 896,
+      "y": 390,
+      "radius": 18
+    },
+    {
+      "label": "wspec-2",
+      "x": 896,
+      "y": 430,
+      "radius": 18
+    },
+    {
+      "label": "bhunter-1",
+      "x": 936,
+      "y": 360,
+      "radius": 18
+    },
+    {
+      "label": "bhunter-2",
+      "x": 936,
+      "y": 400,
+      "radius": 18
+    },
+    {
+      "label": "north-pier-m",
+      "x": 512,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "mid-pier-m",
+      "x": 512,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "south-pier-m",
+      "x": 512,
+      "y": 632,
+      "radius": 18
+    },
+    {
+      "label": "boss-spire",
+      "x": 220,
+      "y": 384,
+      "radius": 18
+    },
+    {
+      "label": "west-nest-n",
+      "x": 160,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "west-nest-s",
+      "x": 160,
+      "y": 632,
+      "radius": 18
+    },
+    {
+      "label": "pad-se",
+      "x": 816,
+      "y": 632,
+      "radius": 18
+    },
+    {
+      "label": "support-e-n",
+      "x": 816,
+      "y": 144,
+      "radius": 18
+    },
+    {
+      "label": "support-e-s",
+      "x": 740,
+      "y": 632,
+      "radius": 18
+    }
   ],
-  "corridorWidth": 144,
-  "nodePadRadius": 88,
-  "collisionContract": "Selected corridor union, 32px HUD solid; center movement plus 17px static visual envelope."
+  "collisionContract": "1024x768 binary mask (0 clear, 255 blocked), y < 32 HUD solid, >=18px clear disk on every clearCheckpoints entry.",
+  "notes": "Vanguard M3 v2: East->West Armored Runway Piers converging on Dune Dreadnought West Spire + Telepad Pincers."
 }

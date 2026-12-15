@@ -1271,6 +1271,7 @@
         "elem-plasma-cannon",
         "elem-telepad",
         "elem-alarm-reversal",
+        "elem-door-locked",
         "elem-barrel-canister",
         "elem-tactical-pickups"
       ],
@@ -1315,6 +1316,7 @@
       "loopId": "loop-split-front-assault",
       "interactiveElements": [
         "elem-breakable-wall",
+        "elem-breach-chain",
         "elem-door-locked",
         "elem-barrel-drum",
         "elem-tactical-pickups"
@@ -1382,6 +1384,7 @@
       "loopId": "loop-split-front-assault",
       "interactiveElements": [
         "elem-breakable-wall",
+        "elem-breach-chain",
         "elem-door-locked",
         "elem-barrel-drum",
         "elem-tactical-pickups"

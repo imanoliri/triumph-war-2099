@@ -8,6 +8,9 @@ function setup() {
 }
 
 const b = setup(), w = b.window, id = 'custom-industrial-assembly-plant';
+const geometry = JSON.parse(fs.readFileSync('assets/custom/industrial-assembly/geometry.json', 'utf8'));
+assert.equal(geometry.schemaVersion, 2);
+assert.equal(geometry.flowId, 'flow-south-north');
 let f, s;
 
 function fresh(d = 'normal') {
@@ -93,6 +96,22 @@ s.customWaves.emitted = s.customWaves.arrivals.length;
 s.customWaves.index = s.customWaves.arrivals.length;
 run();
 assert.equal(s.mode, 'victory', 'Victory awarded on terminal activation, nest destruction, and clearing all enemies');
+
+// 4b. Breakable East ladder 301 wall + chained drum breach check
+fresh();
+for (const px of [800, 811, 825, 839, 850]) {
+  assert(f.blocked(px, 516, true), `Industrial M1 East bulkhead sealed pre-blast at x=${px}`);
+}
+const breachDrum = s.props.find(p => !p.wall && p.object === 71 && Math.hypot(p.x - 828, p.y - 554) < 16);
+assert(breachDrum, 'Industrial M1 breach drum present near (828, 554)');
+run();
+for (let i = 0; i < 4; i++) {
+  s.bullets.push({ x: breachDrum.x, y: breachDrum.y, dx: 0, dy: 0, speed: 0, life: 1, team: 'human', damage: 1, owner: 1 });
+  f.update(0.02);
+}
+assert(breachDrum.destroyed, 'Industrial M1 breach drum destroyed');
+assert(s.props.filter(p => p.wall && p.object === 301).every(p => p.destroyed), 'Industrial M1 all 4 wall 301 chained open');
+assert(!f.blocked(825, 516, true), 'Industrial M1 East bulkhead passable post-blast');
 
 console.log('Passed Industrial Assembly Plant objective, profile, route, specialist integration and victory checks.');
 

@@ -13,6 +13,9 @@ const ROOT = path.resolve(__dirname, '..');
 process.chdir(ROOT);
 
 const WAVE3_TERRAINS = [
+  { id: 'industrial-assembly', optionId: null, builder: 'tools/build-industrial-assembly.py' },
+  { id: 'mercenary-outpost', optionId: null, builder: 'tools/build-mercenary-outpost.py' },
+  { id: 'toxic-marsh', optionId: null, builder: 'tools/build-toxic-marsh.py' },
   { id: 'toxic-marsh-reed-fan', optionId: 'toxic-marsh-b', builder: 'tools/build-toxic-marsh-reed-fan.py' },
   { id: 'toxic-marsh-sluice-diamonds', optionId: 'toxic-marsh-c', builder: 'tools/build-toxic-marsh-sluice-diamonds.py' },
   { id: 'airless-moon-crater-spokes', optionId: 'airless-moon-a', builder: 'tools/build-airless-moon-crater-spokes.py' },
@@ -170,42 +173,55 @@ for (const entry of WAVE3_TERRAINS) {
   }
 
   const geom = JSON.parse(fs.readFileSync(path.join(dir, 'geometry.json'), 'utf8'));
-  const plan = atlasById.get(entry.optionId);
-  assert.ok(plan, `Atlas option ${entry.optionId} missing from docs/design/world-map-atlas/geometry.json`);
   assert.equal(geom.id, entry.id, `${entry.id}: geometry.json id mismatch`);
   assert.equal(geom.width, 1024, `${entry.id}: geometry.json width !== 1024`);
   assert.equal(geom.height, 768, `${entry.id}: geometry.json height !== 768`);
-  assert.equal(geom.corridorWidth, 144, `${entry.id}: corridorWidth !== 144`);
-  assert.equal(geom.nodePadRadius, 88, `${entry.id}: nodePadRadius !== 88`);
-  assert.deepEqual(geom.points, plan.points, `${entry.id}: points disagree with atlas`);
-  assert.deepEqual(geom.edges, plan.edges, `${entry.id}: edges disagree with atlas`);
 
-  // Every node must be passable with >= 18px body clearance.
-  for (const [idx, [x, y]] of geom.points.entries()) {
-    assert.equal(maskBit(mask, x, y), 0, `${entry.id}: node ${idx} (${x}, ${y}) is blocked`);
-    assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} node ${idx}`);
-  }
-
-  // Every corridor centerline between [a, b] must be continuous and clear in collision.png & mask.
-  for (const [edgeIdx, [a, b]] of geom.edges.entries()) {
-    const [x1, y1] = geom.points[a];
-    const [x2, y2] = geom.points[b];
-    const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1) * 2;
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const x = Math.round(x1 + (x2 - x1) * t);
-      const y = Math.round(y1 + (y2 - y1) * t);
-      assert.equal(maskBit(mask, x, y), 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in mask at (${x}, ${y})`);
-      assert.equal(collisionPixels[y * 1024 + x], 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in collision.png at (${x}, ${y})`);
+  if (geom.schemaVersion === 2) {
+    assert.ok(geom.archetypeId && typeof geom.archetypeId === 'string', `${entry.id}: missing archetypeId`);
+    assert.ok(Array.isArray(geom.zones) && geom.zones.length >= 3, `${entry.id}: expected >= 3 zones`);
+    assert.ok(Array.isArray(geom.clearCheckpoints) && geom.clearCheckpoints.length > 0, `${entry.id}: missing clearCheckpoints`);
+    for (const [idx, cp] of geom.clearCheckpoints.entries()) {
+      const r = cp.radius ?? CLEARANCE_RADIUS;
+      assert.ok(r >= CLEARANCE_RADIUS, `${entry.id}: checkpoint ${cp.label || idx} radius < ${CLEARANCE_RADIUS}`);
+      assert.equal(maskBit(mask, cp.x, cp.y), 0, `${entry.id}: checkpoint ${cp.label || idx} (${cp.x}, ${cp.y}) is blocked`);
+      assertDiskClear(mask, collisionPixels, cp.x, cp.y, r, `${entry.id} checkpoint ${cp.label || idx}`);
     }
-    // Also verify 18px body clearance along corridor sample points every ~16px.
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const bodySamples = Math.max(2, Math.ceil(dist / 16));
-    for (let s = 0; s <= bodySamples; s++) {
-      const t = s / bodySamples;
-      const x = Math.round(x1 + (x2 - x1) * t);
-      const y = Math.round(y1 + (y2 - y1) * t);
-      assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} edge ${edgeIdx}`);
+  } else {
+    const plan = atlasById.get(entry.optionId);
+    assert.ok(plan, `Atlas option ${entry.optionId} missing from docs/design/world-map-atlas/geometry.json`);
+    assert.equal(geom.corridorWidth, 144, `${entry.id}: corridorWidth !== 144`);
+    assert.equal(geom.nodePadRadius, 88, `${entry.id}: nodePadRadius !== 88`);
+    assert.deepEqual(geom.points, plan.points, `${entry.id}: points disagree with atlas`);
+    assert.deepEqual(geom.edges, plan.edges, `${entry.id}: edges disagree with atlas`);
+
+    // Every node must be passable with >= 18px body clearance.
+    for (const [idx, [x, y]] of geom.points.entries()) {
+      assert.equal(maskBit(mask, x, y), 0, `${entry.id}: node ${idx} (${x}, ${y}) is blocked`);
+      assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} node ${idx}`);
+    }
+
+    // Every corridor centerline between [a, b] must be continuous and clear in collision.png & mask.
+    for (const [edgeIdx, [a, b]] of geom.edges.entries()) {
+      const [x1, y1] = geom.points[a];
+      const [x2, y2] = geom.points[b];
+      const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1) * 2;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const x = Math.round(x1 + (x2 - x1) * t);
+        const y = Math.round(y1 + (y2 - y1) * t);
+        assert.equal(maskBit(mask, x, y), 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in mask at (${x}, ${y})`);
+        assert.equal(collisionPixels[y * 1024 + x], 0, `${entry.id}: edge ${edgeIdx} [${a}->${b}] blocked in collision.png at (${x}, ${y})`);
+      }
+      // Also verify 18px body clearance along corridor sample points every ~16px.
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const bodySamples = Math.max(2, Math.ceil(dist / 16));
+      for (let s = 0; s <= bodySamples; s++) {
+        const t = s / bodySamples;
+        const x = Math.round(x1 + (x2 - x1) * t);
+        const y = Math.round(y1 + (y2 - y1) * t);
+        assertDiskClear(mask, collisionPixels, x, y, CLEARANCE_RADIUS, `${entry.id} edge ${edgeIdx}`);
+      }
     }
   }
 
@@ -227,8 +243,9 @@ for (const entry of WAVE3_TERRAINS) {
 
   results.push({
     id: entry.id,
-    nodes: geom.points.length,
-    edges: geom.edges.length,
+    schemaVersion: geom.schemaVersion || 1,
+    nodes: (geom.points || geom.clearCheckpoints || []).length,
+    edges: (geom.edges || geom.zones || []).length,
     clearanceRadius: CLEARANCE_RADIUS,
     maskBytes: mask.length,
     terrainJsSha256: sha256(path.join(dir, 'terrain.js')),

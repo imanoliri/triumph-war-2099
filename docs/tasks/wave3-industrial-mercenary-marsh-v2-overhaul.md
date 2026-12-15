@@ -1,7 +1,7 @@
 # Wave 3 v2 Overhaul: Ferrum (Industrial), Vanguard (Mercenary), Vex-Mire (Toxic Marsh)
 
 - Ticket: TRI-127; state in [local board](../BOARD.md).
-- Branch: not started
+- Branch: `feature/wave3-industrial-mercenary-marsh-v2-overhaul`
 
 ## Goal and user-visible outcome
 
@@ -21,9 +21,9 @@ Complete Wave 3 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Acceptance criteria
 
-- [ ] All 9 Wave 3 terrains build via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, `terrain.js` (`98,304`-byte LSB mask, solid `y < 32` HUD strip, `>=18px` `clearCheckpoints`), pass visual `terrain.png` inspection, and pass `check-wave2-terrains.cjs` + `check-wave3-terrains.cjs` with SHA256 reproducibility.
-- [ ] All 9 Wave 3 missions in `src/custom-missions.js` wire distinct non-linear flows, dynamic v2 mechanics (`powerTurrets`, `bridges`, `laserGates`, locked/unlocked `doors`, overlapped `301` walls + barrels, `floorHazards`, `telepads`, `cannons`, `flowers`, `alarmReversal`), pre-gate `support`, and connected `(92, 200)` NW carrier landings, synced with `docs/design/level-design-catalogue/`.
-- [ ] `tools/check-industrial-assembly.cjs`, `tools/check-mercenary-outpost.cjs`, `tools/check-toxic-marsh-mission.cjs`, `tools/check-wave2-terrains.cjs`, `tools/check-wave3-terrains.cjs`, `tools/check-wave2-campaign.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-rendering.cjs`, `docs/design/level-design-catalogue/check.cjs`, and full `node tools/dev.cjs test` pass.
+- [x] All 9 Wave 3 terrains build via `tools/pixel_terrain_engine.py` (`schemaVersion: 2`), export deterministic `terrain.png`, `collision.png`, `geometry.json`, `terrain.js` (`98,304`-byte LSB mask, solid `y < 32` HUD strip, `>=18px` `clearCheckpoints`), pass visual `terrain.png` inspection, and pass `check-wave2-terrains.cjs` + `check-wave3-terrains.cjs` with SHA256 reproducibility.
+- [x] All 9 Wave 3 missions in `src/custom-missions.js` wire distinct non-linear flows, dynamic v2 mechanics (`powerTurrets`, `bridges`, `laserGates`, locked/unlocked `doors`, overlapped `301` walls + barrels, `floorHazards`, `telepads`, `cannons`, `flowers`, `alarmReversal`), pre-gate `support`, and connected `(92, 200)` NW carrier landings, synced with `docs/design/level-design-catalogue/`.
+- [x] `tools/check-industrial-assembly.cjs`, `tools/check-mercenary-outpost.cjs`, `tools/check-toxic-marsh-mission.cjs`, `tools/check-wave2-terrains.cjs`, `tools/check-wave3-terrains.cjs`, `tools/check-wave2-campaign.cjs`, `tools/check-wave3-campaign.cjs`, `tools/check-custom-support.cjs`, `tools/check-rendering.cjs`, `docs/design/level-design-catalogue/check.cjs`, and full `node tools/dev.cjs test` pass.
 
 ## Scope and decisions
 
@@ -52,3 +52,4 @@ Complete Wave 3 of the 14-planet v2 2.5D pixel-art and non-linear tactical overh
 
 ## Sessions
 
+- [2026-12-15 / 004](../journal/2026-12-15-004-wave3-industrial-mercenary-marsh-v2-overhaul.md)
