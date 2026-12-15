@@ -2173,10 +2173,17 @@
       "id": "TRI-128",
       "title": "Wave 4 v2 overhaul (Moon, Floating Habitats, Abandoned)",
       "task": "docs/tasks/wave4-moon-floating-abandoned-v2-overhaul.md",
-      "status": "Ready",
-      "reason": "Director approved Wave 4 v2 overhaul scope and acceptance",
+      "status": "Done",
+      "reason": "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 005 journal",
       "questions": [],
-      "approval": "Director approved Wave 4 v2 overhaul scope and acceptance"
+      "approval": "Director approved Wave 4 v2 overhaul scope and acceptance",
+      "branch": "feature/wave4-moon-floating-abandoned-v2-overhaul",
+      "completion": {
+        "evidence": "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 005 journal",
+        "reviewer": "fidelity-auditor",
+        "reviewedImplementationCommit": "f02e2220f15de2abc23de48e9a74ec20afbc2484",
+        "squashCommit": "b2b5b5e5dd9d15854a81cb2b05330bf58e423442"
+      }
     }
   ],
   "events": [
@@ -8441,6 +8448,36 @@
       "details": [
         "Ready",
         "Director approved Wave 4 v2 overhaul scope and acceptance"
+      ]
+    },
+    {
+      "at": "2026-12-15T12:58:24.941Z",
+      "command": "dispatch",
+      "ticket": "TRI-128",
+      "details": [
+        "..\\triumph-war-2099-tri-128",
+        "director"
+      ]
+    },
+    {
+      "at": "2026-12-15T13:27:14.990Z",
+      "command": "move",
+      "ticket": "TRI-128",
+      "details": [
+        "Review",
+        "Worker commit f02e222; full suite passed; fidelity-auditor APPROVED"
+      ]
+    },
+    {
+      "at": "2026-12-15T13:27:23.274Z",
+      "command": "move",
+      "ticket": "TRI-128",
+      "details": [
+        "Done",
+        "Fidelity-auditor APPROVED; full suite & VM/PNG checks passed; see 005 journal",
+        "fidelity-auditor",
+        "b2b5b5e5dd9d15854a81cb2b05330bf58e423442",
+        "f02e2220f15de2abc23de48e9a74ec20afbc2484"
       ]
     }
   ]
