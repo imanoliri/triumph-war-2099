@@ -9,8 +9,8 @@
   ],
   "coordinateConvention": "1024x768 top-left origin; recovered actor hotspots; row-major LSB-first mask",
   "provenance": "Entire terrain authored in Pillow; no recovered or generated raster input. Runtime actors remain credited to Anthony Lopes / DarkSun Games.",
-  "collisionSHA256": "3f482dae11d581f1e8445646c3f738b019afbc90276528208586395834357e4b",
-  "terrainSHA256": "9d7995f1a2aae716f0fd8ace39e9c1617d071d3291a3fec8114adfccf9ba6f78",
-  "maskSHA256": "fd720c5817862bf0fbbb6ae5d8d4f9cc738e3277bce8dee115767c3698eb9a58",
+  "collisionSHA256": "6fce666f4fb2aae098bbc4d2cb03ae277bae91eb112febdb23dc4bfa1a9d702f",
+  "terrainSHA256": "da2f09c23fa81b4dcbd8d17a6089646a5aac632bf72a2306b7d9634a06304582",
+  "maskSHA256": "13eeb8de07f3fa8693fa4c8d2004effcd3a4df9d6e2f0d090481acf4d80fd96c",
   "runtimeContract": "runtime-contract.json"
 }

@@ -44,11 +44,11 @@ def build(out_dir: Path):
 
     # Interior Compound Dividers:
     # - West Gantry divider (open NW/Mid/South)
-    pc.draw_wall_segment((98, 24, 108, 362), door_gaps=[(96, 62, 110, 106), (96, 182, 110, 222), (96, 294, 110, 336)])
+    pc.draw_wall_segment((98, 20, 108, 368), door_gaps=[(96, 62, 110, 106), (96, 182, 110, 222), (96, 294, 110, 336)])
     # - South->Mid bulkhead: Center open arch (232..280) + 56px East breachable gap (398..426 -> 796..852px)
-    pc.draw_wall_segment((104, 254, 496, 264), door_gaps=[(232, 252, 280, 266), (398, 252, 426, 266)])
+    pc.draw_wall_segment((104, 254, 500, 264), door_gaps=[(232, 252, 280, 266), (398, 252, 426, 266)])
     # - Mid->North bulkhead: West unlocked loading door (140..182) + East unlocked loading door (330..372)
-    pc.draw_wall_segment((104, 126, 496, 136), door_gaps=[(140, 124, 182, 138), (330, 124, 372, 138)])
+    pc.draw_wall_segment((104, 126, 500, 136), door_gaps=[(140, 124, 182, 138), (330, 124, 372, 138)])
 
     clear_checkpoints = [
         {"label": "nw-tank-drop", "x": 72, "y": 136, "radius": 18},

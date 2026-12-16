@@ -33,8 +33,8 @@ def build(out_dir: Path):
     pc.draw_grate_bay((88, 294, 152, 346))
     pc.draw_grate_bay((360, 294, 424, 346))
     pc.draw_wall_segment((40, 268, 472, 280), door_gaps=[(86, 266, 114, 282), (222, 266, 290, 282)])
-    pc.draw_wall_segment((40, 280, 50, 366))
-    pc.draw_wall_segment((462, 280, 472, 366))
+    pc.draw_wall_segment((40, 280, 50, 368))
+    pc.draw_wall_segment((462, 280, 472, 368))
     pc.draw_parked_apc(186, 322, solid=False)
 
     # Zone 2 (Middle): Jagged volcanic caldera with glowing lava pits & obsidian trident mesas

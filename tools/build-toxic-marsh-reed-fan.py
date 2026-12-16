@@ -43,18 +43,18 @@ def build(out_dir: Path):
     pc.draw_wall_segment((102, 20, 112, 158), door_gaps=[(100, 74, 114, 118)])
     pc.draw_wall_segment((196, 20, 206, 152), door_gaps=[(194, 58, 208, 102)])
     pc.draw_wall_segment((304, 20, 314, 152), door_gaps=[(302, 58, 316, 102)])
-    pc.draw_wall_segment((102, 146, 496, 156), door_gaps=[(136, 144, 180, 158), (340, 144, 384, 158)])
+    pc.draw_wall_segment((102, 146, 500, 156), door_gaps=[(136, 144, 180, 158), (340, 144, 384, 158)])
 
     # SW Locked Sluice Armory (56px north doorway at x=146..174 -> 292..348px)
     pc.draw_tiled_floor((108, 274, 200, 356), tile_size=16, variant="alt")
     pc.draw_caution_strip((144, 268, 176, 276))
     pc.draw_wall_segment((104, 266, 204, 276), door_gaps=[(146, 264, 174, 278)])
-    pc.draw_wall_segment((198, 276, 208, 364))
+    pc.draw_wall_segment((198, 276, 208, 368))
 
     # SE Reed-Dam Reservoir (56px breakable gap x=396..424 -> 792..848px sealed by 4x 301 + open west flank 340,294..334)
     pc.draw_tiled_floor((346, 274, 492, 356), tile_size=16, variant="alt")
-    pc.draw_wall_segment((342, 266, 496, 276), door_gaps=[(396, 264, 424, 278)])
-    pc.draw_wall_segment((342, 276, 352, 364), door_gaps=[(340, 294, 354, 334)])
+    pc.draw_wall_segment((342, 266, 500, 276), door_gaps=[(396, 264, 424, 278)])
+    pc.draw_wall_segment((342, 276, 352, 368), door_gaps=[(340, 294, 354, 334)])
 
     clear_checkpoints = [
         {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},

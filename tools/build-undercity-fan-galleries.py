@@ -50,7 +50,7 @@ def build(out_dir: Path):
     pc.draw_conduit_line([(64, 304), (256, 304), (256, 192), (340, 192)], glowing=True)
 
     # Interior Ventilation Bulkheads separating East Boss Sanctum (only Center gate gap 332..344, y=170..214)
-    pc.draw_wall_segment((332, 24, 342, 364), door_gaps=[(330, 170, 344, 214)])
+    pc.draw_wall_segment((332, 20, 342, 368), door_gaps=[(330, 170, 344, 214)])
 
     clear_checkpoints = [
         # NW Carrier Drop + West Turbine Intake

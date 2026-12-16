@@ -49,12 +49,12 @@ def build(out_dir: Path):
 
     # SE Locked Tool Armory (x=384..492, y=274..358) with 56px North doorway (x=422..450 -> 844..900px)
     pc.draw_tiled_floor((388, 276, 490, 354), tile_size=16, variant="alt")
-    pc.draw_wall_segment((382, 268, 494, 278), door_gaps=[(422, 266, 450, 280)])
-    pc.draw_wall_segment((382, 278, 392, 360))
+    pc.draw_wall_segment((382, 268, 500, 278), door_gaps=[(422, 266, 450, 280)])
+    pc.draw_wall_segment((382, 278, 392, 368))
 
     # North Bay Divider (only NE Laser Gate mouth 358..412 open, keeping North Fabrication Bay gated until conveyor-south!)
-    pc.draw_wall_segment((98, 24, 108, 152))
-    pc.draw_wall_segment((98, 140, 496, 150), door_gaps=[(358, 138, 412, 152)])
+    pc.draw_wall_segment((98, 20, 108, 152))
+    pc.draw_wall_segment((98, 140, 500, 150), door_gaps=[(358, 138, 412, 152)])
     pc.draw_conduit_line([(64, 224), (384, 224), (384, 146)], glowing=True)
 
     clear_checkpoints = [

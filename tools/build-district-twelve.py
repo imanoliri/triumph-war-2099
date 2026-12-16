@@ -7,7 +7,7 @@ out=root/'assets/custom/district-twelve';out.mkdir(parents=True,exist_ok=True)
 # Selected schematic: west guard rooms, north/south transit streets, east plaza.
 clear=[[45,65,325,710],[300,105,985,240],[300,530,985,665],[830,105,985,665],[325,320,850,455]]
 # Guard post wall strips; broad passages connect its rooms and sheltered circuit.
-walls=[[55,245,180,260],[235,245,300,260],[55,505,180,520],[235,505,300,520]]
+walls=[[45,245,180,260],[235,245,300,260],[45,505,180,520],[235,505,300,520]]
 g={'width':1024,'height':768,'seed':53053,'clearRectangles':clear,'blockedRectangles':walls,'shelteredRoute':[[115,170],[115,385],[115,600]],'connectedRooms':[[210,170],[210,385],[210,600]],'transitRoutes':[[[210,385],[360,170],[880,170]],[[210,385],[360,600],[880,600]]],'reliefEntry':[[210,70],[210,385]],'plazaCircuit':[[880,170],[880,600],[360,600],[360,385],[880,385]]}
 im=Image.new('RGB',(1024,768),(43,47,56));d=ImageDraw.Draw(im)
 mask=Image.new('L',(1024,768),255);md=ImageDraw.Draw(mask)

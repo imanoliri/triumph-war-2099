@@ -34,7 +34,7 @@ def build(out_dir: Path):
     pc.draw_grate_bay((86, 46, 162, 92))
     pc.draw_grate_bay((350, 46, 426, 92))
     pc.draw_caution_strip((228, 174, 284, 180))
-    pc.draw_wall_segment((44, 22, 468, 34))
+    pc.draw_wall_segment((44, 20, 468, 34))
     pc.draw_wall_segment((44, 34, 54, 184))
     pc.draw_wall_segment((458, 34, 468, 184))
     # Interior CQB partitions & twin south blast doors + center gate
@@ -47,8 +47,8 @@ def build(out_dir: Path):
     # Zone 3 (South half, y=186..368): Open Jungle Boss Glade with mossy cliffs & monolith kite pillars
     pc.paint_ground_patch([(112, 208), (400, 208), (420, 346), (92, 346)], alt_rgb=(96, 122, 72))
     pc.draw_turret_pad(512, 420)
-    pc.draw_cliff_mass([(16, 212), (80, 208), (90, 344), (16, 348)], face_h=14, add_vines=True)
-    pc.draw_cliff_mass([(430, 208), (496, 204), (496, 352), (420, 348)], face_h=14, add_vines=True)
+    pc.draw_cliff_mass([(12, 212), (80, 208), (90, 368), (12, 368)], face_h=14, add_vines=True)
+    pc.draw_cliff_mass([(430, 208), (500, 204), (500, 368), (420, 368)], face_h=14, add_vines=True)
     # 3 mossy monolith cover pillars in Boss Glade (with generous kiting corridors)
     pc.draw_cliff_mass([(154, 246), (184, 244), (186, 268), (152, 270)], face_h=10, add_vines=True)
     pc.draw_cliff_mass([(328, 246), (358, 244), (360, 268), (326, 270)], face_h=10, add_vines=True)

@@ -30,10 +30,10 @@ def build(out_dir: Path):
     pc.draw_wall_segment((500, 20, 511, 368))
 
     # Rocky Frontier Canyon Ridge Masses (leaving (72, 136) & (92, 200) NW Drop Apron completely open)
-    pc.draw_cliff_mass([(108, 26), (176, 24), (184, 74), (112, 78)], face_h=14, add_vines=False)
-    pc.draw_cliff_mass([(336, 26), (412, 24), (416, 72), (340, 76)], face_h=14, add_vines=False)
-    pc.draw_cliff_mass([(108, 304), (186, 300), (192, 356), (112, 360)], face_h=14, add_vines=False)
-    pc.draw_cliff_mass([(336, 304), (414, 300), (416, 356), (340, 360)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(108, 20), (176, 20), (184, 74), (112, 78)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(336, 20), (412, 20), (416, 72), (340, 76)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(108, 304), (186, 300), (192, 368), (112, 368)], face_h=14, add_vines=False)
+    pc.draw_cliff_mass([(336, 304), (414, 300), (416, 368), (340, 368)], face_h=14, add_vines=False)
     pc.draw_boulder_cluster(468, 192, count=3, solid=False)
 
     # Central Fortified Mercenary Compound (x=184..332, y=120..264 -> 368..664, 240..528)

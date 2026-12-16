@@ -1,7 +1,7 @@
 'use strict';
 // Original MIDI performances & Royalty-Free Soundtrack Matrix, synthesized locally without downloads or network access.
 (() => {
- let context,masterGain,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto";
+ let context,masterGain,trackGain,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto";
  const voices=new Set(),buffers=new Map();
  const STORAGE_KEY = 'triumph-audio-settings';
  const DEFAULT_SETTINGS = Object.freeze({ masterVolume: 0.9, musicVolume: 0.95, sfxVolume: 0.55, musicMuted: false, sfxMuted: false });
@@ -78,9 +78,14 @@
   syncGain();
   return context;
  }
- const THEME_KEYS = [
+ const BASE_THEME_KEYS = [
   'title', 'snow', 'maritime', 'capital', 'desert', 'jungle', 'volcanic', 'undercity',
   'industrial', 'mercenary', 'toxic-marsh', 'airless-moon', 'floating-habitats', 'abandoned', 'orbital-scrapyard'
+ ];
+ const STAGE_PLANET_KEYS = BASE_THEME_KEYS.filter(k => k !== 'title');
+ const THEME_KEYS = [
+  ...BASE_THEME_KEYS,
+  ...STAGE_PLANET_KEYS.flatMap(k => [`${k}-m2`, `${k}-boss`])
  ];
  const THEME_MAP = {
   'title': 'title', 'briefing': 'title', 'title/briefing': 'title',
@@ -109,15 +114,36 @@
   if (window.ORIGINAL_MUSIC?.[handle]) return window.ORIGINAL_MUSIC[handle];
   if (window.ROYALTY_FREE_MUSIC?.[handle]) return window.ROYALTY_FREE_MUSIC[handle];
   const normalized = String(handle).trim().toLowerCase();
-  const themeKey = THEME_MAP[normalized];
+  const suffixMatch = normalized.match(/^(.+?)-(m2|boss)$/);
+  const baseLookup = suffixMatch ? suffixMatch[1] : normalized;
+  const baseKey = THEME_MAP[baseLookup] || (BASE_THEME_KEYS.includes(baseLookup) ? baseLookup : null);
+  const themeKey = suffixMatch && baseKey && baseKey !== 'title' ? `${baseKey}-${suffixMatch[2]}` : baseKey;
   if (themeKey && window.ROYALTY_FREE_MUSIC?.[themeKey]) return window.ROYALTY_FREE_MUSIC[themeKey];
   return window.ORIGINAL_MUSIC?.[0] || window.ROYALTY_FREE_MUSIC?.['title'];
  }
 
- function resolveThemeKey(theme) {
+ function resolveThemeKey(theme, stage = null) {
   if (theme === undefined || theme === null) return 'title';
   const norm = String(theme).trim().toLowerCase();
-  return THEME_MAP[norm] || (THEME_KEYS.includes(norm) ? norm : 'title');
+  const suffixMatch = norm.match(/^(.+?)-(m2|boss)$/);
+  const rawBase = suffixMatch ? suffixMatch[1] : norm;
+  const base = THEME_MAP[rawBase] || (BASE_THEME_KEYS.includes(rawBase) ? rawBase : 'title');
+  const targetStage = (stage && stage !== 'base' && stage !== 'm1') ? String(stage).trim().toLowerCase() : suffixMatch?.[2] || '';
+  if ((targetStage === 'm2' || targetStage === 'boss') && base !== 'title') {
+   return `${base}-${targetStage}`;
+  }
+  return base;
+ }
+
+ function getMissionTrackKey(mission) {
+  if (!mission || typeof mission !== 'object') return resolveThemeKey(mission);
+  const env = mission.environment || (mission.planetId === 'khora-prime' ? 'desert' : mission.planetId);
+  const base = resolveThemeKey(env);
+  if (base === 'title') return 'title';
+  const id = String(mission.id || '');
+  if (mission.role === 'boss' || Boolean(mission.boss) || /-m3$/i.test(id)) return `${base}-boss`;
+  if (/-m2$/i.test(id) || id === 'custom-desert-beneath-dunes-variant-b') return `${base}-m2`;
+  return base;
  }
 
  function sampled(n,when){const bank=window.WINDOWS_MIDI_BANK;if(!bank||!context.createBufferSource)return false;
@@ -131,9 +157,9 @@
   const loop=sample.loops[0];if(!drum&&loop){source.loop=true;source.loopStart=loop[0]/wave.rate;source.loopEnd=(loop[0]+loop[1])/wave.rate;}
   const release=drum?.03:program<8?.35:.18,length=drum?wave.frames/wave.rate/rate:duration,level=Math.max(.0001,velocity*sample.gain*.42);
   gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(level,when+.006);gain.gain.setValueAtTime(level,when+Math.max(.007,length));gain.gain.exponentialRampToValueAtTime(.0001,when+length+release);
-  source.connect(gain);gain.connect(masterGain||context.destination);voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};source.start(when);source.stop(when+length+release+.02);return true;
+  source.connect(gain);gain.connect(trackGain||masterGain||context.destination);voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};source.start(when);source.stop(when+length+release+.02);return true;
  }
- function stop(){if(timer)clearInterval(timer);timer=null;for(const v of voices){try{v.stop();}catch{}}voices.clear();}
+ function stop(){if(timer)clearInterval(timer);timer=null;for(const v of voices){try{v.stop();}catch{}}voices.clear();if(trackGain){try{trackGain.gain?.setValueAtTime?.(0,context?.currentTime||0);trackGain.disconnect?.();}catch{}trackGain=null;}}
  function note(n,when){const [start,duration,pitch,velocity,channel,program]=n;
   if(voices.size>192)return;if(sampled(n,when))return;const g=context.createGain(),o=context.createOscillator();
   const drum=channel===9,family=program>>3;
@@ -144,15 +170,15 @@
   g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(level,when+.008);
   g.gain.exponentialRampToValueAtTime(Math.max(.0001,level*(family<3?.25:.65)),when+Math.max(.012,length));
   g.gain.exponentialRampToValueAtTime(.0001,when+length+.08);
-  o.connect(g);g.connect(masterGain||context.destination);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(when);o.stop(when+length+.09);
+  o.connect(g);g.connect(trackGain||masterGain||context.destination);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(when);o.stop(when+length+.09);
  }
  function schedule(){if(!track||!context||context.state!=='running')return;const horizon=context.currentTime+.25;
   while(origin+track.duration<context.currentTime){origin+=track.duration;cursor=0;}
   while(cursor<track.notes.length&&origin+track.notes[cursor][0]<horizon){const n=track.notes[cursor++],when=origin+n[0];if(when>=context.currentTime-.03)note(n,Math.max(context.currentTime,when));}
   if(cursor===track.notes.length&&origin+track.duration<horizon){origin+=track.duration;cursor=0;}
  }
- function start(){stop();if(!enabled||!track||!unlocked)return;ensureContext();paused=false;context.resume().catch(()=>{});origin=context.currentTime+.05;cursor=0;schedule();timer=setInterval(schedule,75);}
- function applySelection(){currentHandle=override==="auto"?missionHandle:override;const next=resolveTrack(currentHandle);if(next===track)return;track=next;start();}
+ function start(){stop();if(!enabled||!track||!unlocked)return;ensureContext();if(context.createGain){trackGain=context.createGain();trackGain.connect(masterGain||context.destination);}paused=false;context.resume().catch(()=>{});origin=context.currentTime+.05;cursor=0;schedule();timer=setInterval(schedule,75);}
+ function applySelection(restart=false){currentHandle=override==="auto"?missionHandle:override;const next=resolveTrack(currentHandle);if(next===track&&!restart)return;track=next;start();}
  function setMasterVolume(v){audioSettings.masterVolume=clamp01(v);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.masterVolume;}
  function setMusicVolume(v){audioSettings.musicVolume=clamp01(v);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.musicVolume;}
  function setSfxVolume(v){audioSettings.sfxVolume=clamp01(v);saveAudioSettings();syncBoundControls();return audioSettings.sfxVolume;}
@@ -173,12 +199,13 @@
  }
  window.TriumphMusic={
   unlock(){if(unlocked)return;unlocked=true;start();},
-  select(handle){missionHandle=handle;applySelection();},
+  select(handle, opts){missionHandle=handle;applySelection(Boolean(opts?.restart));},
   setOverride(handle){override=handle==="auto"?"auto":handle;applySelection();},
   override(){return override;},
   bindSelector(element){if(!element)return;element.value=String(override);element.addEventListener("change",()=>{window.TriumphMusic.unlock();window.TriumphMusic.setOverride(element.value);});},
-  getThemeTrack(theme){const key=resolveThemeKey(theme);return window.ROYALTY_FREE_MUSIC?.[key]||resolveTrack(theme);},
-  getThemeTrackKey(theme){return resolveThemeKey(theme);},
+  getThemeTrack(theme, stage = null){const key=resolveThemeKey(theme, stage);return window.ROYALTY_FREE_MUSIC?.[key]||resolveTrack(theme);},
+  getThemeTrackKey(theme, stage = null){return resolveThemeKey(theme, stage);},
+  getMissionTrackKey(mission){return getMissionTrackKey(mission);},
   currentTrack(){return currentHandle;},
   enabled(value){enabled=value;syncGain();start();},
   pause(value){if(!context||value===paused)return;paused=value;if(value)context.suspend().catch(()=>{});else context.resume().catch(()=>{});},

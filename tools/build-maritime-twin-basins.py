@@ -41,17 +41,17 @@ def build(out_dir: Path):
     pc.draw_tiled_floor((224, 172, 288, 266), tile_size=16, variant="alt")
     # Locked SE Ordnance Vault (x=384..488, y=282..354) with 56px North doorway (x=422..450 -> 844..900px)
     pc.draw_tiled_floor((388, 284, 488, 354), tile_size=16, variant="alt")
-    pc.draw_wall_segment((382, 276, 492, 286), door_gaps=[(422, 274, 450, 288)])
-    pc.draw_wall_segment((382, 286, 392, 360))
+    pc.draw_wall_segment((382, 276, 500, 286), door_gaps=[(422, 274, 450, 288)])
+    pc.draw_wall_segment((382, 286, 392, 368))
 
     # Northern Abyssal Leviathan Deep-Basin Sanctum (y=32..162, x=94..492)
     pc.draw_tiled_floor((96, 34, 492, 162), tile_size=16, variant="alt")
     pc.draw_grate_bay((214, 54, 298, 126))
     pc.draw_caution_strip((230, 158, 282, 166))
     # Floodgate seawall separating South Lock Quadrants from North Abyssal Sanctum (only Center gate open to laserGate)
-    pc.draw_wall_segment((92, 156, 496, 168), door_gaps=[(230, 154, 282, 170)])
+    pc.draw_wall_segment((92, 156, 500, 168), door_gaps=[(230, 154, 282, 170)])
     # Also wall separating NW Carrier Apron from North Abyssal Sanctum so Sanctum only enters through center Floodgate!
-    pc.draw_wall_segment((88, 32, 98, 168))
+    pc.draw_wall_segment((88, 20, 98, 168))
     pc.draw_conduit_line([(56, 230), (56, 300), (256, 300), (256, 164)], glowing=True)
 
     clear_checkpoints = [

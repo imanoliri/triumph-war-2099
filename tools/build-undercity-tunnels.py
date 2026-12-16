@@ -50,13 +50,13 @@ def build(out_dir: Path):
     pc.draw_creep_breach(208, 240, 18, 16, vines=False)
 
     # Interior Sewer Walls with elbows + SW Locked Sluice Armory (x=130..216, y=286..356)
-    pc.draw_wall_segment((116, 24, 126, 364), door_gaps=[(114, 52, 128, 92), (114, 170, 128, 216), (114, 294, 128, 336)])
-    pc.draw_wall_segment((396, 24, 406, 364), door_gaps=[(394, 52, 408, 92), (394, 168, 408, 216), (394, 296, 408, 338)])
+    pc.draw_wall_segment((116, 20, 126, 368), door_gaps=[(114, 52, 128, 92), (114, 170, 128, 216), (114, 294, 128, 336)])
+    pc.draw_wall_segment((396, 20, 406, 368), door_gaps=[(394, 52, 408, 92), (394, 168, 408, 216), (394, 296, 408, 338)])
     pc.draw_wall_segment((126, 102, 396, 112), door_gaps=[(160, 100, 194, 114), (242, 100, 280, 114), (324, 100, 360, 114)])
     pc.draw_wall_segment((126, 274, 396, 284), door_gaps=[(158, 272, 186, 286), (242, 272, 280, 286), (324, 272, 360, 286)])
 
     # SW Locked Sluice Chamber divider (seals off west tunnel south leg until alpha unlocks north door!)
-    pc.draw_wall_segment((212, 284, 222, 364))
+    pc.draw_wall_segment((212, 284, 222, 368))
 
     clear_checkpoints = [
         # West Extraction & NW Carrier Drop

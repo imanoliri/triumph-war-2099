@@ -97,6 +97,65 @@ for(const p of planetThemes){
  notes.sort((a,b)=>a[0]-b[0]);
  matrix[p.key]={duration:totalDuration,notes};
 }
+const allPlanets=[
+ ...themes.filter(([k])=>k!=='title').map(([key,root,lead,melody,bass])=>({
+  key,root,lead,melody,bass,beat:key==='snow'?.6:key==='volcanic'?.375:.5,bassProg:32,pad:89
+ })),
+ ...planetThemes
+];
+const buildStage=(p,stage)=>{
+ const isBoss=stage==='boss';
+ const beat=+((p.beat)*(isBoss?.70:.84)).toFixed(4);
+ const totalDuration=+(32*beat).toFixed(6);
+ const notes=[];
+ const clampPitch=v=>Math.max(24,Math.min(115,Math.round(v)));
+ const push=(at,dur,pitch,vel,ch,prog)=>{
+  const clamped=Math.min(dur,totalDuration-at);
+  if(clamped>.005)notes.push([+at.toFixed(6),+clamped.toFixed(6),clampPitch(pitch),+Math.min(.98,vel).toFixed(3),ch,prog]);
+ };
+ const bassSteps=isBoss?[0,1,2,3,4,5,6,7]:[0,2,3,4,6,7];
+ for(let bar=0;bar<8;bar++){
+  const t=bar*4*beat,base=p.root-24+p.bass[bar%4];
+  for(const step of bassSteps){
+   const at=t+step*beat/2;
+   const oct=isBoss?(step%2===1?12:0):((step===3||step===7)?12:0);
+   push(at,beat*(isBoss?.38:.42),base+oct,isBoss?.68:.58,0,p.bassProg);
+  }
+  for(let step=0;step<8;step++){
+   const at=t+step*beat/2;
+   const mel=p.melody[(step+bar*3)%8];
+   push(at,beat*(isBoss?.34:.40),p.root+mel,isBoss?.66:.54,1,p.lead);
+   if(isBoss&&(step%2===0||bar>=4)){
+    push(at,beat*.28,p.root+mel+12,.38,1,p.lead);
+   }else if(!isBoss&&bar>=4&&step%2===0){
+    push(at,beat*.38,p.root+p.melody[(step+2+bar*3)%8]-12,.34,1,p.lead);
+   }
+   if(isBoss){
+    if(step===0&&(bar===0||bar===4))push(at,beat*.3,49,.56,9,0);
+    if(step===0||step===4||step===1||step===5)push(at,beat*.16,36,step%4===0?.58:.42,9,0);
+    if(step===2||step===6||step===7)push(at,beat*.16,38,step===7?.36:.52,9,0);
+    if(bar%4===3&&(step===6||step===7))push(at,beat*.16,step===6?45:43,.48,9,0);
+    else if(step%2===1)push(at,beat*.14,42,.30,9,0);
+   }else{
+    if(step===0||step===4)push(at,beat*.18,36,.48,9,0);
+    if(step===2||step===6)push(at,beat*.18,38,.44,9,0);
+    if(step%2===1)push(at,beat*.15,step===7?38:42,step===7?.28:.24,9,0);
+   }
+  }
+  if(isBoss){
+   push(t,beat*1.5,p.root-12+p.bass[bar%4],.34,2,p.pad);
+   push(t+2*beat,beat*1.5,p.root-12+p.bass[bar%4]+7,.32,2,p.pad);
+  }else{
+   push(t,beat*3.2,p.root-12+p.bass[bar%4],.28,2,p.pad);
+  }
+ }
+ notes.sort((a,b)=>a[0]-b[0]);
+ return {duration:totalDuration,notes};
+};
+for(const p of allPlanets){
+ matrix[`${p.key}-m2`]=buildStage(p,'m2');
+ matrix[`${p.key}-boss`]=buildStage(p,'boss');
+}
 return matrix;
 }
 module.exports={compose};

@@ -48,7 +48,7 @@ def build(out_dir: Path):
     pc.draw_conduit_line([(96, 192), (336, 192)], glowing=True)
 
     # Interior Sluice Bulkhead separating East Mire Hydra Sanctum (gap 170..214 -> 340..428px)
-    pc.draw_wall_segment((328, 24, 338, 364), door_gaps=[(326, 170, 340, 214)])
+    pc.draw_wall_segment((328, 20, 338, 368), door_gaps=[(326, 170, 340, 214)])
 
     clear_checkpoints = [
         {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},

@@ -42,13 +42,13 @@ def build(out_dir: Path):
     pc.draw_tiled_floor((208, 134, 364, 268), tile_size=16, variant="alt")
     pc.draw_tiled_floor((388, 258, 492, 354), tile_size=16, variant="alt")
     pc.draw_caution_strip((422, 248, 456, 256))
-    pc.draw_wall_segment((382, 248, 494, 258), door_gaps=[(422, 246, 450, 260)])
-    pc.draw_wall_segment((382, 258, 392, 360))
+    pc.draw_wall_segment((382, 248, 500, 258), door_gaps=[(422, 246, 450, 260)])
+    pc.draw_wall_segment((382, 258, 392, 368))
 
     # NE Redoubt Bastion (escarpment-north) with 56px South-West Breachable 301 Wall (x=330..358, y=126..140 -> 660..716px)
     pc.draw_tiled_floor((298, 28, 494, 132), tile_size=16, variant="concrete")
     pc.draw_stairs((416, 120, 464, 140), horizontal=True)
-    pc.draw_wall_segment((296, 126, 496, 136), door_gaps=[(330, 124, 358, 138), (416, 124, 464, 138)])
+    pc.draw_wall_segment((296, 126, 500, 136), door_gaps=[(330, 124, 358, 138), (416, 124, 464, 138)])
 
     clear_checkpoints = [
         {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},

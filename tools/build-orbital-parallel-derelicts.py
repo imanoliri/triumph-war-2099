@@ -34,8 +34,8 @@ def build(out_dir):
     c.draw_bridge_abutment((460, 292, 540, 488), clear_if_walkable=True)
 
     # Derelict bulkhead cover ribs along North & South hulls
-    c.draw_wall_segment((286, 52, 298, 122), door_gaps=[(284, 74, 300, 108)], solid=True)
-    c.draw_wall_segment((286, 268, 298, 340), door_gaps=[(284, 286, 300, 320)], solid=True)
+    c.draw_wall_segment((286, 44, 298, 150), door_gaps=[(284, 74, 300, 108)], solid=True)
+    c.draw_wall_segment((286, 240, 298, 350), door_gaps=[(284, 286, 300, 320)], solid=True)
 
     c.draw_helipad(46, 100, r=14)
     c.draw_helipad(88, 92, r=15)

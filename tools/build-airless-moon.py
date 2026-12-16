@@ -20,15 +20,14 @@ def build(out_dir):
     c.draw_cliff_mass([(0, 0), (511, 0), (511, 26), (390, 34), (240, 28), (110, 34), (0, 28)], face_h=8, solid=True)
     # South canyon rim leaving lower corridor & (285, 680) tank pickup open (y <= 355 in 512 => y <= 710 in 1024)
     c.draw_cliff_mass([(0, 356), (511, 356), (511, 383), (0, 383)], face_h=8, solid=True)
-    # West framing crags (keeping x=44..260 open around NW (72,136)/(92,200) and staging)
-    c.draw_cliff_mass([(0, 28), (18, 28), (18, 130), (0, 145)], face_h=8, solid=True)
-    c.draw_cliff_mass([(0, 240), (20, 255), (20, 358), (0, 358)], face_h=8, solid=True)
+    # West framing crag sealing outer border cleanly (x >= 34 clear of staging & NW carrier)
+    c.draw_cliff_mass([(0, 24), (16, 24), (16, 358), (0, 358)], face_h=8, solid=True)
 
     # Interior crater ridges dividing West Staging from Central Airlock Plaza
-    c.draw_cliff_mass([(145, 40), (225, 40), (228, 60), (165, 64), (142, 54)], face_h=6, solid=True)
+    c.draw_cliff_mass([(145, 24), (225, 24), (228, 60), (165, 64), (142, 54)], face_h=6, solid=True)
     c.draw_cliff_mass([(155, 226), (228, 224), (232, 268), (180, 274), (150, 252)], face_h=10, solid=True)
-    # Eastern vacuum ridge behind terminal bays
-    c.draw_cliff_mass([(476, 48), (511, 48), (511, 340), (476, 336), (468, 220)], face_h=10, solid=True)
+    # Eastern vacuum ridge behind terminal bays (sealed flush into top/bottom canyon rims)
+    c.draw_cliff_mass([(476, 22), (511, 22), (511, 358), (476, 358), (468, 220)], face_h=10, solid=True)
 
     # Decorative impact craters (impassable crater walls on non-route corners, small dust bowls passable)
     c.draw_crater_rim(98, 275, 22, 16, thickness=6, solid=False)

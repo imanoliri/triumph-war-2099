@@ -20,7 +20,7 @@ function useOrderStep(u,dt){const s=getState();
  if(job.done){u.useOrder=null;u.order=3;u.anchor={x:u.x,y:u.y};return true;}
  const present=job.kind==='door'?s.doors.includes(t)&&!t.destroyed:job.kind==='terminal'?s.terminals.includes(t):job.kind==='cannon'?s.cannons.includes(t)&&(!t.occupant||t.occupant===u):job.kind==='pickup'?s.pickups.includes(t):job.kind==='flower'?t.alive:!t.recovered;
  if(!present){job.done=true;return true;}
- const goal=job.kind==='door'?{x:t.cx,y:t.cy}:t,range=job.kind==='door'?42:job.kind==='terminal'?32:job.kind==='crystal'?23:18;
+ const goal=job.kind==='door'?{x:Math.max(t.x,Math.min(t.x+t.w,u.x)),y:Math.max(t.y,Math.min(t.y+t.h,u.y))}:t,range=job.kind==='door'?36:job.kind==='terminal'?32:job.kind==='crystal'?23:18;
  if(dist(u,goal)>range||!useSight(u,job)){navigate(u,goal.x-u.x,goal.y-u.y,dt,u.type==='tank'?30:36);return true;}
  if(job.kind==='door'){if(t.locked)return true;if(t.open===job.desiredOpen){job.done=true;return true;}if(s.t-(t.lastUse??-10)<=.5)return true;job.done=interact(u,t);}
  else if(job.kind==='terminal')job.done=interact(u,t);

@@ -81,20 +81,7 @@
           "key": "south-transit"
         }
       ],
-      "doors": [
-        {
-          "object": 244,
-          "x": 135,
-          "y": 245,
-          "locked": false
-        },
-        {
-          "object": 244,
-          "x": 135,
-          "y": 525,
-          "locked": false
-        }
-      ],
+      "doors": [],
       "cannons": [
         {
           "x": 250,
@@ -438,20 +425,7 @@
           "key": "south-transit"
         }
       ],
-      "doors": [
-        {
-          "object": 244,
-          "x": 135,
-          "y": 245,
-          "locked": false
-        },
-        {
-          "object": 244,
-          "x": 135,
-          "y": 525,
-          "locked": false
-        }
-      ],
+      "doors": [],
       "cannons": [
         {
           "x": 250,
@@ -787,20 +761,7 @@
           "key": "south-transit"
         }
       ],
-      "doors": [
-        {
-          "object": 244,
-          "x": 135,
-          "y": 245,
-          "locked": false
-        },
-        {
-          "object": 244,
-          "x": 135,
-          "y": 525,
-          "locked": false
-        }
-      ],
+      "doors": [],
       "cannons": [
         {
           "x": 250,
@@ -1128,20 +1089,7 @@
           "key": "south-transit"
         }
       ],
-      "doors": [
-        {
-          "object": 244,
-          "x": 135,
-          "y": 245,
-          "locked": false
-        },
-        {
-          "object": 244,
-          "x": 135,
-          "y": 525,
-          "locked": false
-        }
-      ],
+      "doors": [],
       "cannons": [
         {
           "x": 250,
@@ -1461,20 +1409,7 @@
           "key": "south-transit"
         }
       ],
-      "doors": [
-        {
-          "object": 244,
-          "x": 135,
-          "y": 245,
-          "locked": false
-        },
-        {
-          "object": 244,
-          "x": 135,
-          "y": 525,
-          "locked": false
-        }
-      ],
+      "doors": [],
       "cannons": [
         {
           "x": 250,

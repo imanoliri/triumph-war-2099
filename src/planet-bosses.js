@@ -1215,6 +1215,20 @@ window.TriumphPlanetBosses = (() => {
     const ratio = Math.max(0, Math.min(1, boss.hp / Math.max(1, boss.maxHp)));
 
     ctx.save();
+    const portrait = view?.loadImage ? view.loadImage(`assets/menu/bosses/${boss.type}.png`) : null;
+    if (portrait && portrait.complete && portrait.naturalWidth > 0) {
+      const pw = 56;
+      const ph = 32;
+      const px = x - pw - 8;
+      const py = 38;
+      ctx.fillStyle = '#12181df0';
+      ctx.fillRect(px - 2, py - 2, pw + 4, ph + 4);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(portrait, px, py, pw, ph);
+      ctx.strokeStyle = boss.boss.phase === 2 ? '#ff5e4d' : '#e5bd60';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px, py, pw, ph);
+    }
     ctx.fillStyle = '#12181df0';
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = boss.boss.phase === 2 ? '#ff5e4d' : '#f2b84b';

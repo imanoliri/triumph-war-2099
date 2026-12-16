@@ -32,8 +32,8 @@ def build(out_dir: Path):
     pc.draw_wall_segment((500, 20, 511, 368))
 
     # 3/4 Mossy Cliffs with alien vines
-    pc.draw_cliff_mass([(16, 24), (160, 24), (176, 76), (88, 104), (18, 92)], face_h=16, add_vines=True)
-    pc.draw_cliff_mass([(340, 268), (492, 256), (494, 364), (356, 362), (324, 316)], face_h=16, add_vines=True)
+    pc.draw_cliff_mass([(12, 20), (160, 20), (176, 76), (88, 104), (12, 92)], face_h=16, add_vines=True)
+    pc.draw_cliff_mass([(340, 268), (500, 256), (500, 368), (356, 368), (324, 316)], face_h=16, add_vines=True)
     pc.draw_cliff_mass([(176, 284), (250, 280), (258, 326), (172, 330)], face_h=14, add_vines=True)
 
     # Lab 1 (SW Landing Helipad & Bunker, x=34..136, y=248..354 -> 68..272, 496..708)
@@ -55,10 +55,10 @@ def build(out_dir: Path):
     pc.draw_tiled_floor((352, 34, 486, 136), tile_size=16, variant="concrete")
     pc.draw_caution_strip((352, 34, 358, 136))
     pc.draw_stairs((352, 86, 376, 126), horizontal=False)
-    pc.draw_wall_segment((348, 28, 490, 40))
+    pc.draw_wall_segment((348, 20, 500, 40))
     pc.draw_wall_segment((348, 40, 358, 140), door_gaps=[(346, 54, 360, 94)])
-    pc.draw_wall_segment((480, 40, 490, 140))
-    pc.draw_wall_segment((348, 130, 490, 142), door_gaps=[(408, 128, 436, 144)])
+    pc.draw_wall_segment((484, 40, 500, 140))
+    pc.draw_wall_segment((348, 130, 500, 142), door_gaps=[(408, 128, 436, 144)])
     pc.draw_parked_apc(444, 182, solid=False)
 
     clear_checkpoints = [

@@ -730,7 +730,7 @@ window.TriumphCampaignMenu = (() => {
         const isClear = completed.has(String(mid));
         return el('button', {
           type: 'button',
-          className: `cm-mission-row ${isSel ? 'cm-mission-row-active' : ''}`,
+          className: `cm-mission-row ${isSel ? 'cm-mission-row-active' : ''} ${theme.boss ? 'cm-mission-row-boss' : ''}`.trim(),
           style: `--mission-accent:${theme.accent}`,
           'data-mission-id': String(mid),
           onClick: () => {
@@ -740,6 +740,13 @@ window.TriumphCampaignMenu = (() => {
           onDblClick: () => openMissionMenu(String(mid))
         }, [
           el('span', { className: 'cm-mission-code', text: theme.code }),
+          theme.boss
+            ? el('img', {
+              className: 'cm-mission-boss-thumb',
+              src: theme.boss.image,
+              alt: `${theme.boss.name} preview`
+            })
+            : null,
           el('span', { className: 'cm-mission-main' }, [
             el('strong', { text: theme.title }),
             el('small', { text: theme.stageLabel })
@@ -968,11 +975,15 @@ window.TriumphCampaignMenu = (() => {
       shell.hidden = false;
       shell.scrollTop = 0;
       const theme = buildThemeForMission(id);
-      window.TriumphMusic?.select?.(
-        theme.kind === 'custom'
-          ? (theme.planet.id === 'khora-prime' ? 'desert' : theme.planet.id)
-          : 'title'
-      );
+      const missionTrack = theme.kind === 'custom'
+        ? (window.TriumphMusic?.getMissionTrackKey?.({
+          id: theme.id,
+          environment: theme.planet.id === 'khora-prime' ? 'desert' : theme.planet.id,
+          role: theme.boss ? 'boss' : null,
+          boss: theme.boss
+        }) || (theme.planet.id === 'khora-prime' ? 'desert' : theme.planet.id))
+        : 'title';
+      window.TriumphMusic?.select?.(missionTrack);
       render();
     }
 

@@ -64,15 +64,25 @@ window.TriumphMapElements = (() => {
       s.doors = m.doors.map(d => {
         const obj = d.object || 244;
         const info = imageInfo(original, obj) || { width: 30, height: 23, hx: 0, hy: 23 };
+        const x = d.x - info.hx;
+        const y = d.y - info.hy;
+        const w = d.w || info.width;
+        const h = d.h || info.height;
         return {
           ...d,
           object: obj,
-          x: d.x - info.hx,
-          y: d.y - info.hy,
-          w: info.width,
-          h: info.height,
+          x,
+          y,
+          w,
+          h,
           cx: d.x,
           cy: d.y,
+          drawX: d.x,
+          drawY: d.y,
+          spriteW: info.width,
+          spriteH: info.height,
+          hx: info.hx,
+          hy: info.hy,
           open: false,
           locked: !!d.locked,
           damage: 0
@@ -91,6 +101,8 @@ window.TriumphMapElements = (() => {
             ? { width: 9, height: 13, hx: 4, hy: 9 }
             : { width: 16, height: 25, hx: 8, hy: 18 };
         const info = imageInfo(original, obj) || fallback;
+        const w = p.w || info.width;
+        const h = p.h || info.height;
         return {
           ...p,
           kind,
@@ -101,8 +113,12 @@ window.TriumphMapElements = (() => {
           wall,
           left: p.x - info.hx,
           top: p.y - info.hy,
-          w: info.width,
-          h: info.height
+          w,
+          h,
+          spriteW: info.width,
+          spriteH: info.height,
+          hx: info.hx,
+          hy: info.hy
         };
       });
     }

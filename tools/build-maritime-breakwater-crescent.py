@@ -58,7 +58,7 @@ def build(out_dir: Path):
     # SE Breakwater Bastion (breakwater-south terminal & boss/nest docks)
     pc.draw_tiled_floor((312, 236, 492, 356), tile_size=16, variant="concrete")
     pc.draw_caution_strip((358, 226, 408, 234))
-    pc.draw_wall_segment((310, 226, 494, 236), door_gaps=[(358, 224, 410, 238)])
+    pc.draw_wall_segment((310, 226, 500, 236), door_gaps=[(358, 224, 410, 238)])
     pc.draw_turret_pad(760, 580)
 
     clear_checkpoints = [

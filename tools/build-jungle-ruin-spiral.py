@@ -52,8 +52,8 @@ def build(out_dir: Path):
     pc.draw_wall_segment((172, 260, 340, 272), door_gaps=[(242, 258, 270, 274)])
 
     # Mossy temple cliff overhangs
-    pc.draw_cliff_mass([(16, 26), (86, 26), (90, 68), (16, 74)], face_h=14, add_vines=True)
-    pc.draw_cliff_mass([(422, 286), (496, 282), (496, 364), (422, 364)], face_h=14, add_vines=True)
+    pc.draw_cliff_mass([(12, 20), (86, 20), (90, 68), (12, 74)], face_h=14, add_vines=True)
+    pc.draw_cliff_mass([(422, 286), (500, 282), (500, 368), (422, 368)], face_h=14, add_vines=True)
 
     clear_checkpoints = [
         # SW Staging Apron

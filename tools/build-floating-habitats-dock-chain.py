@@ -26,10 +26,10 @@ def build(out_dir):
     c.draw_tiled_floor((310, 220, 356, 268), tile_size=12, variant="metal", clear_mask=True)
 
     # Docking bulkhead partition walls & airlock doors
-    c.draw_wall_segment((282, 54, 294, 124), door_gaps=[(280, 74, 296, 108)], solid=True)
-    c.draw_wall_segment((196, 158, 208, 226), door_gaps=[(194, 176, 210, 208)], solid=True)
+    c.draw_wall_segment((282, 48, 294, 130), door_gaps=[(280, 74, 296, 108)], solid=True)
+    c.draw_wall_segment((196, 152, 208, 232), door_gaps=[(194, 176, 210, 208)], solid=True)
     # NW Vault bulkhead around (150, 170) guarded by locked airlock door (east approach at x=300 in 1024 -> 150 in 512)
-    c.draw_wall_segment((144, 54, 156, 124), door_gaps=[(142, 74, 158, 108)], solid=True)
+    c.draw_wall_segment((144, 48, 156, 130), door_gaps=[(142, 74, 158, 108)], solid=True)
 
     c.draw_helipad(46, 100, r=14)
     c.draw_helipad(438, 296, r=18)

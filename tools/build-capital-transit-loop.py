@@ -60,7 +60,7 @@ def build(out_dir: Path):
     pc.draw_wall_segment((174, 250, 338, 262))
 
     # Divider between NE Outer Ring and East Boss Sanctum (allows looping South->East into Sanctum, plus alarm door East exit!)
-    pc.draw_wall_segment((330, 102, 498, 112), door_gaps=[(368, 100, 412, 114)])
+    pc.draw_wall_segment((330, 102, 500, 112), door_gaps=[(368, 100, 412, 114)])
 
     clear_checkpoints = [
         # NW Insertion & Carrier Drop

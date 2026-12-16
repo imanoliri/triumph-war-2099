@@ -18,7 +18,7 @@ window.TriumphFloatingHabitatsTroopers=(()=>{
   const target=u.focusTarget||perceive(u,[...s.aliens,...s.nests],range(u));
   const leader=s.humans.find(a=>a.id===u.leader&&a.alive);
   let goal=null,wandering=false;
-  if(u.useOrder){const q=u.useOrder;const reach=q.kind==='door'?42:q.kind==='terminal'?32:q.kind==='crystal'?23:18;const point=q.kind==='door'?{x:q.target.cx,y:q.target.cy}:q.target;goal=!q.done&&(distance(u,point)>reach||!useSight(u,q))?point:null;}
+  if(u.useOrder){const q=u.useOrder;const reach=q.kind==='door'?36:q.kind==='terminal'?32:q.kind==='crystal'?23:18;const point=q.kind==='door'?{x:Math.max(q.target.x,Math.min(q.target.x+q.target.w,u.x)),y:Math.max(q.target.y,Math.min(q.target.y+q.target.h,u.y))}:q.target;goal=!q.done&&(distance(u,point)>reach||!useSight(u,q))?point:null;}
   else if(u.attackMove){if(distance(u,u.attackMove)>12){const encounter=u.platform&&!u.attackMove.force&&target&&distance(u,target)<=range(u)&&visible(u,target)&&lane(u,target);if(!encounter)goal=u.attackMove;}else{u.attackMove=null;u.order=3;u.anchor={x:u.x,y:u.y};}}
   else if(u.order===3){if(u.anchor&&distance(u,u.anchor)>1)goal=u.anchor;}
   else if(u.order===1&&leader&&distance(u,leader)>75)goal=leader;

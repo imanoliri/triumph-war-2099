@@ -34,7 +34,7 @@ def build(out_dir):
     # Guard rail baffles around wind-baffle flank & Sanctum Laser Gate
     c.draw_wall_segment((256, 154, 272, 176), door_gaps=[], solid=True)
     c.draw_wall_segment((256, 214, 272, 238), door_gaps=[], solid=True)
-    c.draw_wall_segment((202, 54, 214, 126), door_gaps=[(200, 74, 216, 108)], solid=True)
+    c.draw_wall_segment((202, 44, 214, 132), door_gaps=[(200, 74, 216, 108)], solid=True)
 
     c.draw_helipad(46, 100, r=14)
     c.draw_helipad(76, 308, r=18)

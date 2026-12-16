@@ -46,11 +46,11 @@ def build(out_dir: Path):
 
     # Stepped Bulkhead Dividers:
     # - South->Mid divider: Center open stair gap (242..282 -> 484..564) + 56px East breakable gap (392..420 -> 784..840 sealed by 4x 301)
-    pc.draw_wall_segment((102, 252, 496, 262), door_gaps=[(242, 250, 282, 264), (392, 250, 420, 264)])
+    pc.draw_wall_segment((102, 252, 500, 262), door_gaps=[(242, 250, 282, 264), (392, 250, 420, 264)])
     # - Mid->North divider: West elbow gap (194..228 -> 388..456) + East stair gap (416..458 -> 832..916)
-    pc.draw_wall_segment((102, 126, 496, 136), door_gaps=[(194, 124, 228, 138), (416, 124, 458, 138)])
+    pc.draw_wall_segment((102, 126, 500, 136), door_gaps=[(194, 124, 228, 138), (416, 124, 458, 138)])
     # - West Service Shaft divider (open at NW (92,200) -> Mid and South)
-    pc.draw_wall_segment((98, 24, 108, 362), door_gaps=[(96, 62, 110, 102), (96, 182, 110, 222), (96, 294, 110, 336)])
+    pc.draw_wall_segment((98, 20, 108, 368), door_gaps=[(96, 62, 110, 102), (96, 182, 110, 222), (96, 294, 110, 336)])
 
     clear_checkpoints = [
         # NW Carrier Drop + West Shaft

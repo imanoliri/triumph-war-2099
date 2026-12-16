@@ -46,9 +46,16 @@ if(fs.existsSync('assets/audio/gm-bank.js')){
  music.select(0);interval();assert(samples>0,'Music should use Windows PCM samples when available');music.stop();
  console.log('Passed Windows MIDI sample integrity, 128 melodic programs, loop bounds and sample-based note scheduling.');
 }
-const themes=['title','snow','maritime','capital','desert','jungle','volcanic','undercity','industrial','mercenary','toxic-marsh','airless-moon','floating-habitats','abandoned','orbital-scrapyard'];
+const baseThemes=['title','snow','maritime','capital','desert','jungle','volcanic','undercity','industrial','mercenary','toxic-marsh','airless-moon','floating-habitats','abandoned','orbital-scrapyard'];
+const stagePlanets=baseThemes.filter(k=>k!=='title');
+const themes=[...baseThemes,...stagePlanets.flatMap(k=>[`${k}-m2`,`${k}-boss`])];
 const matrix=sandbox.window.ROYALTY_FREE_MUSIC;
 assert.deepEqual(Object.keys(matrix),themes);
+for(const key of stagePlanets){
+ assert(matrix[key].duration>matrix[`${key}-m2`].duration&&matrix[`${key}-m2`].duration>matrix[`${key}-boss`].duration,`Tempo must escalate for ${key}: base > m2 > boss`);
+ assert.equal(music.getThemeTrackKey(key,'m2'),`${key}-m2`);
+ assert.equal(music.getThemeTrackKey(key,'boss'),`${key}-boss`);
+}
 for(const [key,t] of Object.entries(matrix)){
  assert(t.duration>0&&t.notes.length>0,key);
  for(let i=0;i<t.notes.length;i++){const n=t.notes[i];assert.equal(n.length,6);assert(n.every(Number.isFinite));assert(n[0]>=0&&n[0]+n[1]<=t.duration);assert(n[1]>0);assert(n[2]>=0&&n[2]<=127);assert(n[3]>0&&n[3]<=1);if(i)assert(n[0]>=t.notes[i-1][0]);}
@@ -151,6 +158,38 @@ menuCtrl.openMissionMenu('custom-orbital-derelict-relay-strike');
 assert.equal(gameMusic.currentTrack(),'orbital-scrapyard','Orbital Scrapyard briefing previews orbital-scrapyard');
 menuCtrl.deploySelected();
 assert.equal(gameMusic.currentTrack(),'orbital-scrapyard','Deploying custom mission retains planet track');
+
+// #42: Three-stage progression & replay transitions per planet (Slow Base -> Faster M2 -> Intense Boss -> Replay -> Return).
+menuCtrl.openPlanet('volcanic');
+assert.equal(gameMusic.currentTrack(),'volcanic','Ignis Planet Hub plays slow base track');
+menuCtrl.openMissionMenu('custom-volcanic-forge-strike');
+assert.equal(gameMusic.currentTrack(),'volcanic','Ignis M1 keeps slow base track');
+menuCtrl.openMissionMenu('custom-volcanic-fissure-bridges-m2');
+assert.equal(gameMusic.currentTrack(),'volcanic-m2','Ignis M2 escalates to faster -m2 arrangement');
+menuCtrl.deploySelected();
+assert.equal(gameMusic.currentTrack(),'volcanic-m2','Deploying Ignis M2 keeps -m2 arrangement');
+menuCtrl.openMissionMenu('custom-volcanic-quarry-trident-m3');
+assert.equal(gameMusic.currentTrack(),'volcanic-boss','Ignis M3 Boss briefing escalates to intense -boss arrangement');
+menuCtrl.deploySelected();
+assert.equal(gameMusic.currentTrack(),'volcanic-boss','Deploying Ignis M3 Boss plays -boss arrangement');
+const bossStopsBeforeReplay=stopped;
+gameApi.restartMission();
+assert(stopped>bossStopsBeforeReplay,'Replaying boss mission stops prior voices with zero overlap');
+assert.equal(gameMusic.currentTrack(),'volcanic-boss','Replaying boss mission preserves -boss track');
+menuCtrl.openPlanet('volcanic');
+assert.equal(gameMusic.currentTrack(),'volcanic','Returning to Planet Hub restores slow base track');
+
+for(const planet of stagePlanets){
+ const planetMissions=gameBox.window.TriumphCampaignMenuData.getPlanet(planet==='desert'?'khora-prime':planet).missions;
+ for(const mid of planetMissions){
+  if(/^\d+$/.test(String(mid)))continue;
+  menuCtrl.openMissionMenu(mid);
+  const expected=String(mid).endsWith('-m3')?`${planet}-boss`:(String(mid).endsWith('-m2')||mid==='custom-desert-beneath-dunes-variant-b')?`${planet}-m2`:planet;
+  assert.equal(gameMusic.currentTrack(),expected,`${mid} selects ${expected}`);
+  menuCtrl.deploySelected();
+  assert.equal(gameMusic.currentTrack(),expected,`${mid} deploy retains ${expected}`);
+ }
+}
 
 gameMusic.stop();
 assert.equal(gameInterval,null);

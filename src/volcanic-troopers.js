@@ -17,7 +17,7 @@ window.TriumphVolcanicTroopers=(()=>{
   if(!calibrated){
    for(const h of s.thermalHazards||[]){
     if(h.phase!=='warning')continue;
-    list.push({kind:'thermal',ref:h,x:h.x,y:h.y,radius:45,remaining:Math.max(0,h.timer||0)});
+    list.push({kind:'thermal',ref:h,x:h.x,y:h.y,radius:h.radius||45,remaining:Math.max(0,h.timer||0)});
    }
   }
   for(const tg of s.bossTelegraphs||[]){

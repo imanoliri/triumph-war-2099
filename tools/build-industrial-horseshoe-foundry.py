@@ -55,7 +55,7 @@ def build(out_dir: Path):
     pc.draw_wall_segment((328, 128, 338, 260), door_gaps=[(326, 178, 340, 206)])
     pc.draw_wall_segment((174, 250, 338, 262))
     # NE Ring->Boss divider
-    pc.draw_wall_segment((330, 102, 498, 112), door_gaps=[(368, 100, 412, 114)])
+    pc.draw_wall_segment((330, 102, 500, 112), door_gaps=[(368, 100, 412, 114)])
 
     clear_checkpoints = [
         {"label": "nw-carrier-drop", "x": 92, "y": 200, "radius": 18},

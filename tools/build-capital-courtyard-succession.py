@@ -62,15 +62,15 @@ def build(out_dir: Path):
     pc.draw_wall_segment((304, 20, 314, 158), door_gaps=[(302, 58, 316, 102)])
     pc.draw_wall_segment((400, 20, 410, 158), door_gaps=[(398, 70, 412, 116)])
     # North-to-South terrace wall with twin descending stair arches
-    pc.draw_wall_segment((102, 154, 498, 166), door_gaps=[(130, 152, 174, 168), (336, 152, 380, 168)])
+    pc.draw_wall_segment((102, 154, 500, 166), door_gaps=[(130, 152, 174, 168), (336, 152, 380, 168)])
 
     # SW Locked Armory enclosure (56px north doorway at x=146..174 -> 292..348px)
     pc.draw_wall_segment((104, 266, 204, 276), door_gaps=[(146, 264, 174, 278)])
-    pc.draw_wall_segment((198, 276, 208, 364))
+    pc.draw_wall_segment((198, 276, 208, 368))
 
     # SE Transit Vault enclosure (44px north gate mouth at x=410..454 -> 820..908px covered by laserGate)
-    pc.draw_wall_segment((342, 266, 498, 276), door_gaps=[(410, 264, 454, 278)])
-    pc.draw_wall_segment((342, 276, 352, 364))
+    pc.draw_wall_segment((342, 266, 500, 276), door_gaps=[(410, 264, 454, 278)])
+    pc.draw_wall_segment((342, 276, 352, 368))
 
     clear_checkpoints = [
         # NW Carrier Staging + Connector

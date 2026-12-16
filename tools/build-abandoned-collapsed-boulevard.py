@@ -29,11 +29,11 @@ def build(out_dir):
 
     # Ruined Masonry Compound Walls (preserving clean wide >=56px doors/streets so 7 HP Robot moves smoothly)
     # NE Archive south wall with 272 door gap at (405..442 in 512 => 810..884 in 1024)
-    c.draw_wall_segment((345, 166, 468, 178), door_gaps=[(404, 164, 444, 180)], solid=True)
+    c.draw_wall_segment((345, 166, 490, 178), door_gaps=[(404, 164, 444, 180)], solid=True)
     # NE Archive west partition with breach/flank opening
-    c.draw_wall_segment((338, 60, 350, 174), door_gaps=[(336, 92, 352, 132)], solid=True)
+    c.draw_wall_segment((338, 28, 350, 174), door_gaps=[(336, 92, 352, 132)], solid=True)
     # SW Ruin wing partition separating SW Staging flank from Central Boulevard
-    c.draw_wall_segment((204, 248, 216, 342), door_gaps=[(202, 284, 218, 326)], solid=True)
+    c.draw_wall_segment((204, 248, 216, 358), door_gaps=[(202, 284, 218, 326)], solid=True)
     # Center Boulevard dividing median pillars (creating flanking alleys around (512, 384))
     c.draw_wall_segment((162, 152, 178, 210), door_gaps=[], solid=True)
     c.draw_wall_segment((298, 200, 314, 250), door_gaps=[], solid=True)

@@ -38,7 +38,7 @@ def build(out_dir):
     c.draw_bridge_abutment((654, 344, 812, 424), clear_if_walkable=True)
 
     # Island habitat cover bulkheads & airlock thresholds
-    c.draw_wall_segment((292, 54, 304, 128), door_gaps=[(290, 74, 306, 108)], solid=True)
+    c.draw_wall_segment((292, 46, 304, 132), door_gaps=[(290, 74, 306, 108)], solid=True)
     c.draw_helipad(46, 100, r=14)
     c.draw_helipad(215, 306, r=18)
     c.draw_caution_strip((144, 74, 160, 116))

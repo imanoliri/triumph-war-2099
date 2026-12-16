@@ -158,4 +158,65 @@ s.customWaves.index = s.customWaves.arrivals.length;
 run();
 assert.equal(s.mode, 'victory', 'Victory awarded cleanly');
 
+// 5. #39: Central compound magma source tuned & relocated clear of opening squad/lanes without global magma nerf
+assert.deepEqual(JSON.parse(JSON.stringify(w.TriumphVolcanicHazards.rules)), {
+  triggerRadius: 45,
+  warningDuration: 1.0,
+  activeDuration: 1.5,
+  cooldownDuration: 1.5,
+  damageInterval: 0.5,
+  baseDamage: 1
+}, '#39 Global volcanic hazard rules preserved');
+
+fresh();
+s.aliens = [];
+s.nests = [];
+s.customWaves = w.TriumphMissions.createWaves({ ...s.customMission, waves: [] });
+// Remove Cooling Troopers to verify a normal squad survives opening & crosses compound without Cooling Troopers
+s.humans = s.humans.filter(u => u.type !== 'cooling-trooper');
+const compoundHaz = s.thermalHazards.find(h => h.x > 500 && h.y > 400);
+assert(compoundHaz && compoundHaz.radius === 30, '#39 Relocated compound magma source present with tuned 30px radius');
+for (const u of s.humans) {
+  assert(Math.hypot(u.x - compoundHaz.x, u.y - compoundHaz.y) > compoundHaz.radius, '#39 Starting squad clears compound magma zone');
+}
+s.mode = 'playing';
+if (w.triumph.state().paused) b.document.querySelector('#pause').onclick();
+for (let i = 0; i < 200; i++) f.update(0.05); // 10s opening without moving
+assert(s.humans.every(u => u.alive), '#39 Normal squad survives 10s opening inside compound without Cooling Troopers');
+
+// Normal squad traverses central compound route (west door -> center -> north door -> south door) with zero magma deaths
+const normalSquad = s.humans.filter(u => u.type === 'soldier');
+for (const u of normalSquad) f.selection.add(u);
+for (const wp of [{ x: 388, y: 390 }, { x: 490, y: 400 }, { x: 536, y: 268 }, { x: 508, y: 524 }]) {
+  f.attackMoveTo(wp, true);
+  for (let i = 0; i < 250; i++) f.update(0.04);
+}
+assert(normalSquad.every(u => u.alive), '#39 Normal squad traverses compound exits without Cooling Troopers');
+
+// Hazard still threatens anyone standing inside it when active, and Cooling Trooper still quenches it
+const probe = normalSquad[0];
+probe.x = compoundHaz.x;
+probe.y = compoundHaz.y;
+const beforeHazHp = probe.hp;
+compoundHaz.phase = 'active';
+compoundHaz.timer = 1.0;
+compoundHaz.damageTimer = 0;
+f.update(0.04);
+assert(probe.hp < beforeHazHp, '#39 Relocated compound magma hazard still deals damage when stepped in');
+
+fresh();
+const cooler = s.humans.find(u => u.type === 'cooling-trooper');
+const cHaz = s.thermalHazards.find(h => h.x === compoundHaz.x && h.y === compoundHaz.y);
+cooler.x = cHaz.x - 80;
+cooler.y = cHaz.y;
+cooler.cooling.readyAt = 0;
+cooler.cool = 0;
+cHaz.phase = 'warning';
+cHaz.timer = 0.5;
+s.mode = 'playing';
+if (w.triumph.state().paused) b.document.querySelector('#pause').onclick();
+f.update(0.04);
+assert.equal(cHaz.phase, 'cooldown', '#39 Cooling Trooper still quenches relocated compound magma hazard');
+
+
 console.log('Passed Volcanic Forge Strike (Center Siege v2) objective, profile, route, turret, breach-chain, slag, and victory checks.');
