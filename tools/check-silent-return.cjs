@@ -24,6 +24,17 @@ fresh();s.mode='playing';const frozen=JSON.stringify(s);f.update(5);assert.equal
 for(const difficulty of ['veryeasy','easy','normal','hard','veryhard']){box.document.querySelector('#difficulty').value=difficulty;box.document.querySelector('#difficulty').onchange();assert.equal(api.state().customId,id);assert(w.__fixture().state.terminals.every(t=>!t.active&&!t.used));}
 fresh();s.customAirPending=false;s.terminals.forEach(t=>t.active=t.used=true);s.humans.forEach(h=>{h.x=392;h.y=72;h.external={until:1e6};h.shieldUntil=1e6;});s.aliens=[];s.mode='playing';box.document.querySelector('#pause').onclick();f.update(.02);assert.equal(s.mode,'victory');const merits=s.merits;f.update(1);assert.equal(s.merits,merits);api.loadMission(3);assert.equal(api.state().merits,0);assert.equal(w.__fixture().state.rules.minimumTime,35);assert(w.__fixture().state.rules.victoryTerminals.includes(257));api.loadCustomMission(id);assert.equal(api.state().merits,merits);
 fresh();s.humans.forEach(h=>h.alive=false);s.mode='playing';box.document.querySelector('#pause').onclick();f.update(.02);assert.equal(s.mode,'defeat','Ordinary total exhaustion loses');
-console.log('Passed Silent Return legitimate unlock, actual outbound/open/laser/return movement, extraction radius/living/support gates, tactical/reset/difficulty/reward/original isolation.');
+// Living commanders outside extraction never block extraction, and commanders alone inside never trigger it.
+fresh();s.customAirPending=false;s.terminals.forEach(t=>t.active=t.used=true);
+for(const h of s.humans){h.external={until:1e6};h.shieldUntil=1e6;if(h.type==='commander'){h.x=840;h.y=392;}else{h.x=392;h.y=72;}}
+assert.equal(f.missionProgress().outside,0,'Commanders outside extraction do not increment outside count');
+assert(f.missionProgress().ready,'Extraction succeeds even with all commanders outside the zone');
+s.aliens=[];s.mode='playing';box.document.querySelector('#pause').onclick();f.update(.02);assert.equal(s.mode,'victory','Victory triggers with all non-commander troops in extraction and commanders outside');
+
+fresh();s.customAirPending=false;s.terminals.forEach(t=>t.active=t.used=true);
+for(const h of s.humans){if(h.type==='commander'){h.x=392;h.y=72;}else{h.x=840;h.y=392;}}
+assert(!f.missionProgress().ready,'Commanders inside extraction never satisfy non-commander extraction');
+
+console.log('Passed Silent Return legitimate unlock, actual outbound/open/laser/return movement, commander extraction exclusion, extraction radius/living/support gates, tactical/reset/difficulty/reward/original isolation.');
 
 

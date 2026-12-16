@@ -90,16 +90,25 @@ s.humans.forEach(u => (u.alive = false));
 run();
 assert.equal(s.mode, 'defeat', 'Defeat on total army loss');
 
-// Victory condition test
+// Victory condition test: commanders stay outside extraction while non-commander troops extract
 fresh();
 s.terminals.forEach(t => (t.active = true));
 const extractionZone = s.customMission.objective.extractLivingGroundHumans;
+// Commanders alone inside extraction with non-commanders outside must NOT trigger victory
 s.humans.forEach(u => {
-  u.x = extractionZone.x;
-  u.y = extractionZone.y;
+  if (u.type === 'commander') { u.x = extractionZone.x; u.y = extractionZone.y; }
+  else { u.x = 876; u.y = 380; }
 });
+assert.equal(f.missionProgress().ready, false, 'Commanders alone in extraction do not trigger victory');
+// Non-commander troops in extraction while commanders remain outside -> must trigger victory
+s.humans.forEach(u => {
+  if (u.type === 'commander') { u.x = 836; u.y = 370; }
+  else { u.x = extractionZone.x; u.y = extractionZone.y; }
+});
+assert.equal(f.missionProgress().outside, 0, 'Living commanders outside zone do not count toward extraction outside');
+assert.equal(f.missionProgress().ready, true, 'Extraction ready when all non-commanders reach zone despite commanders outside');
 run();
-assert.equal(s.mode, 'victory', 'Victory awarded on terminal hack activation and extraction zone reach');
+assert.equal(s.mode, 'victory', 'Victory awarded on terminal hack activation and non-commander extraction zone reach');
 
 console.log('Passed Undercity Tunnels Breach objective, profile, route, vent bug and victory checks.');
 
