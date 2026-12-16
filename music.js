@@ -107,6 +107,9 @@
 
  function resolveTrack(handle) {
   if (handle === undefined || handle === null) return window.ORIGINAL_MUSIC?.[0] || window.ROYALTY_FREE_MUSIC?.['title'];
+  if (String(handle).trim() === '13') {
+   return window.ORIGINAL_MUSIC?.[13] || window.ORIGINAL_MUSIC?.[14] || window.ORIGINAL_MUSIC?.[0];
+  }
   if (typeof handle === 'number' && handle >= 14 && handle < 14 + THEME_KEYS.length) {
    const key = THEME_KEYS[handle - 14];
    return window.ROYALTY_FREE_MUSIC?.[key] || window.ORIGINAL_MUSIC?.[0];
@@ -137,12 +140,19 @@
 
  function getMissionTrackKey(mission) {
   if (!mission || typeof mission !== 'object') return resolveThemeKey(mission);
+  const rawId = mission.id !== undefined && mission.id !== null ? String(mission.id).trim() : '';
+  const isOrigIndex = /^(?:[0-8])$/.test(rawId);
+  if (mission.kind === 'original' || isOrigIndex) {
+   if (typeof mission.music === 'number') return mission.music;
+   const mapIndex = mission.baseMapIndex ?? (isOrigIndex ? window.ORIGINAL?.maps?.[Number(rawId)]?.index : undefined);
+   const origHandle = mapIndex !== undefined ? window.ORIGINAL_RULES?.maps?.[mapIndex]?.music : undefined;
+   if (typeof origHandle === 'number') return origHandle;
+  }
   const env = mission.environment || (mission.planetId === 'khora-prime' ? 'desert' : mission.planetId);
   const base = resolveThemeKey(env);
   if (base === 'title') return 'title';
-  const id = String(mission.id || '');
-  if (mission.role === 'boss' || Boolean(mission.boss) || /-m3$/i.test(id)) return `${base}-boss`;
-  if (/-m2$/i.test(id) || id === 'custom-desert-beneath-dunes-variant-b') return `${base}-m2`;
+  if (mission.role === 'boss' || Boolean(mission.boss) || /-m3$/i.test(rawId)) return `${base}-boss`;
+  if (/-m2$/i.test(rawId)) return `${base}-m2`;
   return base;
  }
 

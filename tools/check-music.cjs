@@ -84,6 +84,7 @@ music.bindSelector(element);assert.equal(element.value,'auto');
 for(const key of themes){const before=scheduled;element.value=key;changed();assert.equal(music.currentTrack(),key);assert.equal(music.override(),key);assert(scheduled>before,'Every theme schedules oscillator notes: '+key);music.select(9);assert.equal(music.currentTrack(),key,'Manual override persists on mission transition/restart');}
 element.value='auto';changed();assert.equal(music.currentTrack(),9,'Auto restores latest mission assignment');
 music.select(0);assert.equal(music.currentTrack(),0);element.value='13';changed();assert.equal(music.currentTrack(),'13','Numeric string selector preserves original track handles');
+interval();const stopsBeforeTrack0=stopped;music.setOverride('auto');music.select(0);assert(stopped>stopsBeforeTrack0,'Original track 14 selector ("13") resolves to ORIGINAL_MUSIC[14] rather than track 0');
 music.setOverride('auto');for(let i=0;i<14;i++){music.select(i);assert.equal(music.currentTrack(),i);}
 for(let i=0;i<themes.length;i++){music.select(14+i);assert.equal(music.currentTrack(),14+i);assert.equal(music.getThemeTrack(themes[i]),matrix[themes[i]]);}
 music.enabled(false);const count=scheduled;music.select('snow');assert.equal(scheduled,count);music.enabled(true);assert(scheduled>count);music.stop();assert.equal(interval,null);
@@ -184,11 +185,59 @@ for(const planet of stagePlanets){
  for(const mid of planetMissions){
   if(/^\d+$/.test(String(mid)))continue;
   menuCtrl.openMissionMenu(mid);
-  const expected=String(mid).endsWith('-m3')?`${planet}-boss`:(String(mid).endsWith('-m2')||mid==='custom-desert-beneath-dunes-variant-b')?`${planet}-m2`:planet;
+  const expected=String(mid).endsWith('-m3')?`${planet}-boss`:String(mid).endsWith('-m2')?`${planet}-m2`:planet;
   assert.equal(gameMusic.currentTrack(),expected,`${mid} selects ${expected}`);
   menuCtrl.deploySelected();
   assert.equal(gameMusic.currentTrack(),expected,`${mid} deploy retains ${expected}`);
  }
+}
+
+// #55: Full original legacy mission soundtrack preservation across entry, replay, M1..M9 progression, menu browse/close, and dropdown switches.
+const expectedOrigHandles=[0,9,3,8,4,6,5,10,11];
+assert.equal(gameMusic.getMissionTrackKey({id:'1',kind:'original',baseMapIndex:7}),9,'Original mission metadata resolves MIDI handle directly');
+assert.equal(gameMusic.getMissionTrackKey({id:'0',environment:'Desert',role:'boss'}),0,'Original mission index never routes to -boss variant');
+for(let idx=0;idx<9;idx++){
+ menuCtrl.openMissionMenu(String(idx));
+ assert.equal(gameMusic.currentTrack(),'title',`Original M${idx+1} briefing plays title`);
+ menuCtrl.deploySelected();
+ assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} deploy plays MIDI handle ${expectedOrigHandles[idx]}`);
+ menuCtrl.replayMission(String(idx));
+ assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} replay preserves MIDI handle ${expectedOrigHandles[idx]}`);
+}
+gameApi.loadMission(1);
+assert.equal(gameMusic.currentTrack(),0,'Progression starts on M1 MIDI 0');
+for(let idx=0;idx<8;idx++){
+ gameBox.window.__fixture().state.mode='victory';
+ gameBox.document.querySelector('#start').onclick();
+ assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx+1],`Advancing from M${idx+1} to M${idx+2} selects MIDI handle ${expectedOrigHandles[idx+1]}`);
+}
+gameApi.loadMission(2);
+assert.equal(gameMusic.currentTrack(),9,'M2 active on MIDI 9');
+menuCtrl.openPlanet('snow');
+assert.equal(gameMusic.currentTrack(),'snow','Browsing Cryon previews snow');
+menuCtrl.openMissionMenu('custom-volcanic-quarry-trident-m3');
+assert.equal(gameMusic.currentTrack(),'volcanic-boss','Previewing Ignis Boss plays volcanic-boss');
+menuCtrl.close();
+assert.equal(gameMusic.currentTrack(),9,'#55: Closing campaign overlay restores active original M2 MIDI handle 9');
+
+gameApi.loadCustomMission('custom-volcanic-quarry-trident-m3');
+assert.equal(gameMusic.currentTrack(),'volcanic-boss');
+const missionSelectEl=gameBox.document.querySelector('#mission');
+missionSelectEl.value='0';
+missionSelectEl.onchange({target:missionSelectEl});
+assert.equal(gameMusic.currentTrack(),0,'Switching dropdown from boss back to original M1 restores MIDI handle 0');
+
+for(const [legacyId,legacyTrack] of [
+ ['custom-desert-beneath-dunes','desert'],
+ ['custom-desert-beneath-dunes-variant-b','desert'],
+ ['custom-rocks-relay','capital'],
+ ['custom-rocks-relay-basin','capital'],
+ ['custom-rocks-switchback-mesa','capital'],
+ ['custom-base-last-convoy','capital'],
+ ['custom-flash-silent-return','capital']
+]){
+ gameApi.loadCustomMission(legacyId);
+ assert.equal(gameMusic.currentTrack(),legacyTrack,`#55: Legacy scenario ${legacyId} retains baseline track ${legacyTrack}`);
 }
 
 gameMusic.stop();

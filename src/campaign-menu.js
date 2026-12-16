@@ -1145,9 +1145,38 @@ window.TriumphCampaignMenu = (() => {
       return showVictoryModal({ ...payload, missionId });
     }
 
+    function restoreActiveBattleMusic() {
+      if (!state.hasDeployed) return;
+      const st = window.triumph?.state?.();
+      if (!st) return;
+      if (st.customId) {
+        const custom = window.TriumphCustomMissions?.get?.(st.customId);
+        const target = window.TriumphMusic?.getMissionTrackKey?.(
+          custom || { id: st.customId, environment: st.customMission?.environment }
+        );
+        if (target !== undefined && window.TriumphMusic?.currentTrack?.() !== target) {
+          window.TriumphMusic?.select?.(target);
+        }
+        return;
+      }
+      if (typeof st.mission === 'number' && st.mission >= 1 && st.mission <= 9) {
+        const idx = st.mission - 1;
+        const origTrack = window.TriumphMusic?.getMissionTrackKey?.({
+          id: String(idx),
+          kind: 'original',
+          baseMapIndex: window.ORIGINAL?.maps?.[idx]?.index
+        });
+        if (origTrack !== undefined && window.TriumphMusic?.currentTrack?.() !== origTrack) {
+          window.TriumphMusic?.select?.(origTrack);
+        }
+      }
+    }
+
     function close() {
+      const wasOpen = !shell.hidden;
       window.TriumphUnitDemos?.unmountAll?.(shell);
       shell.hidden = true;
+      if (wasOpen) restoreActiveBattleMusic();
     }
 
     openMenuBtn?.addEventListener?.('click', () => {
