@@ -215,4 +215,37 @@ for (const [missionId, type] of [['custom-jungle-canopy-recon', 'field-medic'], 
   assert(!leg.humans.some(u => u.veteran || u.ability || u.medic || u.flamer || u.jetpack));
 }
 
-console.log('Passed campaign soldiers checks: Field Medic, Flamethrower Trooper, Jetpack Infantry, Jungle/Undercity rosters, and all 9 Mk-II auto-plus-manual abilities.');
+// 6. #28 Demolition Trooper Cluster Magma: valid target activation, stale focus fallback, nest death burst, out-of-range & cooldown
+{
+  const b = setup('custom-volcanic-forge-strike');
+  const demo = b.f.addTroop(52, 300, 400, 'demolition-trooper');
+  b.cs.promoteVeteran(demo, b.s);
+  demo.ability.readyAt = 0;
+
+  // Auto-tactical AI out of range (>170px) must NOT waste cooldown or trigger
+  const farBug = { x: 600, y: 400, hp: 10, alive: true, type: 'soldier', team: 'alien', cool: 100 };
+  b.s.aliens = [farBug];
+  b.s.nests = [];
+  b.s.humans = [demo];
+  if (b.w.triumph.state().paused) b.elements['#pause'].onclick();
+  b.f.update(0.05);
+  assert.equal(demo.ability.readyAt, 0, '#28 Out-of-range target does not auto-trigger Cluster Magma');
+
+  // Stale focusTarget far away (out of splash range) + valid live target -> falls back to valid target and activates cleanly
+  const stale = { x: 200, y: 200, hp: 0, alive: false, type: 'soldier', team: 'alien' };
+  const liveBug = { x: 390, y: 400, hp: 10, alive: true, type: 'soldier', team: 'alien', cool: 100 };
+  const nest = { x: 400, y: 400, hp: 2 };
+  demo.focusTarget = stale;
+  b.s.aliens = [liveBug];
+  b.s.nests = [nest];
+  const fired = b.cs.activateAbility(demo, b.s, { visible: b.f.visible, blocked: b.f.blocked, damage: b.f.damage, burst: () => {}, sound: () => {}, dist: (a, c) => Math.hypot(a.x - c.x, a.y - c.y), emitAcousticEvent: () => {} });
+  assert.equal(fired, true, '#28 Cluster Magma activates with stale focus + valid target');
+  assert(liveBug.hp < 10, '#28 Cluster Magma damages live bug (fell back from stale focus)');
+  assert(nest.hp <= 0, '#28 Cluster Magma destroys nearby nest');
+  assert((b.s.clusterBlasts || []).length === 1 && b.s.clusterBlasts[0].points.length === 3, '#28 Records visual cluster crater rings');
+  assert(demo.ability.readyAt > b.s.t, '#28 Starts 7s cooldown');
+  // Cooldown blocks re-trigger
+  assert.equal(b.cs.activateAbility(demo, b.s, { visible: b.f.visible, blocked: b.f.blocked, damage: b.f.damage, burst: () => {}, sound: () => {}, dist: (a, c) => Math.hypot(a.x - c.x, a.y - c.y), emitAcousticEvent: () => {} }), false, '#28 Cooldown prevents immediate re-trigger');
+}
+
+console.log('Passed campaign soldiers checks: Field Medic, Flamethrower Trooper, Jetpack Infantry, Jungle/Undercity rosters, #28 Cluster Magma, and all 9 Mk-II auto-plus-manual abilities.');

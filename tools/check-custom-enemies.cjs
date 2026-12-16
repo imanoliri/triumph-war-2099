@@ -166,10 +166,53 @@ const makeMarine = (b, x, y) => {
   assert(marine.tetheredUntil > b.s.t, 'Completed wind-up locks 55% slow on target');
   assert.equal(b.w.TriumphCampaignSoldiers.humanSpeedMultiplier(marine, b.s.t), 0.45);
 
-  // Killing hunter immediately clears slow
+  // Killing hunter immediately clears slow & stops pull immediately
   b.f.damage(hunter, 20, 0);
   b.f.update(0.02);
   assert(!marine.tetheredUntil || marine.tetheredUntil <= b.s.t, 'Killing Tether Hunter immediately ends slow');
+  const xAfterKill = marine.x;
+  marine.anchor = { x: xAfterKill, y: marine.y };
+  b.f.update(0.2);
+  assert.equal(marine.x, xAfterKill, '#32 Killing hunter immediately stops pull');
+}
+
+// 4b. #32 Tether Hunter faster pull verification, range/windup preserved, readable reaction window, LOS break stops pull
+{
+  const b = setup();
+  const outHunter = b.ce.create('tether-hunter', 500, 400, { nextTetherAt: 0 });
+  assert.equal(outHunter.customEnemy.range, 165, '#32 Range stays 165px');
+  assert.equal(outHunter.customEnemy.windup, 1.1, '#32 Windup stays 1.1s');
+  assert(outHunter.customEnemy.pullSpeed >= 60, '#32 Noticeably fast post-latch reel speed');
+
+  // Out of 165px latch range does not initiate tether
+  b.s.aliens = [outHunter];
+  const farMarine = makeMarine(b, 320, 400); // 180px > 165px
+  b.f.update(0.2);
+  assert.equal((b.s.tetherLines || []).length, 0, '#32 Latch range stays bounded at 165px');
+
+  // Inside range (140px): 1.1s windup preserves reaction window before lock/reel
+  outHunter.x = 500; outHunter.y = 400;
+  farMarine.x = 360; // 140px
+  farMarine.order = 3;
+  farMarine.anchor = { x: 360, y: 400 };
+  b.f.update(0.2);
+  assert.equal((b.s.tetherLines || []).length, 1);
+  assert.equal(farMarine.x, 360, '#32 No pull occurs before 1.1s windup completes (readable reaction window)');
+  for (let i = 0; i < 24; i++) b.f.update(0.05); // passes 1.1s windup -> locks
+  assert(farMarine.tetheredUntil > b.s.t, '#32 Locks after windup');
+  const startDist = Math.hypot(outHunter.x - farMarine.x, outHunter.y - farMarine.y);
+  for (let i = 0; i < 10; i++) b.f.update(0.05); // +0.5s pull at 72 px/s -> ~36px closer
+  const pulledDist = Math.hypot(outHunter.x - farMarine.x, outHunter.y - farMarine.y);
+  assert(startDist - pulledDist >= 25, `#32 Reels target noticeably faster (${(startDist - pulledDist).toFixed(1)}px in 0.5s)`);
+  assert(pulledDist >= 17.5, '#32 Respects pullStopDist (~18px) without crushing inside');
+
+  // Break LOS stops pull immediately
+  b.s.rocks = [{ x: 430, y: 360, w: 20, h: 80 }];
+  b.f.update(0.05);
+  const frozenX = farMarine.x;
+  farMarine.anchor = { x: frozenX, y: farMarine.y };
+  b.f.update(0.25);
+  assert.equal(farMarine.x, frozenX, '#32 Breaking LOS snaps tether and stops pull immediately');
 }
 
 // 5. Brood Courier: 9 HP, patrols pads, 1.6s yellow sack telegraph, unloads 2 bugs (finite 3), kill destroys eggs

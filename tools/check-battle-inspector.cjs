@@ -31,13 +31,26 @@ const inspectorEl = {
   removeAttribute(k) { inspectorAttrs.delete(k); }
 };
 const emptyEl = { hidden: false };
+const rosterEl = {
+  hidden: true,
+  innerHTML: '',
+  onclick: null,
+  clickType(type) {
+    this.onclick?.({ target: { closest: () => ({ getAttribute: () => type }) } });
+  }
+};
 const origQS = sandbox.document.querySelector;
-sandbox.document.querySelector = id => (id === '#unit-inspector' ? inspectorEl : id === '#unit-inspector-empty' ? emptyEl : origQS(id));
+sandbox.document.querySelector = id => (id === '#unit-inspector' ? inspectorEl : id === '#unit-inspector-empty' ? emptyEl : id === '#unit-roster' ? rosterEl : origQS(id));
 
 const html = fs.readFileSync('index.html', 'utf8');
-assert(html.includes('<div class="battle-stage">'), 'index.html wraps battlefield and inspector dock in .battle-stage');
+assert(html.includes('<div class="battle-stage">'), 'index.html wraps battlefield, nav rail, and right rail in .battle-stage');
+assert(html.includes('<aside class="battle-nav-rail"'), 'index.html places campaign nav on left .battle-nav-rail');
+assert(html.includes('<div class="battle-right-rail">'), 'index.html uses right .battle-right-rail');
 assert(html.includes('<aside class="inspector-dock"'), 'index.html defines .inspector-dock beside battlefield');
+assert(html.includes('id="unit-roster"'), 'index.html defines #unit-roster inside Unit Intel');
 assert(html.includes('id="unit-inspector-empty"'), 'index.html defines #unit-inspector-empty');
+assert(!html.includes('id="special-ability"'), '#35: standalone #special-ability button removed from index.html');
+assert(!html.includes('id="place-charge"'), '#37: manual #place-charge button removed from index.html');
 assert(!html.split('<nav class="command-panel"')[1].split('</nav>')[0].includes('id="unit-inspector"'), 'index.html removes #unit-inspector from .command-panel');
 
 // Load campaign-menu-data.js just like index.html does so dossiers/portraits resolve.
@@ -227,4 +240,44 @@ tickFrame();
 assert.equal(inspectorEl.hidden, true, 'Briefing after loadMission keeps inspector hidden');
 assert.equal(emptyEl.hidden, false, 'Briefing after loadMission keeps empty prompt visible');
 
-console.log('Passed docked unit inspector checks: friendly/specialist/commander/drone/bug/custom/boss/nest clicks, widened boss radius, empty ground clear, empty-state toggle, squad composition strip, commander-mode enemy inspect, zero on-canvas ring/HP overlay, dead target skip and mission reset.');
+// #36: #unit-roster displays every collected soldier type (including 0-count fallen/undeployed types) and inspects without issuing orders.
+{
+  api.loadCustomMission('custom-snow-whiteout-signal');
+  const fsState = sandbox.window.__fixture();
+  const sRoster = fsState.state;
+  sRoster.mode = 'playing';
+  const sniper = sRoster.humans.find(h => h.type === 'snow-sniper');
+  const gunner = sRoster.humans.find(h => h.type === 'winter-gunner');
+  assert(sniper && gunner, 'Mission starts with snow-sniper and winter-gunner');
+  sRoster.collectedTroopTypes = [...new Set([...(sRoster.collectedTroopTypes || []), 'snow-sniper', 'winter-gunner', 'commando'])];
+  // Kill all winter-gunners so it is a collected 0-count type
+  for (const h of sRoster.humans) if (h.type === 'winter-gunner') { h.alive = false; h.hp = 0; }
+  tickFrame();
+  assert.equal(rosterEl.hidden, false, '#unit-roster is visible during mission');
+  assert(rosterEl.innerHTML.includes('data-troop-type="snow-sniper"'), 'Roster includes snow-sniper');
+  assert(rosterEl.innerHTML.includes('data-troop-type="winter-gunner"'), 'Roster includes 0-count winter-gunner');
+  assert(rosterEl.innerHTML.includes('data-troop-type="commando"'), 'Roster includes undeployed commando');
+
+  // Issue explicit selection/order baseline and click 0-count roster entry -> must inspect without changing orders or selection
+  fsState.inputState.selection.clear();
+  fsState.inputState.selection.add(sniper);
+  sniper.order = 3;
+  const orderBefore = sniper.order;
+  const modeBefore = fsState.inputState.mouseMode;
+  rosterEl.clickType('winter-gunner');
+  tickFrame();
+  assert.equal(inspectorEl.hidden, false, 'Clicking 0-count roster entry shows Unit Intel');
+  assert(inspectorEl.innerHTML.includes('Winter Gunner'), 'Intel displays Winter Gunner');
+  assert(inspectorEl.innerHTML.includes('DEPLOYED 0'), 'Intel reflects 0 currently deployed');
+  assert(rosterEl.innerHTML.includes('data-troop-type="winter-gunner" aria-pressed="true"'), 'Selected roster chip shows aria-pressed=true');
+  assert.equal(sniper.order, orderBefore, 'Roster click never alters battle order');
+  assert.equal(fsState.inputState.selection.size, 1 && fsState.inputState.selection.has(sniper) ? 1 : 0, 'Roster click preserves unit selection');
+  assert.equal(fsState.inputState.mouseMode, modeBefore, 'Roster click preserves mouseMode');
+
+  // Click another collected live type (snow-sniper) -> switches displayed intel in place
+  rosterEl.clickType('snow-sniper');
+  tickFrame();
+  assert(inspectorEl.innerHTML.includes('Snow Sniper'), 'Clicking second roster chip updates Unit Intel to Snow Sniper');
+}
+
+console.log('Passed docked unit inspector + #35/#36 HUD rail and clickable collected roster checks.');

@@ -1263,7 +1263,7 @@ window.TriumphUnitDemos = (() => {
         } else {
           drawExplosion(ctx, hx, 62, 16, step01(p, 4.1, 4.6), '#d46bff', '#ff9ef5');
         }
-        const s1x = locked ? lerp(58, 72, smooth01(p, 1.3, 3.6)) : lerp(42, 58, smooth01(p, 0, 1.3));
+        const s1x = locked ? lerp(58, 128, smooth01(p, 1.3, 3.6)) : lerp(42, 58, smooth01(p, 0, 1.3));
         drawTrooper(ctx, 'soldier', s1x, 48, 0, p, { tethered: locked, moving: true });
         drawTrooper(ctx, 'soldier', 58, 84, -0.2, p);
         if (p >= 0.7 && p < 3.6) {
@@ -1279,7 +1279,7 @@ window.TriumphUnitDemos = (() => {
           ctx.restore();
         }
         for (const t0 of [2.5, 3.0, 3.5, 4.0]) fireShotPair(ctx, 70, 82, hx, 62, p, t0, 0.35);
-        caption = p < 1.3 ? '1.1S MAGENTA SNARE WINDUP' : p < 3.6 ? '55% SLOW · FOCUS HUNTER' : 'HUNTER DOWN · SNARE SNAPPED';
+        caption = p < 1.3 ? '1.1S MAGENTA SNARE WINDUP' : p < 3.6 ? 'REELING IN TARGET · FOCUS HUNTER' : 'HUNTER DOWN · TETHER SNAPPED';
         break;
       }
 

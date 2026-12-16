@@ -84,6 +84,8 @@ window.TriumphCustomEnemies = (() => {
         range: 165,
         windup: 1.1,
         slowDuration: 1.8,
+        pullSpeed: opts.pullSpeed ?? 72,
+        pullStopDist: opts.pullStopDist ?? 18,
         nextTetherAt: opts.nextTetherAt ?? 0,
         tether: null
       };
@@ -357,9 +359,25 @@ window.TriumphCustomEnemies = (() => {
             target.tetheredBy = a;
           }
         }
-      } else if (!target?.alive || s.t >= th.activeUntil || target.tetheredUntil <= s.t) {
+      } else if (!target?.alive || target.hp <= 0 || s.t >= th.activeUntil || target.tetheredUntil <= s.t || (helpers.visible && !helpers.visible(a, target))) {
         clearTether(a);
         ce.nextTetherAt = s.t + 1.5;
+      } else {
+        const dx = a.x - target.x;
+        const dy = a.y - target.y;
+        const d = Math.hypot(dx, dy);
+        a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+        const stopDist = ce.pullStopDist ?? 18;
+        const pullSpeed = ce.pullSpeed ?? 72;
+        if (d > stopDist && target.type !== 'convoy-crawler' && target.type !== 'air' && !target.jetpack?.leap) {
+          const stepDist = Math.min(d - stopDist, pullSpeed * dt);
+          const nx = Math.max(12, Math.min(1012, target.x + (dx / d) * stepDist));
+          const ny = Math.max(38, Math.min(752, target.y + (dy / d) * stepDist));
+          const blocked = helpers.blocked;
+          if (!blocked || !blocked(nx, target.y)) target.x = nx;
+          if (!blocked || !blocked(target.x, ny)) target.y = ny;
+          target.movingUntil = Math.max(target.movingUntil || 0, s.t + 0.1);
+        }
       }
     } else {
       const target = nearestVisibleHuman(a, s, 260, helpers.visible);

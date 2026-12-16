@@ -54,6 +54,9 @@ function makeElement(tag, initial = {}) {
     className: initial.className || '',
     textContent: '',
     hidden: false,
+    open: false,
+    showModal() { this.open = true; },
+    close() { this.open = false; },
     style: { cssText: '' },
     value: initial.value || '',
     disabled: false,
@@ -639,4 +642,92 @@ box.document.querySelector('#units-close').onclick();
   box.document.querySelector = prevQS;
 }
 
-console.log('Passed Concept A Orbital Star-Map, Khora Prime hub, 14 planet + 13 boss + 35 trooper + 8 enemy PNGs, 55/55 per-mission themes, planet-scoped #mission selector, unified Allied->Hostile dossier order, live radar & deployment transitions.');
+// 8. Verify #26 top .cm-primary-bar above dossiers & #27 Victory Modal (Next Mission / Replay / Return to Star Map)
+{
+  ctrl.openStarMap();
+  const preStar = findAll(shell, () => true);
+  const starBar = preStar.findIndex(n => (n.className || '').includes('cm-primary-bar'));
+  const starGrid = preStar.findIndex(n => (n.className || '').includes('cm-starmap-grid'));
+  assert.ok(starBar >= 0 && starBar < starGrid, '#26: Star-Map .cm-primary-bar precedes main Star-Map grid & hero');
+
+  ctrl.openPlanet('khora-prime');
+  const prePlanet = findAll(shell, () => true);
+  const planetBar = prePlanet.findIndex(n => (n.className || '').includes('cm-primary-bar'));
+  const planetOverview = prePlanet.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
+  assert.ok(planetBar >= 0 && planetBar < planetOverview, '#26: Planet Hub .cm-primary-bar precedes dossiers');
+
+  ctrl.openMissionMenu('0');
+  const preBrief = findAll(shell, () => true);
+  const briefBar = preBrief.findIndex(n => (n.className || '').includes('cm-primary-bar'));
+  const briefOverview = preBrief.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
+  assert.ok(briefBar >= 0 && briefBar < briefOverview, '#26: Mission Briefing .cm-primary-bar precedes dossiers');
+
+  assert.equal(menuData.getNextMissionId('0'), '1', 'M1 next mission is M2 (1)');
+  assert.equal(menuData.getNextMissionId('8'), null, 'M9 Crystal Chamber (8) is finale (null)');
+  assert.equal(menuData.getNextMissionId('custom-volcanic-forge-strike'), 'custom-volcanic-fissure-bridges-m2', 'Ignis M1 leads to M2');
+  assert.equal(menuData.getNextMissionId('custom-volcanic-quarry-trident-m3'), null, 'Ignis M3 Boss is planet finale (null)');
+
+  const victoryModalEl = makeElement('dialog');
+  const prevQS3 = box.document.querySelector;
+  box.document.querySelector = id => (id === '#victory-modal' ? victoryModalEl : prevQS3(id));
+  const vCtrl = menuApi.init({ disablePolling: true, startHidden: true });
+
+  // Early campaign victory -> Next Mission + Replay Current Mission
+  box.window.triumph.loadMission(1);
+  vCtrl.onMissionVictory({ missionId: '0', merits: 150, kills: 12, army: 10 });
+  assert.equal(victoryModalEl.open, true, '#27: Early victory opens #victory-modal');
+  const vBtnsEarly = findAll(victoryModalEl, n => n.tagName === 'BUTTON');
+  assert.ok(vBtnsEarly.some(b => b.datasetAction === 'victory-next' && b.textContent === 'Next Mission'), '#27: Shows Next Mission on early mission');
+  const replayBtn = vBtnsEarly.find(b => b.datasetAction === 'victory-replay' && b.textContent === 'Replay Current Mission');
+  assert.ok(replayBtn, '#27: Shows Replay Current Mission');
+
+  const completedBeforeReplay = [...vCtrl.getState().completed];
+  replayBtn.click();
+  assert.equal(victoryModalEl.open, false, '#27: Replay closes victory modal');
+  assert.equal(box.window.triumph.state().mission, 1, '#27: Replay restarts same mission');
+  assert.deepEqual([...vCtrl.getState().completed], completedBeforeReplay, '#27: Replay does not change campaign progress');
+
+  // Re-open early victory and click Next Mission -> advances to mission 2
+  vCtrl.onMissionVictory({ missionId: '0', merits: 150, kills: 12, army: 10 });
+  const nextBtn = findAll(victoryModalEl, n => n.datasetAction === 'victory-next')[0];
+  nextBtn.click();
+  assert.equal(victoryModalEl.open, false, '#27: Next Mission closes victory modal');
+  assert.equal(box.window.triumph.state().mission, 2, '#27: Next Mission loads mission 2');
+
+  // Finale victory -> Return to Star Map instead of Next Mission
+  box.window.triumph.loadMission(9);
+  vCtrl.onMissionVictory({ missionId: '8', merits: 500, kills: 40, army: 14 });
+  assert.equal(victoryModalEl.open, true, '#27: Finale victory opens #victory-modal');
+  const vBtnsFinale = findAll(victoryModalEl, n => n.tagName === 'BUTTON');
+  assert.ok(!vBtnsFinale.some(b => b.datasetAction === 'victory-next'), '#27: Finale hides Next Mission');
+  const starMapBtn = vBtnsFinale.find(b => b.datasetAction === 'victory-starmap' && b.textContent === 'Return to Star Map');
+  assert.ok(starMapBtn, '#27: Finale shows Return to Star Map');
+  assert.ok(vBtnsFinale.some(b => b.datasetAction === 'victory-replay'), '#27: Finale retains Replay Current Mission');
+  starMapBtn.click();
+  assert.equal(victoryModalEl.open, false);
+  assert.equal(shell.hidden, false);
+  assert.equal(vCtrl.getState().view, 'starmap', '#27: Return to Star Map opens Star-Map');
+
+  // Planet boss finale (Ignis M3)
+  box.window.triumph.loadCustomMission('custom-volcanic-quarry-trident-m3');
+  vCtrl.onMissionVictory({ missionId: 'custom-volcanic-quarry-trident-m3', merits: 300, kills: 20, army: 8 });
+  const bossBtns = findAll(victoryModalEl, n => n.tagName === 'BUTTON');
+  assert.ok(bossBtns.some(b => b.datasetAction === 'victory-starmap'), '#27: Planet boss finale shows Return to Star Map');
+  vCtrl.closeVictoryModal();
+
+  // Defeat keeps #victory-modal closed
+  box.window.triumph.loadMission(1);
+  if (box.window.triumph.state().paused) box.document.querySelector('#pause').onclick();
+  const stDefeat = box.window.__fixture().state;
+  stDefeat.mode = 'playing';
+  stDefeat.humans = [];
+  stDefeat.reinforcements = [];
+  stDefeat.drops = [];
+  box.window.__fixture().update(0.02);
+  assert.equal(stDefeat.mode, 'defeat', 'Defeat state reached');
+  assert.equal(victoryModalEl.open, false, '#27: Defeat never opens victory modal');
+
+  box.document.querySelector = prevQS3;
+}
+
+console.log('Passed Concept A Orbital Star-Map, #26 top CTAs, #27 victory modal flow, Khora Prime hub, 14 planet + 13 boss + 35 trooper + 8 enemy PNGs, 55/55 per-mission themes, planet-scoped #mission selector, unified Allied->Hostile dossier order, live radar & deployment transitions.');
