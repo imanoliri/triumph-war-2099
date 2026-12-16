@@ -412,6 +412,14 @@ window.TriumphMapElements = (() => {
         h.damageTimer = 0;
         continue;
       }
+      if (h.phase === 'warning' && s.cryoDomes?.some(d => d.until > s.t && Math.hypot(h.x - d.x, h.y - d.y) <= (h.radius || 45) + d.radius)) {
+        h.phase = 'cooldown';
+        h.timer = (h.cooldownDuration ?? 1.5) + 1.5;
+        h.damageTimer = 0;
+        h.quenchedUntil = s.t + 1.5;
+        burst?.(h.x, h.y, Math.round((h.radius || 45) * 0.65), '#96ecff');
+        continue;
+      }
       h.timer -= dt;
       if (h.phase === 'cooldown') {
         if (h.timer <= 0) {
@@ -596,10 +604,15 @@ window.TriumphMapElements = (() => {
           ctx.lineWidth = 3;
           ctx.stroke();
         } else {
-          ctx.fillStyle = '#33110022';
+          ctx.fillStyle = (h.quenchedUntil || 0) > t ? '#2a6f8f33' : '#33110022';
           ctx.beginPath();
           ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
           ctx.fill();
+          if ((h.quenchedUntil || 0) > t) {
+            ctx.strokeStyle = '#96ecffaa';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
         }
       }
     }

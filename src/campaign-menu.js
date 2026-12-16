@@ -3,6 +3,7 @@
 window.TriumphCampaignMenu = (() => {
   const STORAGE_KEY = 'triumph_completed_missions_v1';
   let activeSyncMissionSelect = null;
+  let activeMenuController = null;
   const CUSTOM_ENEMY_NAMES = Object.freeze({
     'brace-beetle': 'Brace Beetle (Frontal Shield)',
     'signal-moth': 'Signal Moth (Pack Coordinator)',
@@ -310,6 +311,7 @@ window.TriumphCampaignMenu = (() => {
     const optionsBtn = document.querySelector('#options');
     const openMenuBtn = document.querySelector('#open-menu');
     const gameCanvas = document.querySelector('#game');
+    const victoryModalEl = document.querySelector('#victory-modal');
 
     const completed = loadCompleted();
     const state = {
@@ -319,6 +321,7 @@ window.TriumphCampaignMenu = (() => {
       hasDeployed: false
     };
     let activeMissionId = String(missionSelect?.value && missionSelect.value !== '__switch_planet__' ? missionSelect.value : '0');
+    let shownVictoryToken = null;
 
     function syncMissionSelect(missionId) {
       const id = String(missionId ?? activeMissionId ?? state.selectedMissionId ?? '0');
@@ -416,6 +419,25 @@ window.TriumphCampaignMenu = (() => {
           el('p', { className: 'cm-subtitle', text: subtitleText })
         ]),
         el('div', { className: 'cm-top-actions' }, controls)
+      ]);
+    }
+
+    function buildPrimaryActionBar({ contextLabel, selectionTitle, actionId, actionText, accent, onAction }) {
+      return el('div', {
+        className: 'cm-primary-bar',
+        style: accent ? `--mission-accent:${accent}` : ''
+      }, [
+        el('div', { className: 'cm-primary-bar-info' }, [
+          el('span', { className: 'cm-eyebrow', text: contextLabel }),
+          el('strong', { className: 'cm-primary-title', text: selectionTitle })
+        ]),
+        el('button', {
+          type: 'button',
+          className: 'cm-btn cm-btn-primary cm-primary-cta',
+          'data-action': actionId,
+          text: actionText,
+          onClick: onAction
+        })
       ]);
     }
 
@@ -570,20 +592,21 @@ window.TriumphCampaignMenu = (() => {
         el('div', { className: 'cm-kv-col' }, [
           el('span', { className: 'cm-kv-label', text: 'STANDARD FORCES' }),
           el('div', { className: 'cm-pill-row' }, planetTroopers.core.map(c => el('span', { className: 'cm-pill', text: c.name })))
-        ]),
-        el('div', { className: 'cm-intel-actions' }, [
-          el('button', {
-            type: 'button',
-            className: 'cm-btn cm-btn-primary',
-            'data-action': 'enter-planet',
-            text: `ENTER ${planet.name.toUpperCase()} (${planet.missions.length} MISSIONS) →`,
-            onClick: () => openPlanet(planet.id)
-          })
         ])
       ]);
 
+      const primaryBar = buildPrimaryActionBar({
+        contextLabel: `SELECTED PLANET · ${planet.missions.length} MISSIONS`,
+        selectionTitle: `${planet.name.toUpperCase()} · ${planet.biomeLabel}`,
+        actionId: 'enter-planet',
+        actionText: 'Continue to Planet →',
+        accent: planet.accent,
+        onAction: () => openPlanet(planet.id)
+      });
+
       return el('div', { className: 'cm-frame' }, [
         header,
+        primaryBar,
         el('div', { className: 'cm-starmap-grid' }, [
           el('div', { className: 'cm-starmap-left' }, [mapBox, quickStrip]),
           intelPanel
@@ -730,6 +753,15 @@ window.TriumphCampaignMenu = (() => {
       ]);
 
       const selectedTheme = buildThemeForMission(state.selectedMissionId);
+      const primaryBar = buildPrimaryActionBar({
+        contextLabel: `${planet.name.toUpperCase()} · SELECTED MISSION`,
+        selectionTitle: `${selectedTheme.code}. ${selectedTheme.title}`,
+        actionId: 'open-briefing',
+        actionText: 'Continue to Briefing →',
+        accent: selectedTheme.accent || planet.accent,
+        onAction: () => openMissionMenu(state.selectedMissionId)
+      });
+
       const footer = el('footer', { className: 'cm-footer' }, [
         el('button', {
           type: 'button',
@@ -737,14 +769,7 @@ window.TriumphCampaignMenu = (() => {
           text: '← BACK TO PLANETS',
           onClick: () => openStarMap()
         }),
-        el('span', { className: 'cm-footer-note', text: `Selected: ${selectedTheme.code} · ${selectedTheme.title}` }),
-        el('button', {
-          type: 'button',
-          className: 'cm-btn cm-btn-primary',
-          'data-action': 'open-briefing',
-          text: 'OPEN MISSION BRIEFING →',
-          onClick: () => openMissionMenu(state.selectedMissionId)
-        })
+        el('span', { className: 'cm-footer-note', text: `Selected: ${selectedTheme.code} · ${selectedTheme.title}` })
       ]);
 
       const planetEnemies = data.getPlanetEnemies(planet.id);
@@ -761,6 +786,7 @@ window.TriumphCampaignMenu = (() => {
 
       return el('div', { className: 'cm-frame' }, [
         header,
+        primaryBar,
         el('div', { className: 'cm-hub-grid' }, [leftCol, rightCol]),
         dossierOverview,
         footer
@@ -865,6 +891,15 @@ window.TriumphCampaignMenu = (() => {
         isCoreFallback
       });
 
+      const primaryBar = buildPrimaryActionBar({
+        contextLabel: `${planet.name.toUpperCase()} · MISSION ${theme.code}`,
+        selectionTitle: theme.title,
+        actionId: 'deploy-mission',
+        actionText: 'Play Mission ▶',
+        accent: theme.accent,
+        onAction: () => deploySelected()
+      });
+
       const footer = el('footer', { className: 'cm-footer' }, [
         el('button', {
           type: 'button',
@@ -877,18 +912,12 @@ window.TriumphCampaignMenu = (() => {
           className: 'cm-btn',
           text: 'STAR-MAP',
           onClick: () => openStarMap()
-        }),
-        el('button', {
-          type: 'button',
-          className: 'cm-btn cm-btn-primary cm-deploy-btn',
-          'data-action': 'deploy-mission',
-          text: 'DEPLOY IN TACTICAL MODE ▶',
-          onClick: () => deploySelected()
         })
       ]);
 
       return el('div', { className: 'cm-frame', style: `--mission-accent:${theme.accent};--mission-soft:${theme.accentSoft}` }, [
         header,
+        primaryBar,
         banner,
         el('div', { className: 'cm-mission-grid' }, [visualCard, intelCard]),
         fullBriefBox,
@@ -906,13 +935,16 @@ window.TriumphCampaignMenu = (() => {
     }
 
     function openStarMap() {
+      closeVictoryModal();
       state.view = 'starmap';
       shell.hidden = false;
+      shell.scrollTop = 0;
       if (!state.hasDeployed) window.TriumphMusic?.select?.('title');
       render();
     }
 
     function openPlanet(planetId) {
+      closeVictoryModal();
       const planet = data.getPlanet(planetId);
       state.selectedPlanetId = planet.id;
       if (!planet.missions.includes(state.selectedMissionId)) {
@@ -920,18 +952,21 @@ window.TriumphCampaignMenu = (() => {
       }
       state.view = 'planet';
       shell.hidden = false;
+      shell.scrollTop = 0;
       window.TriumphMusic?.unlock?.();
       window.TriumphMusic?.select?.(planet.id === 'khora-prime' ? 'title' : planet.id);
       render();
     }
 
     function openMissionMenu(missionId) {
+      closeVictoryModal();
       const id = String(missionId ?? state.selectedMissionId);
       const planet = data.getPlanetForMission(id);
       state.selectedPlanetId = planet.id;
       state.selectedMissionId = id;
       state.view = 'mission';
       shell.hidden = false;
+      shell.scrollTop = 0;
       const theme = buildThemeForMission(id);
       window.TriumphMusic?.select?.(
         theme.kind === 'custom'
@@ -941,9 +976,12 @@ window.TriumphCampaignMenu = (() => {
       render();
     }
 
-    function deploySelected() {
+    function loadAndDeployMission(missionId) {
       window.TriumphUnitDemos?.unmountAll?.(shell);
-      const id = String(state.selectedMissionId);
+      const id = String(missionId);
+      const planet = data.getPlanetForMission(id);
+      state.selectedPlanetId = planet.id;
+      state.selectedMissionId = id;
       syncMissionSelect(id);
       if (missionSelect) missionSelect.value = id;
       if (window.TriumphCustomMissions?.get(id)) {
@@ -957,6 +995,136 @@ window.TriumphCampaignMenu = (() => {
         triggerControl(startBtn);
       }
       gameCanvas?.focus?.();
+    }
+
+    function deploySelected() {
+      loadAndDeployMission(state.selectedMissionId);
+    }
+
+    function replayMission(missionId) {
+      closeVictoryModal();
+      shownVictoryToken = null;
+      const id = String(missionId ?? activeMissionId ?? state.selectedMissionId ?? '0');
+      window.TriumphUnitDemos?.unmountAll?.(shell);
+      if (typeof window.triumph?.restartMission === 'function') {
+        window.triumph.restartMission();
+      } else if (window.TriumphCustomMissions?.get(id)) {
+        window.triumph?.loadCustomMission(id);
+      } else {
+        window.triumph?.loadMission(Number(id) + 1);
+      }
+      state.hasDeployed = true;
+      close();
+      if (window.triumph?.state?.().mode === 'briefing') {
+        triggerControl(startBtn);
+      }
+      gameCanvas?.focus?.();
+    }
+
+    function closeVictoryModal() {
+      if (!victoryModalEl) return;
+      if (typeof victoryModalEl.close === 'function' && victoryModalEl.open) {
+        victoryModalEl.close();
+      }
+      victoryModalEl.open = false;
+    }
+
+    function isVictoryOpen() {
+      return Boolean(victoryModalEl?.open);
+    }
+
+    function showVictoryModal(payload = {}) {
+      const st = window.triumph?.state?.();
+      const missionId = String(
+        payload.missionId ??
+        st?.customId ??
+        (typeof st?.mission === 'number' ? st.mission - 1 : activeMissionId ?? state.selectedMissionId ?? '0')
+      );
+      markVictory(missionId);
+      if (!victoryModalEl) return false;
+      const theme = buildThemeForMission(missionId);
+      const nextId = data.getNextMissionId(missionId);
+      const nextTheme = nextId ? buildThemeForMission(nextId) : null;
+      const merits = payload.merits ?? st?.merits ?? 0;
+      const kills = payload.kills ?? st?.kills ?? 0;
+      const army = payload.army ?? st?.army ?? 0;
+
+      const primaryBtn = nextId
+        ? el('button', {
+          type: 'button',
+          className: 'cm-btn cm-btn-primary',
+          'data-action': 'victory-next',
+          text: 'Next Mission',
+          onClick: () => {
+            closeVictoryModal();
+            shownVictoryToken = null;
+            loadAndDeployMission(nextId);
+          }
+        })
+        : el('button', {
+          type: 'button',
+          className: 'cm-btn cm-btn-primary',
+          'data-action': 'victory-starmap',
+          text: 'Return to Star Map',
+          onClick: () => {
+            closeVictoryModal();
+            shownVictoryToken = null;
+            openStarMap();
+          }
+        });
+
+      const replayBtn = el('button', {
+        type: 'button',
+        className: 'cm-btn',
+        'data-action': 'victory-replay',
+        text: 'Replay Current Mission',
+        onClick: () => replayMission(missionId)
+      });
+
+      victoryModalEl.innerHTML = '';
+      victoryModalEl.appendChild(el('div', {
+        className: 'cm-victory-card',
+        style: `--mission-accent:${theme.accent}`
+      }, [
+        el('span', {
+          className: 'cm-eyebrow',
+          text: `${theme.planet.name.toUpperCase()} · MISSION ${theme.code}`
+        }),
+        el('h2', {
+          id: 'victory-modal-title',
+          text: nextId ? 'MISSION COMPLETE' : 'CAMPAIGN FINALE COMPLETE'
+        }),
+        el('p', { className: 'cm-victory-mission', text: theme.title }),
+        el('div', { className: 'cm-pill-row cm-victory-stats' }, [
+          el('span', { className: 'cm-pill cm-pill-gold', text: `MERITS ${merits}` }),
+          el('span', { className: 'cm-pill cm-pill-accent', text: `KILLS ${kills}` }),
+          el('span', { className: 'cm-pill', text: `SURVIVORS ${army}` })
+        ]),
+        nextTheme
+          ? el('p', { className: 'cm-muted cm-victory-next-hint', text: `Up next: ${nextTheme.code}. ${nextTheme.title}` })
+          : el('p', { className: 'cm-muted cm-victory-next-hint', text: `${theme.planet.name} campaign operations complete.` }),
+        el('div', { className: 'cm-victory-actions' }, [primaryBtn, replayBtn])
+      ]));
+
+      if (typeof victoryModalEl.showModal === 'function') {
+        if (!victoryModalEl.open) victoryModalEl.showModal();
+      } else {
+        victoryModalEl.open = true;
+      }
+      return true;
+    }
+
+    function onMissionVictory(payload = {}) {
+      const st = window.triumph?.state?.();
+      const missionId = String(
+        payload.missionId ??
+        st?.customId ??
+        (typeof st?.mission === 'number' ? st.mission - 1 : activeMissionId ?? state.selectedMissionId ?? '0')
+      );
+      const token = `${missionId}:${st?.time ?? ''}:${payload.merits ?? st?.merits ?? ''}`;
+      if (shownVictoryToken === token && isVictoryOpen()) return false;
+      shownVictoryToken = token;
+      return showVictoryModal({ ...payload, missionId });
     }
 
     function close() {
@@ -984,7 +1152,7 @@ window.TriumphCampaignMenu = (() => {
     }
 
     function anyDialogOpen() {
-      return ['#controls', '#unit-guide', '#reinforcement-menu'].some(sel => Boolean(document.querySelector(sel)?.open));
+      return ['#controls', '#unit-guide', '#reinforcement-menu', '#victory-modal'].some(sel => Boolean(document.querySelector(sel)?.open));
     }
 
     function onMenuKey(e) {
@@ -1012,9 +1180,12 @@ window.TriumphCampaignMenu = (() => {
         if (!st) return;
         if (st.mode === 'victory') {
           const activeId = st.customId || (typeof st.mission === 'number' ? String(st.mission - 1) : null);
-          if (activeId && !completed.has(activeId)) {
-            markVictory(activeId);
+          if (activeId) {
+            onMissionVictory({ missionId: activeId, merits: st.merits, kills: st.kills, army: st.army });
           }
+        } else {
+          shownVictoryToken = null;
+          if (isVictoryOpen() && st.mode === 'defeat') closeVictoryModal();
         }
       }, 600);
     }
@@ -1034,16 +1205,22 @@ window.TriumphCampaignMenu = (() => {
       openStarMap();
     }
 
-    return {
+    const controller = {
       openStarMap,
       openPlanet,
       openMissionMenu,
       deploySelected,
+      replayMission,
+      onMissionVictory,
+      closeVictoryModal,
+      isVictoryOpen,
       syncMissionSelect,
       close,
       markVictory,
-      getState: () => ({ ...state, completed: [...completed], hidden: shell.hidden })
+      getState: () => ({ ...state, completed: [...completed], hidden: shell.hidden, victoryOpen: isVictoryOpen() })
     };
+    activeMenuController = controller;
+    return controller;
   }
 
   if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.__TRIUMPH_NO_AUTO_MENU) {
@@ -1054,5 +1231,12 @@ window.TriumphCampaignMenu = (() => {
     }
   }
 
-  return Object.freeze({ init, renderRadarCanvas, syncMissionSelect: missionId => activeSyncMissionSelect?.(missionId) });
+  return Object.freeze({
+    init,
+    renderRadarCanvas,
+    syncMissionSelect: missionId => activeSyncMissionSelect?.(missionId),
+    onMissionVictory: payload => activeMenuController?.onMissionVictory?.(payload),
+    closeVictoryModal: () => activeMenuController?.closeVictoryModal?.(),
+    isVictoryOpen: () => Boolean(activeMenuController?.isVictoryOpen?.())
+  });
 })();

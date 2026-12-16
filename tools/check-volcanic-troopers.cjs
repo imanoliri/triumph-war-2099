@@ -19,4 +19,66 @@ for(const type of ['demolition-trooper','cooling-trooper']){const b=fresh(type);
 for(const delta of [24,24.001]){const b=fresh('demolition-trooper'),a=foe(400+delta);b.s.aliens=[a];b.s.demolitionCharges=[{x:400,y:400,owner:0,armedAt:0}];b.v.step(b.s,services(b));assert.equal(a.hp,delta===24?26:30,'Inclusive enemy trigger');}
 {const b=fresh('demolition-trooper'),a=foe(420);b.s.aliens=[a];b.s.rocks=[{x:410,y:390,w:1,h:20}];b.s.demolitionCharges=[{x:400,y:400,owner:0,armedAt:0}];b.v.step(b.s,services(b));assert.equal(a.hp,30);assert.equal(b.s.demolitionCharges.length,1,'Terrain blocks trigger');b.s.rocks=[];const p={x:430,y:400,left:429,top:399,w:2,h:2,hp:4},friendly=b.u;b.s.props=[p];b.v.step(b.s,services(b));assert.equal(p.hp,0);assert(p.destroyed);assert.equal(friendly.hp,2);}
 for(const type of ['demolition-trooper','cooling-trooper']){const b=fresh(type),a=foe(610);a.stoppedUntil=100;b.s.aliens=[a];b.u.ai={target:a,nextScan:100,hesitateUntil:0};b.u.order=3;b.elements['#pause'].onclick();for(let i=0;i<200;i++)b.f.update(.02);assert(Math.hypot(b.u.x-400,b.u.y-400)<=50.01,'Real-update Defend leash');const c=fresh(type),target=foe();target.stoppedUntil=100;c.s.aliens=[target];c.u.ai={target,nextScan:100,hesitateUntil:0};c.u.order=1;c.s.humans.push({x:100,y:400,id:1,type:'commander',team:'human',hp:100,alive:true,cool:100,external:{until:1e6}});c.elements['#pause'].onclick();for(let i=0;i<50;i++)c.f.update(.02);assert(c.u.x<380,'Real-update Follow retains leader movement with nearby target');}
-console.log('Passed Volcanic production cone/timing/slow/terrain, charges/placement/cancel/finite/arming/trigger/blast, factories/caps and world isolation.');
+// #31: Cooling Trooper automatically quenches incoming magma eruptions (prioritizing imminent ally threats, respecting range/LOS/cooldown).
+{
+  const b = fresh('cooling-trooper');
+  const ally = { x: 480, y: 400, team: 'human', type: 'soldier', alive: true, hp: 1 };
+  b.s.humans.push(ally);
+  // Two incoming warning hazards inside 160px: urgent hazard right under ally (imminent), plus harmless hazard further away
+  b.s.floorHazards = [
+    { kind: 'slag', phase: 'warning', x: 350, y: 340, radius: 24, timer: 1.8 },
+    { kind: 'slag', phase: 'warning', x: 480, y: 400, radius: 26, timer: 0.4 }
+  ];
+  b.s.t = 0.2;
+  b.elements['#pause'].onclick(); // unpause for live update
+  b.f.update(0.04);
+  assert.equal(b.s.floorHazards[1].phase, 'cooldown', '#31 Cooling Trooper automatically quenches imminent ally-threatening magma warning');
+  assert(b.s.floorHazards[1].quenchedUntil > b.s.t, '#31 Quench window applied');
+  assert.equal(b.s.floorHazards[0].phase, 'warning', '#31 Prioritizes imminent ally-threatening eruption');
+
+  // Out-of-range (>160px) and cooldown cases produce no fake quench
+  const farHaz = { kind: 'slag', phase: 'warning', x: 700, y: 400, radius: 26, timer: 0.5 };
+  b.s.floorHazards = [farHaz];
+  b.u.cooling.readyAt = 0;
+  b.u.cool = 0;
+  b.f.update(0.04);
+  assert.equal(farHaz.phase, 'warning', '#31 Out-of-range warning is never fake-quenched');
+
+  const nearHaz = { kind: 'slag', phase: 'warning', x: 460, y: 400, radius: 26, timer: 0.5 };
+  b.s.floorHazards = [nearHaz];
+  b.u.cooling.readyAt = 99;
+  b.u.cool = 0;
+  b.f.update(0.04);
+  assert.equal(nearHaz.phase, 'warning', '#31 Cooling Trooper on recharge cooldown does not fake-quench');
+}
+
+// #37: Demolition Trooper autonomous satchel placement (legal spot, no duplicates, skips without threats or force-move or 0 remaining).
+{
+  const b = fresh('demolition-trooper');
+  b.elements['#pause'].onclick(); // unpause
+  // No enemy threat -> places nothing
+  b.f.update(0.2);
+  assert.equal((b.s.demolitionCharges || []).length, 0, '#37 No satchel placed when no approaching threat');
+  assert.equal(b.u.demolition.remaining, 5);
+
+  // Approaching ground enemy within engagement proximity -> autonomously queues and plants charge
+  const a = foe(455, 400);
+  b.s.aliens = [a];
+  for (let i = 0; i < 35; i++) b.f.update(0.04);
+  assert.equal(b.u.demolition.remaining, 4, '#37 Demolition Trooper autonomously plants 1 satchel on approaching enemy');
+  assert.equal((b.s.demolitionCharges || []).length, 1);
+  // Running longer with same threat must NOT duplicate within 64px
+  for (let i = 0; i < 30; i++) b.f.update(0.04);
+  assert.equal(b.u.demolition.remaining, 4, '#37 Avoids duplicate satchel placement nearby');
+
+  // Force-move skips autonomous placement
+  const b2 = fresh('demolition-trooper');
+  b2.s.aliens = [foe(455, 400)];
+  b2.f.selection.add(b2.u);
+  b2.f.attackMoveTo({ x: 600, y: 400 }, true);
+  b2.elements['#pause'].onclick();
+  for (let i = 0; i < 20; i++) b2.f.update(0.04);
+  assert.equal(b2.u.demolition.remaining, 5, '#37 Force-move skips autonomous satchel placement');
+}
+
+console.log('Passed Volcanic production cone/timing/slow/terrain, #31 auto-quench, #37 auto-satchel, charges/placement/cancel/finite/arming/trigger/blast, factories/caps and world isolation.');

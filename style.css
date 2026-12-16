@@ -1,8 +1,8 @@
-*{box-sizing:border-box}body{margin:0;background:#070b07;color:#a6b79a;font:13px Consolas,monospace;display:grid;min-height:100vh;place-items:center}main{width:min(100vw,1340px);padding:12px 14px}canvas{display:block;width:100%;aspect-ratio:4/3;background:#111;image-rendering:pixelated;border:1px solid #36522b;outline:none}main > section:not(.campaign-shell){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px}main > section:not(.campaign-shell) > span{flex:1;min-width:260px;font-size:11px}button,select{background:#172313;color:#b2e095;border:1px solid #456737;padding:8px 12px;font:inherit;cursor:pointer}button:hover{background:#29421f}dialog{background:#111d0e;color:#c1d4b7;border:1px solid #6b9a4a;max-width:650px;padding:28px}dialog::backdrop{background:#000b}h2{color:#7bdd45}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{padding:10px;text-align:left;border-bottom:1px solid #35482e}label{display:block;margin:15px 0}p{line-height:1.6}.muted{color:#83947a;font-size:11px}
+*{box-sizing:border-box}body{margin:0;background:#070b07;color:#a6b79a;font:13px Consolas,monospace;display:grid;min-height:100vh;place-items:center}main{width:min(100vw,1520px);padding:10px 14px}canvas{display:block;width:100%;aspect-ratio:4/3;background:#111;image-rendering:pixelated;border:1px solid #36522b;outline:none}main > section:not(.campaign-shell){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px}main > section:not(.campaign-shell) > span{flex:1;min-width:260px;font-size:11px}button,select{background:#172313;color:#b2e095;border:1px solid #456737;padding:8px 12px;font:inherit;cursor:pointer}button:hover{background:#29421f}dialog{background:#111d0e;color:#c1d4b7;border:1px solid #6b9a4a;max-width:650px;padding:28px}dialog::backdrop{background:#000b}h2{color:#7bdd45}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{padding:10px;text-align:left;border-bottom:1px solid #35482e}label{display:block;margin:15px 0}p{line-height:1.6}.muted{color:#83947a;font-size:11px}
 
 #game{touch-action:none;user-select:none;cursor:crosshair}
 
-.command-panel{margin-top:10px}.command-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.command-row button[aria-pressed="true"]{background:#42612b;color:#ecffd9;border-color:#a9e867}.command-row button:disabled{opacity:.5;cursor:default}#command-hint{margin:8px 0;font-size:12px;color:#c2d8b4}
+.command-panel{margin-top:0;border:1px solid #36522b;background:#0b130c;padding:8px;display:flex;flex-direction:column;gap:5px}.command-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.command-row button{padding:6px 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.command-row button[aria-pressed="true"]{background:#42612b;color:#ecffd9;border-color:#a9e867}.command-row button:disabled{opacity:.5;cursor:default}.command-mode-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 0;font-size:11px;color:#9cc292}.command-mode-row select{flex:1;min-width:0;padding:4px 6px;font-size:11px}#gamepad-status{margin:0;font-size:10px;color:#8aa682}#command-hint{margin:0;font-size:11px;line-height:1.35;color:#c2d8b4}
 
 #unit-guide{width:min(1050px,95vw);max-width:1050px;max-height:90vh;overflow:auto}#unit-guide header{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:-28px;background:#111d0e;z-index:1;padding:10px 0}#unit-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}.unit-card{border:1px solid #456737;background:#172313;padding:16px}.unit-card h3{color:#b2e095;display:flex;align-items:center;gap:12px;margin:0 0 14px}.unit-card img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}.unit-card dl{display:grid;grid-template-columns:85px 1fr;gap:8px;margin:0}.unit-card dt{color:#83947a}.unit-card dd{margin:0}.unit-card p{margin-bottom:0}.weapons{grid-column:1/-1}
 
@@ -33,6 +33,18 @@
 .cm-btn-primary{background:linear-gradient(180deg,#2c5a27,#1b3d18);color:#ecffd9;border-color:#84e058;font-weight:bold}
 .cm-btn-primary:hover{background:linear-gradient(180deg,#397532,#23511f)}
 .cm-btn-ghost{background:#122b31;border-color:#53ccd0;color:#c8fff9}
+.cm-primary-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#0e1910;border:1px solid var(--mission-accent,#6ab54e);border-left:4px solid var(--mission-accent,#84e058)}
+.cm-primary-bar-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cm-primary-title{font-size:14px;color:#f1f8e8;letter-spacing:.4px}
+.cm-primary-cta{padding:9px 16px;font-size:13px;white-space:nowrap}
+.cm-victory-modal{max-width:460px;width:min(460px,92vw);padding:20px}
+.cm-victory-card{display:flex;flex-direction:column;gap:10px}
+.cm-victory-card h2{margin:0;color:var(--mission-accent,#e5bd60);font-size:20px;letter-spacing:1px}
+.cm-victory-mission{margin:0;font-size:15px;font-weight:bold;color:#eef7e5}
+.cm-victory-stats{margin-top:2px}
+.cm-victory-next-hint{margin:2px 0 0}
+.cm-victory-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cm-victory-actions .cm-btn{flex:1 1 160px;padding:10px 14px}
 
 .cm-starmap-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:stretch}
 .cm-starmap-left{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -185,10 +197,24 @@
 .cm-footer-note{font-size:11px;color:#a8c19e}
 .cm-deploy-btn{padding:10px 18px;font-size:13px}
 
-/* In-Battle Unit Inspector Dock (TRI-116 / TRI-119) */
-.battle-stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+/* In-Battle 3-Rail HUD, Roster & Unit Inspector Dock */
+.battle-stage{display:grid;grid-template-columns:186px minmax(0,1fr) 296px;gap:10px;align-items:start}
+.battle-nav-rail{border:1px solid #36522b;background:#0b130c;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.battle-nav-head{font-size:10px;font-weight:bold;letter-spacing:1.1px;color:#8cb082;border-bottom:1px solid #263f24;padding-bottom:5px}
+.battle-nav-rail button,.battle-nav-rail select{width:100%;padding:7px 8px;font-size:12px;text-align:left}
+.battle-nav-rail #open-menu{background:linear-gradient(180deg,#23431e,#162b14);border-color:#69b84c;color:#ecffd9;font-weight:bold}
+.battle-credit{margin:4px 0 0;font-size:10px;line-height:1.35;color:#788a70}
+.battle-center{min-width:0;display:flex;flex-direction:column;gap:8px}
+.battle-right-rail{min-width:0;display:flex;flex-direction:column;gap:8px}
 .inspector-dock{border:1px solid #36522b;background:#0b130c;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .inspector-dock-head{font-size:11px;font-weight:bold;letter-spacing:1.1px;color:#8cb082;border-bottom:1px solid #263f24;padding-bottom:6px}
+.unit-roster{display:flex;flex-wrap:wrap;gap:4px}
+.unit-roster[hidden]{display:none}
+.ui-roster-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;font-size:11px;background:#101b11;border:1px solid #34522f;color:#c9e6b8;line-height:1.2}
+.ui-roster-chip:hover{background:#1b2f1c;border-color:#74c055}
+.ui-roster-chip-active{background:#244021;border-color:#e5bd60;color:#fff2c6}
+.ui-roster-chip-zero{opacity:.68;border-style:dashed}
+.ui-roster-count{font-size:10px;color:#8fb887;font-weight:bold}
 .inspector-dock-empty{margin:0;font-size:11px;line-height:1.45;color:#83947a}
 .inspector-dock-empty[hidden]{display:none}
 .unit-inspector{padding:9px;border:1px solid #416838;background:linear-gradient(180deg,#111d11,#0a120b);display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -232,8 +258,14 @@
 
 @media (max-width:1020px){
  .battle-stage{grid-template-columns:1fr}
+ .battle-center{order:1}
+ .battle-right-rail{order:2}
+ .battle-nav-rail{order:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .battle-nav-head,.battle-nav-rail #mission,.battle-credit{grid-column:1/-1}
 }
 @media (max-width:860px){
  .cm-starmap-grid,.cm-hub-grid,.cm-mission-grid{grid-template-columns:1fr}
  .cm-starmap-canvas{min-height:320px}
+ .cm-primary-bar{padding:8px 10px;gap:8px}
+ .cm-primary-cta{width:100%;text-align:center}
 }

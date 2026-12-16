@@ -30,4 +30,22 @@ for(const kind of ['force','focus','use','order']){const b=fresh();b.f.selection
 {const b=fresh('breacher');b.elements['#pause'].onclick();b.f.fire(b.u);b.f.update(1.399);assert(b.u.cool>0);b.f.fire(b.u);assert.equal(b.s.bullets.length,0,'Original round exhausted, no premature reload shot');b.f.update(.001);assert(b.u.cool<1e-9);b.f.fire(b.u);assert.equal(b.s.bullets.length,1,'Exact 1.4s runtime reload');}
 {const b=fresh('breacher');b.s.doors=[{x:440,y:390,w:10,h:20,cx:445,cy:400,locked:true,open:false,damage:0,durability:1}];b.f.fire(b.u);b.w.TriumphProjectiles.step(b.s,1,{W:1024,H:768,blocked:b.f.blocked,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),damage:b.f.damage,destroyProp:()=>{},wormExposed:()=>true,sound:()=>{},tone:()=>{},burst:()=>{}});assert.equal(b.s.doors[0].open,false);assert.equal(b.s.doors[0].damage,0);}
 {const b=fresh();b.f.selection.add(b.u);const a=foe(440);b.s.aliens=[a];b.f.attackMoveTo({x:600,y:400},true);b.elements['#pause'].onclick();for(let i=0;i<30;i++)b.f.update(.02);assert(b.u.x>410);assert.equal(b.s.bullets.length,0,'Force movement keeps priority over ordinary Mine-layer rifle');assert.equal(b.u.mineKit.remaining,6);assert.equal(b.s.orbitalMines,undefined);}
-console.log('Passed Orbital opt-in factories/menu/cap, explicit finite placement/arming/ground/terrain/cancellation/pause/reset and single-target Breacher range/reload/collision/wall protection. Browser unverified.');
+// #37: Mine-layer autonomously places enemy-only mines near approaching ground threats, avoids duplicates, and skips without threats or 0 remaining.
+{
+  const b = fresh('mine-layer');
+  b.elements['#pause'].onclick();
+  b.f.update(0.2);
+  assert.equal((b.s.orbitalMines || []).length, 0, '#37 No mine placed without approaching threat');
+  assert.equal(b.u.mineKit.remaining, 6);
+
+  const a = foe(455, 400);
+  b.s.aliens = [a];
+  for (let i = 0; i < 30; i++) b.f.update(0.04);
+  assert.equal(b.u.mineKit.remaining, 5, '#37 Mine-layer autonomously plants 1 mine near approaching ground enemy');
+  assert.equal((b.s.orbitalMines || []).length, 1);
+
+  for (let i = 0; i < 30; i++) b.f.update(0.04);
+  assert.equal(b.u.mineKit.remaining, 5, '#37 Mine-layer avoids duplicate mine placement nearby');
+}
+
+console.log('Passed Orbital opt-in factories/menu/cap, #37 autonomous mines, explicit finite placement/arming/ground/terrain/cancellation/pause/reset and single-target Breacher range/reload/collision/wall protection. Browser unverified.');

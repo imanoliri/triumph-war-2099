@@ -33,6 +33,14 @@ window.TriumphVolcanicHazards = (() => {
     const calibrated = s.terminals && s.terminals.length > 0 && s.terminals.every(t => t.active);
 
     for (const haz of s.thermalHazards) {
+      if (!calibrated && haz.phase === 'warning' && s.cryoDomes?.some(d => d.until > s.t && Math.hypot(haz.x - d.x, haz.y - d.y) <= rules.triggerRadius + d.radius)) {
+        haz.phase = 'cooldown';
+        haz.timer = rules.cooldownDuration + 1.5;
+        haz.damageTimer = 0;
+        haz.quenchedUntil = s.t + 1.5;
+        burst?.(haz.x, haz.y, Math.round(rules.triggerRadius * 0.65), '#96ecff');
+        continue;
+      }
       haz.timer -= dt;
       if (haz.phase === 'cooldown') {
         if (haz.timer <= 0) {

@@ -41,3 +41,39 @@ console.log('Passed Desert Rider timing, eight-direction five-pellet weapon, rep
 
 // TRI-073: a partially completed dash or a new obstruction never grants a volley.
 {let fired=0;const u=create('rider-scout'),a={x:330,y:300,type:'soldier',team:'alien',alive:true,hp:4},e=env({aliens:[a],counterShot:()=>{fired++;return true;}});r.step(u,.1,e);assert(u.evade);assert.equal(u.evade.source,a);assert.equal(fired,0);e.blocked=x=>x<285;r.step(u,.1,e);assert.equal(u.evade,null);assert(!u.counterattack);assert.equal(fired,0);assert.equal(u.evadeCool,2.5);}
+
+// #29: Desert Scouts evade projectiles, siegeGlobs, magma hazards, boss telegraphs, tether windups, avoid secondary hazards, and avoid jitter when trapped.
+{
+  // Incoming enemy projectile
+  const s1 = create('rider-scout', 300, 300);
+  r.step(s1, 0.4, env({ bullets: [{ team: 'alien', x: 260, y: 300, dx: 1, dy: 0, speed: 120, life: 1 }] }));
+  assert(s1.x !== 300 || s1.y !== 300, '#29 Scout evades incoming enemy projectile');
+  assert.notEqual(s1.y, 300, '#29 Sidesteps perpendicular to projectile flight line');
+
+  // Imminent siegeGlob explosion
+  const s2 = create('rider-scout', 300, 300);
+  r.step(s2, 0.4, env({ t: 1, siegeGlobs: [{ x: 300, y: 300, radius: 26, impactAt: 1.4 }] }));
+  assert(Math.hypot(s2.x - 300, s2.y - 300) > 26, '#29 Scout evades siegeGlob landing zone');
+
+  // Thermal magma / slag hazard
+  const s3 = create('rider-scout', 300, 300);
+  r.step(s3, 0.4, env({ t: 1, thermalHazards: [{ x: 300, y: 300, radius: 28, phase: 'warning' }] }));
+  assert(Math.hypot(s3.x - 300, s3.y - 300) > 28, '#29 Scout evades magma/thermal hazard');
+
+  // Does NOT dodge out of one hazard directly into a second hazard on one side
+  const s4 = create('rider-scout', 300, 300);
+  r.step(s4, 0.4, env({
+    t: 1,
+    aliens: [{ x: 330, y: 300, type: 'soldier', team: 'alien', alive: true, hp: 4 }],
+    floorHazards: [{ x: 262, y: 300, radius: 30, kind: 'slag', phase: 'active' }]
+  }));
+  assert(Math.hypot(s4.x - 262, s4.y - 300) > 30, '#29 Avoids dodging straight into second hazard');
+
+  // Surrounded on all 38px landing spots by hazards -> does NOT jitter when no safer move exists
+  const s5 = create('rider-scout', 300, 300);
+  const traps = [{ x: 300, y: 300, radius: 130, kind: 'slag', phase: 'active' }];
+  r.step(s5, 0.2, env({ t: 1, floorHazards: traps }));
+  assert.equal(s5.x, 300);
+  assert.equal(s5.y, 300, '#29 No jitter when all evade options are equally/more hazardous');
+}
+console.log('Passed #29 Desert Scout multi-hazard evasion checks.');

@@ -970,11 +970,11 @@ window.TriumphCampaignMenuData = (() => {
       image: 'assets/menu/enemies/tether-hunter.png',
       hp: '5 HP',
       range: '165 px tether',
-      damage: '0 (55% slow · 1.8 s)',
+      damage: 'Pulls target (72 px/s) + 55% slow · 1.8 s',
       cadence: '1.1 s lock windup',
       threat: 'HIGH',
-      summary: 'Dark-violet mantis-arachnid that projects a magenta bio-electric snare within 165 px, slowing locked troopers by 55% for 1.8 s.',
-      counterplay: 'Break sight during the 1.1 s dashed tether windup or focus down the hunter immediately to snap the active slow.'
+      summary: 'Dark-violet mantis-arachnid that projects a magenta bio-electric tether within 165 px, reeling latched troopers inward while slowing them by 55% for 1.8 s.',
+      counterplay: 'Break sight during the 1.1 s dashed tether windup or focus down the hunter immediately to snap the pull and slow.'
     },
     'brood-courier': {
       id: 'brood-courier',
@@ -1338,7 +1338,7 @@ window.TriumphCampaignMenuData = (() => {
       art: planet.art,
       threat: isBoss ? 5 : isM2 ? Math.min(5, Math.max(3, planet.threat)) : Math.max(2, planet.threat - 1),
       badges: [...buildObjectiveBadges(custom), ...(customMeta?.badges || [])],
-      tips: customMeta?.tips || (boss ? boss.counterplay : veterans.length ? `Press Q (or Special) to trigger ${veterans.map(v => v.label).join(' / ')}.` : planet.description),
+      tips: customMeta?.tips || (boss ? boss.counterplay : veterans.length ? `Press Q to trigger ${veterans.map(v => v.label).join(' / ')}.` : planet.description),
       veterans,
       boss,
       customEnemies,
@@ -1387,6 +1387,18 @@ window.TriumphCampaignMenuData = (() => {
     return out;
   }
 
+  function getNextMissionId(missionId) {
+    const id = String(missionId ?? '');
+    if (id === '8') return null;
+    const planet = getPlanetForMission(id);
+    if (!planet || !Array.isArray(planet.missions)) return null;
+    const idx = planet.missions.indexOf(id);
+    if (idx >= 0 && idx + 1 < planet.missions.length) {
+      return planet.missions[idx + 1];
+    }
+    return null;
+  }
+
   return Object.freeze({
     ORIGINAL_MISSION_META,
     BOSS_DOSSIERS,
@@ -1396,6 +1408,7 @@ window.TriumphCampaignMenuData = (() => {
     ABILITY_LABELS,
     getPlanet,
     getPlanetForMission,
+    getNextMissionId,
     getMissionTheme,
     getTrooper,
     getEnemy,

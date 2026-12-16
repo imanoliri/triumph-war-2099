@@ -429,15 +429,81 @@ window.TriumphCampaignSoldiers = (() => {
       }
     }
     for (const n of s.nests || []) {
-      if (n.hp > 0 && Math.hypot(n.x - cx, n.y - cy) <= radius) n.hp -= dmg;
+      if (n.hp > 0 && Math.hypot(n.x - cx, n.y - cy) <= radius) {
+        n.hp -= dmg;
+        if (n.hp <= 0) {
+          helpers.burst?.(n.x, n.y, 40);
+          if (u.id && s.score) s.score[u.id - 1] += 100;
+        }
+      }
     }
+  }
+
+  function isValidHostileTarget(u, cand, maxRange, helpers = {}) {
+    return Boolean(
+      cand &&
+      cand.team !== 'human' &&
+      cand.alive !== false &&
+      cand.hp > 0 &&
+      cand.type !== 'desert-worm' &&
+      !cand.boss?.untargetable &&
+      Math.hypot(cand.x - u.x, cand.y - u.y) <= maxRange &&
+      (!helpers.visible || helpers.visible(u, cand))
+    );
+  }
+
+  function resolveValidTarget(u, s, maxRange, helpers = {}, explicitTarget = null) {
+    if (explicitTarget && explicitTarget !== u) {
+      if (explicitTarget.kind && explicitTarget.x !== undefined) return explicitTarget;
+      if (isValidHostileTarget(u, explicitTarget, maxRange, helpers)) return explicitTarget;
+    }
+    for (const cand of [u.focusTarget, u.ai?.target]) {
+      if (isValidHostileTarget(u, cand, maxRange, helpers)) return cand;
+    }
+    return nearestHostile(u, s, maxRange, helpers);
+  }
+
+  function collectCryoTargets(u, s) {
+    const aoeKinds = ['lava-slam', 'brine-mortar', 'molten-smash', 'ash-nova', 'kinetic-ring', 'caustic-pool'];
+    const targets = [];
+    for (const tg of s.bossTelegraphs || []) {
+      if (aoeKinds.includes(tg.kind) && !tg.resolved && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220) {
+        targets.push({ x: tg.x, y: tg.y, radius: tg.radius || 52, remaining: Math.max(0, (tg.fireAt ?? s.t) - s.t), ref: tg });
+      }
+    }
+    for (const h of s.floorHazards || []) {
+      if (h.kind !== 'slag' || h.phase !== 'warning') continue;
+      if (h.terminalKey && s.terminals?.some(t => t.key === h.terminalKey && t.active)) continue;
+      if (Math.hypot(h.x - u.x, h.y - u.y) <= 220) {
+        targets.push({ x: h.x, y: h.y, radius: h.radius || 45, remaining: Math.max(0, h.timer || 0), ref: h });
+      }
+    }
+    const calibrated = s.terminals?.length > 0 && s.terminals.every(t => t.active);
+    if (!calibrated) {
+      for (const h of s.thermalHazards || []) {
+        if (h.phase === 'warning' && Math.hypot(h.x - u.x, h.y - u.y) <= 220) {
+          targets.push({ x: h.x, y: h.y, radius: 45, remaining: Math.max(0, h.timer || 0), ref: h });
+        }
+      }
+    }
+    if (!targets.length) return null;
+    targets.sort((a, b) => {
+      const aAllies = (s.humans || []).filter(h => h.alive && h.hp > 0 && h.type !== 'air' && Math.hypot(h.x - a.x, h.y - a.y) <= a.radius + 12).length;
+      const bAllies = (s.humans || []).filter(h => h.alive && h.hp > 0 && h.type !== 'air' && Math.hypot(h.x - b.x, h.y - b.y) <= b.radius + 12).length;
+      if ((bAllies > 0) !== (aAllies > 0)) return bAllies > 0 ? 1 : -1;
+      if (bAllies !== aAllies) return bAllies - aAllies;
+      if (Math.abs(a.remaining - b.remaining) > 0.05) return a.remaining - b.remaining;
+      return Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y);
+    });
+    return targets[0];
   }
 
   function activateAbility(u, s, helpers = {}, explicitTarget = null) {
     if (!u?.alive || !u.veteran || !u.ability) return false;
     const ab = u.ability;
     if (s.t < ab.readyAt - 1e-9) return false;
-    const target = explicitTarget || u.focusTarget || u.ai?.target || nearestHostile(u, s, 480, helpers);
+    const maxRange = AUTO_RANGES[ab.id] || 480;
+    const target = resolveValidTarget(u, s, maxRange, helpers, explicitTarget);
 
     if (ab.id === 'piercing-cryo-rail') {
       firePiercingBeam(u, s, helpers, target, {
@@ -466,19 +532,23 @@ window.TriumphCampaignSoldiers = (() => {
         });
       }
     } else if (ab.id === 'cluster-magma') {
-      const cx = target ? target.x : u.x + Math.cos(u.angle || 0) * 120;
-      const cy = target ? target.y : u.y + Math.sin(u.angle || 0) * 120;
+      const base = target
+        ? clampPoint(target.x, target.y)
+        : clampPoint(u.x + Math.cos(u.angle || 0) * 120, u.y + Math.sin(u.angle || 0) * 120);
+      if (target) u.angle = Math.atan2(base.y - u.y, base.x - u.x);
       const points = [
-        { x: cx, y: cy },
-        { x: cx - 32, y: cy + 20 },
-        { x: cx + 32, y: cy - 20 }
+        base,
+        clampPoint(base.x - 32, base.y + 20),
+        clampPoint(base.x + 32, base.y - 20)
       ];
       for (const pt of points) {
         blastCircle(pt.x, pt.y, 44, 3, u, s, helpers, { kind: 'cluster', clusterCharge: true, armorCrack: true, x: pt.x, y: pt.y, color: '#ff8d3b' });
       }
+      s.clusterBlasts ??= [];
+      s.clusterBlasts.push({ points, radius: 44, until: s.t + 0.65 });
+      helpers.sound?.(23, 0.22);
     } else if (ab.id === 'cryo-dome') {
-      const aoeKinds = ['lava-slam', 'brine-mortar', 'molten-smash', 'ash-nova', 'kinetic-ring', 'caustic-pool'];
-      const slam = (s.bossTelegraphs || []).find(tg => aoeKinds.includes(tg.kind) && !tg.resolved && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220);
+      const slam = collectCryoTargets(u, s);
       const dx = slam ? slam.x : target && Math.hypot(target.x - u.x, target.y - u.y) <= 210 ? target.x : u.x;
       const dy = slam ? slam.y : target && Math.hypot(target.x - u.x, target.y - u.y) <= 210 ? target.y : u.y;
       s.cryoDomes ??= [];
@@ -945,10 +1015,7 @@ window.TriumphCampaignSoldiers = (() => {
       return u.hp < (VEHICLE_HEAVY_CAPS['heavy-trooper'] || 4) || needAlly ? u : null;
     }
     if (ab.id === 'cryo-dome') {
-      const aoeKinds = ['lava-slam', 'brine-mortar', 'molten-smash', 'ash-nova', 'kinetic-ring', 'caustic-pool'];
-      const slam = (s.bossTelegraphs || []).find(
-        tg => aoeKinds.includes(tg.kind) && !tg.resolved && !tg.quenched && Math.hypot(tg.x - u.x, tg.y - u.y) <= 220
-      );
+      const slam = collectCryoTargets(u, s);
       if (slam) return slam;
     }
     if (ab.id === 'flare-decoy') {
@@ -991,6 +1058,7 @@ window.TriumphCampaignSoldiers = (() => {
     if (s.chainArcs?.length) s.chainArcs = s.chainArcs.filter(a => a.until > s.t);
     if (s.aegisPulses?.length) s.aegisPulses = s.aegisPulses.filter(p => p.until > s.t);
     if (s.overhaulCharges?.length) s.overhaulCharges = s.overhaulCharges.filter(c => c.until > s.t);
+    if (s.clusterBlasts?.length) s.clusterBlasts = s.clusterBlasts.filter(b => b.until > s.t);
 
     for (const u of s.humans || []) {
       if (!u.alive || u.hp <= 0) continue;
@@ -1075,7 +1143,8 @@ window.TriumphCampaignSoldiers = (() => {
     const hasChains = Boolean(s.chainArcs?.length);
     const hasAegis = Boolean(s.aegisPulses?.length);
     const hasOverhaul = Boolean(s.overhaulCharges?.length);
-    if (!hasDomes && !hasFlares && !hasMedic && !hasFlames && !hasBeams && !hasChains && !hasAegis && !hasOverhaul) return;
+    const hasClusters = Boolean(s.clusterBlasts?.length);
+    if (!hasDomes && !hasFlares && !hasMedic && !hasFlames && !hasBeams && !hasChains && !hasAegis && !hasOverhaul && !hasClusters) return;
 
     ctx.save();
     ctx.beginPath();
@@ -1188,6 +1257,26 @@ window.TriumphCampaignSoldiers = (() => {
         ctx.lineTo(mx, my);
         ctx.lineTo(arc.x2, Math.max(38, arc.y2));
         ctx.stroke();
+      }
+    }
+
+    if (hasClusters) {
+      for (const cb of s.clusterBlasts) {
+        const life = Math.max(0, Math.min(1, (cb.until - s.t) / 0.65));
+        for (const pt of cb.points || []) {
+          const cy = Math.max(38, pt.y);
+          ctx.fillStyle = '#ff6b2b';
+          ctx.globalAlpha = 0.28 * life;
+          ctx.beginPath();
+          ctx.arc(pt.x, cy, cb.radius * (0.45 + 0.55 * (1 - life)), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffd166';
+          ctx.globalAlpha = 0.9 * life;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(pt.x, cy, cb.radius * (0.35 + 0.65 * (1 - life)), 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
     }
 
