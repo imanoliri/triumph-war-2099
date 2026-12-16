@@ -106,7 +106,8 @@ const soldier = { x: 200, y: 200, team: 'human', type: 'soldier', alive: true, h
 const shieldTrooper = { x: 260, y: 200, team: 'human', type: 'shield-trooper', alive: true, hp: 2, maxHp: 2, order: 0, shield: { hp: 3, brokenUntil: 0, lastHit: null } };
 const snowSniper = { x: 320, y: 200, team: 'human', type: 'snow-sniper', alive: true, hp: 2, maxHp: 2, order: 0, veteran: true, ability: { id: 'piercing-cryo-rail', name: 'Piercing Cryo-Rail', cooldown: 6, readyAt: 0 } };
 const combatDrone = { x: 380, y: 200, team: 'human', type: 'combat-drone', alive: true, hp: 2, maxHp: 2, order: 0 };
-s.humans = [...commanders, soldier, shieldTrooper, snowSniper, combatDrone];
+const damagedTank = { x: 430, y: 200, team: 'human', type: 'tank', alive: true, hp: 4, maxHp: 8, order: 0 };
+s.humans = [...commanders, soldier, shieldTrooper, snowSniper, combatDrone, damagedTank];
 
 const krateBug = { x: 500, y: 260, team: 'alien', type: 'soldier', alive: true, hp: 4 };
 const siegeSpitter = sandbox.window.TriumphCustomEnemies.create('siege-spitter', 580, 260);
@@ -125,11 +126,12 @@ assert(inspectorEl.innerHTML.includes('Soldier'));
 assert(inspectorEl.innerHTML.includes('HP 1/1'));
 assert(inspectorEl.innerHTML.includes('assets/menu/troopers/soldier.png'));
 
-// Click Shield Trooper -> shows SH 3/4 and portrait
+// Click Shield Trooper -> shows SH 3/4, portrait, and current-only HP (#53)
 clickCanvas(260, 200);
 assert.equal(f.inputState.inspected, shieldTrooper);
 assert(inspectorEl.innerHTML.includes('Shield Trooper'));
-assert(inspectorEl.innerHTML.includes('HP 2/2'));
+assert(inspectorEl.innerHTML.includes('HP 2'));
+assert(!inspectorEl.innerHTML.includes('HP 2/2'), '#53: Multi-HP ally shows only current HP');
 assert(inspectorEl.innerHTML.includes('SH 3/4'));
 assert(inspectorEl.innerHTML.includes('assets/menu/troopers/shield-trooper.png'));
 
@@ -140,11 +142,20 @@ assert(inspectorEl.innerHTML.includes('Snow Sniper'));
 assert(inspectorEl.innerHTML.includes('MK-II Piercing Cryo-Rail: READY'));
 assert(inspectorEl.innerHTML.includes('assets/menu/troopers/snow-sniper.png'));
 
-// Click Combat Drone -> unselectable via drag, inspectable via direct click
+// Click Combat Drone -> unselectable via drag, inspectable via direct click, has dedicated portrait (#52/#53)
 clickCanvas(380, 200);
 assert.equal(f.inputState.inspected, combatDrone);
 assert(inspectorEl.innerHTML.includes('Combat Drone'));
-assert(inspectorEl.innerHTML.includes('HP 2/2'));
+assert(inspectorEl.innerHTML.includes('HP 2'));
+assert(!inspectorEl.innerHTML.includes('HP 2/2'));
+assert(inspectorEl.innerHTML.includes('assets/menu/troopers/combat-drone.png'), '#52: Combat Drone has dedicated portrait');
+
+// Click damaged Tank (4 HP out of 8) -> shows only current HP 4, not 4/8 (#53)
+clickCanvas(430, 200);
+assert.equal(f.inputState.inspected, damagedTank);
+assert(inspectorEl.innerHTML.includes('Tank'));
+assert(inspectorEl.innerHTML.includes('HP 4'));
+assert(!inspectorEl.innerHTML.includes('HP 4/8'), '#53: Damaged tank shows only current HP 4');
 
 // Click Commander directly on canvas
 clickCanvas(120, 140);

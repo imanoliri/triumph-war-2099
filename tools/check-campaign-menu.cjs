@@ -14,7 +14,23 @@ const css = fs.readFileSync('style.css', 'utf8');
 
 // 1. Verify index.html wiring, load order & CSS cascade isolation
 assert.ok(html.includes('<button id="open-menu"'), 'index.html includes #open-menu button');
+assert.ok(!/<button[^>]*\bid="pause"/.test(html), '#45: index.html removes #pause button from battle rail');
+{
+  const railHtml = html.match(/<aside class="battle-nav-rail"[^>]*>([\s\S]*?)<\/aside>/)?.[1] || '';
+  assert.ok(railHtml.length > 0, '#45: index.html includes .battle-nav-rail');
+  const railIds = [...railHtml.matchAll(/<(?:button|select)[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(
+    railIds,
+    ['start', 'reset', 'reinforcements', 'units', 'options', 'mission', 'open-menu'],
+    '#45: .battle-nav-rail preserves exact control order without #pause'
+  );
+  assert.ok(railHtml.includes('>Exit mission</button>'), '#45: #open-menu reads Exit mission');
+}
 assert.ok(html.includes('<section id="campaign-shell"'), 'index.html includes #campaign-shell container');
+assert.ok(
+  html.includes('<script src="src/boss-pixel-art.js"></script><script src="src/planet-bosses.js"></script>'),
+  '#45: src/boss-pixel-art.js loads immediately before src/planet-bosses.js'
+);
 assert.ok(
   html.indexOf('game.js') < html.indexOf('src/campaign-menu-data.js') &&
   html.indexOf('src/campaign-menu-data.js') < html.indexOf('src/campaign-menu.js'),
@@ -30,6 +46,7 @@ assert.ok(
   }
   assert.equal(staticValues.length, 55, 'Static index.html #mission preserves all 55 mission options');
 }
+assert.ok(!css.includes('#pause[aria-pressed="true"]'), '#45: style.css removes stale #pause styling');
 assert.ok(!/(?:^|\}|\s)section\s*\{/.test(css), 'style.css does not contain unscoped section{ rule');
 assert.ok(!/(?:^|\}|\s)section\s+span\s*\{/.test(css), 'style.css does not contain unscoped section span{ cascade leak');
 assert.ok(css.includes('main > section:not(.campaign-shell){'), 'style.css scopes footer toolbar section rule');
@@ -707,6 +724,49 @@ box.document.querySelector('#units-close').onclick();
   assert.equal(victoryModalEl.open, false);
   assert.equal(shell.hidden, false);
   assert.equal(vCtrl.getState().view, 'starmap', '#27: Return to Star Map opens Star-Map');
+  assert.equal(vCtrl.onMissionVictory({ missionId: '8', merits: 500, kills: 40, army: 14 }), false, '#48: onMissionVictory with dismissed victory token does not reopen modal');
+  assert.equal(victoryModalEl.open, false, '#48: #victory-modal stays closed after Return to Star Map');
+
+  // #48: Poller + Return to Star Map + replay reset
+  const pollers = [];
+  const origSetInterval = box.window.setInterval;
+  box.window.setInterval = (fn, ms) => {
+    pollers.push({ fn, ms });
+    return pollers.length;
+  };
+  const pollCtrl = menuApi.init({ startHidden: true });
+  assert.equal(pollers.length, 1, '#48: registers 600ms victory poller');
+  box.window.triumph.loadMission(9);
+  const stVictory = box.window.__fixture().state;
+  stVictory.mode = 'victory';
+  stVictory.merits = 500;
+  shell.hidden = true;
+  pollers[0].fn();
+  assert.equal(victoryModalEl.open, true, '#48: poller opens victory modal when st.mode === victory and shell is hidden');
+  const starMapBtn48 = findAll(victoryModalEl, n => n.datasetAction === 'victory-starmap')[0];
+  assert.ok(starMapBtn48, '#48: finale shows Return to Star Map');
+  starMapBtn48.click();
+  assert.equal(victoryModalEl.open, false, '#48: Return to Star Map closes #victory-modal');
+  assert.equal(shell.hidden, false, '#48: Return to Star Map opens Star-Map');
+  assert.equal(pollCtrl.getState().view, 'starmap', '#48: Star-Map view active');
+  pollers[0].fn();
+  assert.equal(victoryModalEl.open, false, '#48: polling tick while Star-Map open does not reopen #victory-modal');
+  assert.equal(pollCtrl.onMissionVictory({ missionId: '8', merits: 500, kills: 40, army: 14 }), false, '#48: onMissionVictory with same dismissed victory token returns false');
+  shell.hidden = true;
+  pollers[0].fn();
+  assert.equal(victoryModalEl.open, false, '#48: returning to battle after dismissing victory does not reopen #victory-modal for same token');
+
+  pollCtrl.replayMission('8');
+  assert.equal(box.window.triumph.state().mode, 'playing', '#48: replay resets mode to playing');
+  pollers[0].fn();
+  const stReplayVictory = box.window.__fixture().state;
+  stReplayVictory.mode = 'victory';
+  stReplayVictory.merits = 500;
+  shell.hidden = true;
+  pollers[0].fn();
+  assert.equal(victoryModalEl.open, true, '#48: new victory after replay reopens #victory-modal');
+  pollCtrl.closeVictoryModal();
+  box.window.setInterval = origSetInterval;
 
   // Planet boss finale (Ignis M3)
   box.window.triumph.loadCustomMission('custom-volcanic-quarry-trident-m3');

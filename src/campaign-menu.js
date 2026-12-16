@@ -307,6 +307,7 @@ window.TriumphCampaignMenu = (() => {
     const missionSelect = document.querySelector('#mission');
     const difficultySelect = document.querySelector('#difficulty');
     const startBtn = document.querySelector('#start');
+    const resetBtn = document.querySelector('#reset');
     const unitsBtn = document.querySelector('#units');
     const optionsBtn = document.querySelector('#options');
     const openMenuBtn = document.querySelector('#open-menu');
@@ -322,6 +323,7 @@ window.TriumphCampaignMenu = (() => {
     };
     let activeMissionId = String(missionSelect?.value && missionSelect.value !== '__switch_planet__' ? missionSelect.value : '0');
     let shownVictoryToken = null;
+    let dismissedVictoryToken = null;
 
     function syncMissionSelect(missionId) {
       const id = String(missionId ?? activeMissionId ?? state.selectedMissionId ?? '0');
@@ -329,7 +331,7 @@ window.TriumphCampaignMenu = (() => {
       const planet = data.getPlanetForMission(id);
       activeMissionId = id;
       if (openMenuBtn) {
-        openMenuBtn.title = `Open Planetary Star-Map & Mission Briefing (${planet.name})`;
+        openMenuBtn.title = `Exit mission to Planetary Star-Map & Planets (${planet.name})`;
       }
       if (missionSelect && typeof missionSelect.appendChild === 'function' && typeof document?.createElement === 'function') {
         missionSelect.innerHTML = '';
@@ -989,6 +991,8 @@ window.TriumphCampaignMenu = (() => {
 
     function loadAndDeployMission(missionId) {
       window.TriumphUnitDemos?.unmountAll?.(shell);
+      shownVictoryToken = null;
+      dismissedVictoryToken = null;
       const id = String(missionId);
       const planet = data.getPlanetForMission(id);
       state.selectedPlanetId = planet.id;
@@ -1015,6 +1019,7 @@ window.TriumphCampaignMenu = (() => {
     function replayMission(missionId) {
       closeVictoryModal();
       shownVictoryToken = null;
+      dismissedVictoryToken = null;
       const id = String(missionId ?? activeMissionId ?? state.selectedMissionId ?? '0');
       window.TriumphUnitDemos?.unmountAll?.(shell);
       if (typeof window.triumph?.restartMission === 'function') {
@@ -1069,6 +1074,7 @@ window.TriumphCampaignMenu = (() => {
           onClick: () => {
             closeVictoryModal();
             shownVictoryToken = null;
+            dismissedVictoryToken = null;
             loadAndDeployMission(nextId);
           }
         })
@@ -1078,8 +1084,8 @@ window.TriumphCampaignMenu = (() => {
           'data-action': 'victory-starmap',
           text: 'Return to Star Map',
           onClick: () => {
+            dismissedVictoryToken = shownVictoryToken;
             closeVictoryModal();
-            shownVictoryToken = null;
             openStarMap();
           }
         });
@@ -1133,6 +1139,7 @@ window.TriumphCampaignMenu = (() => {
         (typeof st?.mission === 'number' ? st.mission - 1 : activeMissionId ?? state.selectedMissionId ?? '0')
       );
       const token = `${missionId}:${st?.time ?? ''}:${payload.merits ?? st?.merits ?? ''}`;
+      if (dismissedVictoryToken === token) return false;
       if (shownVictoryToken === token && isVictoryOpen()) return false;
       shownVictoryToken = token;
       return showVictoryModal({ ...payload, missionId });
@@ -1144,8 +1151,17 @@ window.TriumphCampaignMenu = (() => {
     }
 
     openMenuBtn?.addEventListener?.('click', () => {
-      if (shell.hidden) openStarMap();
-      else if (state.hasDeployed) close();
+      if (shell.hidden) {
+        if (shownVictoryToken) dismissedVictoryToken = shownVictoryToken;
+        openStarMap();
+      } else if (state.hasDeployed) {
+        close();
+      }
+    });
+
+    resetBtn?.addEventListener?.('click', () => {
+      shownVictoryToken = null;
+      dismissedVictoryToken = null;
     });
 
     if (typeof startBtn?.addEventListener === 'function') {
@@ -1190,12 +1206,15 @@ window.TriumphCampaignMenu = (() => {
         const st = window.triumph?.state?.();
         if (!st) return;
         if (st.mode === 'victory') {
-          const activeId = st.customId || (typeof st.mission === 'number' ? String(st.mission - 1) : null);
-          if (activeId) {
-            onMissionVictory({ missionId: activeId, merits: st.merits, kills: st.kills, army: st.army });
+          if (shell.hidden) {
+            const activeId = st.customId || (typeof st.mission === 'number' ? String(st.mission - 1) : null);
+            if (activeId) {
+              onMissionVictory({ missionId: activeId, merits: st.merits, kills: st.kills, army: st.army });
+            }
           }
         } else {
           shownVictoryToken = null;
+          dismissedVictoryToken = null;
           if (isVictoryOpen() && st.mode === 'defeat') closeVictoryModal();
         }
       }, 600);

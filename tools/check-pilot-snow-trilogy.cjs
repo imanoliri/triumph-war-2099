@@ -431,14 +431,21 @@ for (const spec of TRILOGY_SPECS) {
   assert.notEqual(f.navigationRevision(), revPreGate, 'Dropping laserGate updates navigationRevision()');
   assert(b.w.TriumphNavigation.reachable(origin, vaultCore, f.humanRouteBlocked, f.navigationRevision()), 'Vault core reachable after sec-override');
 
-  // 3d. Paired telepads pad-armory <-> pad-vault-flank warp human with cooldown
+  // 3d. Paired telepads pad-armory <-> pad-vault-flank: no passive auto-warp; explicit useOrderTo warps human with cooldown
   const padArmory = s.telepads.find(p => p.id === 'pad-armory');
   const padVault = s.telepads.find(p => p.id === 'pad-vault-flank');
   assert(padArmory && padVault);
+  walker.order = 3;
+  walker.anchor = { x: padArmory.x, y: padArmory.y };
   walker.x = padArmory.x;
   walker.y = padArmory.y;
+  f.update(0.04);
+  assert(Math.hypot(walker.x - padArmory.x, walker.y - padArmory.y) < 10 && Math.hypot(walker.x - padVault.x, walker.y - padVault.y) > 50, 'M2 telepad does NOT passively auto-warp on standing/walking');
+  f.selection.clear();
+  f.selection.add(walker);
+  f.useOrderTo(f.usableAt({ x: padArmory.x, y: padArmory.y }));
   f.update(0.02);
-  assert.equal(walker.x, padVault.x, 'M2 telepad warps soldier from Armory to Vault Flank');
+  assert.equal(walker.x, padVault.x, 'M2 telepad warps soldier from Armory to Vault Flank on explicit useOrderTo');
   assert.equal(walker.y, padVault.y);
   assert(walker.teleportCooldownUntil > s.t + 1.5, 'M2 telepad applies cooldown');
   walker.order = 3;
@@ -447,7 +454,12 @@ for (const spec of TRILOGY_SPECS) {
   assert.equal(walker.x, padVault.x, 'M2 telepad prevents immediate bounce-back');
   s.t += 2.2;
   f.update(0.02);
-  assert.equal(walker.x, padArmory.x, 'M2 telepad returns soldier after cooldown');
+  assert.equal(walker.x, padVault.x, 'M2 telepad does NOT auto-return after cooldown expires without explicit command');
+  f.selection.clear();
+  f.selection.add(walker);
+  f.useOrderTo({ kind: 'telepad', target: padVault, x: padVault.x, y: padVault.y });
+  f.update(0.02);
+  assert.equal(walker.x, padArmory.x, 'M2 telepad returns soldier after cooldown on explicit useOrderTo');
 
   // 3e. Growplants present & destroyable by commander contact
   assert.equal(s.flowers.length, 2);
@@ -502,14 +514,21 @@ for (const spec of TRILOGY_SPECS) {
   assert.notEqual(f.navigationRevision(), revPre, 'M3 gate drop updates navigationRevision()');
   assert(!f.blocked(gate.x + gate.w / 2, gate.y + gate.h / 2), 'M3 sanctum breach unblocked');
 
-  // 4d. Paired telepads pad-bailey <-> pad-perch warp sniper to elevated perch with clear LOS to boss
+  // 4d. Paired telepads pad-bailey <-> pad-perch warp sniper to elevated perch with clear LOS to boss via explicit useOrderTo
   const padBailey = s.telepads.find(p => p.id === 'pad-bailey');
   const padPerch = s.telepads.find(p => p.id === 'pad-perch');
   const sniper = s.humans.find(u => u.type === 'snow-sniper' && u.alive);
   const boss = s.aliens.find(a => a.boss && a.type === 'cryo-matriarch');
   assert(padBailey && padPerch && sniper && boss);
+  sniper.order = 3;
+  sniper.anchor = { x: padBailey.x, y: padBailey.y };
   sniper.x = padBailey.x;
   sniper.y = padBailey.y;
+  f.update(0.04);
+  assert(Math.hypot(sniper.x - padBailey.x, sniper.y - padBailey.y) < 10 && Math.hypot(sniper.x - padPerch.x, sniper.y - padPerch.y) > 50, 'M3 telepad does NOT passively auto-warp sniper');
+  f.selection.clear();
+  f.selection.add(sniper);
+  f.useOrderTo(f.usableAt({ x: padBailey.x, y: padBailey.y }));
   f.update(0.02);
   assert.equal(sniper.x, padPerch.x, 'M3 telepad warps snow-sniper to south perch');
   assert.equal(sniper.y, padPerch.y);

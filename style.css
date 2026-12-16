@@ -10,7 +10,7 @@
 
 .battlefield{position:relative}#rally{position:absolute;top:1px;right:1px;width:7%;height:4.5%;padding:0;font-size:clamp(8px,1.2vw,13px)}#rally[aria-pressed="true"]{background:#42612b;color:#ecffd9;border-color:#a9e867}#rally:disabled{opacity:.5;cursor:default}
 
-#game[data-tactical="true"]{border-color:#55ddda;box-shadow:0 0 0 3px #16464a,0 0 20px #37d6c555}#pause[aria-pressed="true"]{background:#123d45;color:#aefff0;border-color:#55ddda}
+#game[data-tactical="true"]{border-color:#55ddda;box-shadow:0 0 0 3px #16464a,0 0 20px #37d6c555}
 
 .unit-card canvas{width:48px;height:48px;flex:0 0 48px;border:0;background:transparent;image-rendering:pixelated}
 .unit-card img.unit-card-art,.unit-card-art{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:auto;border:1px solid #35542f;margin:0 0 10px;display:block}
@@ -202,7 +202,9 @@
 .battle-nav-rail{border:1px solid #36522b;background:#0b130c;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .battle-nav-head{font-size:10px;font-weight:bold;letter-spacing:1.1px;color:#8cb082;border-bottom:1px solid #263f24;padding-bottom:5px}
 .battle-nav-rail button,.battle-nav-rail select{width:100%;padding:7px 8px;font-size:12px;text-align:left}
-.battle-nav-rail #open-menu{background:linear-gradient(180deg,#23431e,#162b14);border-color:#69b84c;color:#ecffd9;font-weight:bold}
+.battle-nav-rail #mission{margin-top:4px;border-top:1px solid #263f24}
+.battle-nav-rail #open-menu{background:#191412;border-color:#8a5648;color:#f4d8ce;font-weight:bold}
+.battle-nav-rail #open-menu:hover{background:#2a1d19;border-color:#b9715d;color:#fff0eb}
 .battle-credit{margin:4px 0 0;font-size:10px;line-height:1.35;color:#788a70}
 .battle-center{min-width:0;display:flex;flex-direction:column;gap:8px}
 .battle-right-rail{min-width:0;display:flex;flex-direction:column;gap:8px}
@@ -261,7 +263,8 @@
  .battle-center{order:1}
  .battle-right-rail{order:2}
  .battle-nav-rail{order:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .battle-nav-head,.battle-nav-rail #mission,.battle-credit{grid-column:1/-1}
+ .battle-nav-head,.battle-nav-rail #mission,.battle-nav-rail #open-menu,.battle-credit{grid-column:1/-1}
+ .battle-nav-rail #mission{margin-top:2px}
 }
 @media (max-width:860px){
  .cm-starmap-grid,.cm-hub-grid,.cm-mission-grid{grid-template-columns:1fr}

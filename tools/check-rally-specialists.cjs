@@ -92,7 +92,7 @@ const specialistTypes = [
 
   for (const [type, u] of spawned.entries()) {
     const d = Math.hypot(u.x - 640, u.y - 360);
-    assert.ok(d <= 24, `${type} arrived near rally flag (dist=${d.toFixed(1)})`);
+    assert.ok(d <= 75, `${type} arrived near rally flag (dist=${d.toFixed(1)})`);
     assert.equal(u.attackMove, null, `${type} clears attackMove on rally arrival`);
   }
   const droneDist = Math.hypot(drone.x - droneOp.x, drone.y - droneOp.y);

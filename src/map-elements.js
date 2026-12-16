@@ -368,32 +368,30 @@ window.TriumphMapElements = (() => {
     return mult;
   }
 
-  function updateTelepads(s, { sound, burst, blocked, dist }) {
-    const pads = (s.telepads || []).filter(isInteractiveTelepad);
-    if (!pads.length) return;
-    for (const pad of pads) {
-      if (pad.targetId === undefined || s.t - (pad.lastWarpAt ?? -10) < 0.4) continue;
-      const target = pads.find(p => p.id !== undefined && p.id === pad.targetId);
-      if (!target) continue;
-      for (const u of s.humans || []) {
-        if (s.t - (pad.lastWarpAt ?? -10) < 0.4) break;
-        if (u.team !== 'human' || !u.alive || u.type === 'air' || u.type === 'convoy-crawler' || u.type === 'combat-drone') continue;
-        if (u.cannon !== undefined || (u.teleportCooldownUntil || 0) > s.t) continue;
-        if (distance(u, pad, dist) > pad.radius) continue;
-        const dest = findWarpDestination(target, blocked);
-        if (!dest) continue;
-        const ox = u.x;
-        const oy = u.y;
-        u.x = dest.x;
-        u.y = dest.y;
-        u.teleportCooldownUntil = s.t + pad.cooldown;
-        pad.lastWarpAt = s.t;
-        target.lastWarpAt = s.t;
-        burst?.(ox, oy, 18, '#7ce8ff');
-        burst?.(dest.x, dest.y, 18, '#7ce8ff');
-        sound?.(46, 0.35);
-      }
-    }
+  function useTelepad(s, u, pad, { sound, burst, blocked } = {}) {
+    if (!s || !u || !pad) return false;
+    if (u.team !== 'human' || !u.alive || (u.hp !== undefined && u.hp <= 0)) return false;
+    if (u.type === 'air' || u.type === 'convoy-crawler' || u.type === 'combat-drone' || u.cannon !== undefined) return false;
+    if (!isInteractiveTelepad(pad) || pad.targetId === undefined) return false;
+    if (s.t - (pad.lastWarpAt ?? -10) < 0.4) return false;
+    if ((u.teleportCooldownUntil || 0) > s.t) return false;
+    const target = (s.telepads || []).find(p => isInteractiveTelepad(p) && p.id !== undefined && p.id === pad.targetId);
+    if (!target) return false;
+    const dest = findWarpDestination(target, blocked);
+    if (!dest) return false;
+    const ox = u.x;
+    const oy = u.y;
+    u.x = dest.x;
+    u.y = dest.y;
+    u.teleportCooldownUntil = s.t + (pad.cooldown || 2.5);
+    pad.lastWarpAt = s.t;
+    target.lastWarpAt = s.t;
+    u.attackMove = null;
+    u.anchor = { x: dest.x, y: dest.y };
+    burst?.(ox, oy, 18, '#7ce8ff');
+    burst?.(dest.x, dest.y, 18, '#7ce8ff');
+    sound?.(46, 0.35);
+    return true;
   }
 
   function updateFloorHazards(s, dt, { damage, sound, burst, dist }) {
@@ -523,7 +521,6 @@ window.TriumphMapElements = (() => {
 
   function update(s, dt, services = {}) {
     if (!s) return;
-    updateTelepads(s, services);
     updateFloorHazards(s, dt, services);
     updatePowerTurrets(s, dt, services);
     updateAlarmReversal(s, services);
@@ -641,6 +638,23 @@ window.TriumphMapElements = (() => {
       ctx.beginPath();
       ctx.arc(pad.x, pad.y, Math.max(8, (pad.radius || 20) * (0.65 + pulse * 0.3)), 0, Math.PI * 2);
       ctx.stroke();
+      if (pad.targetId !== undefined) {
+        ctx.strokeStyle = `rgba(124, 232, 255, ${(0.28 + pulse * 0.25).toFixed(2)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(pad.x, pad.y, (pad.radius || 20) + 2, 0, Math.PI * 2);
+        ctx.stroke();
+        const cy = pad.y - (pad.radius || 20) - 5 - pulse * 2;
+        ctx.strokeStyle = '#9ef3ffcc';
+        ctx.lineWidth = 1.5;
+        for (const dy of [0, 4]) {
+          ctx.beginPath();
+          ctx.moveTo(pad.x - 4, cy + dy + 3);
+          ctx.lineTo(pad.x, cy + dy);
+          ctx.lineTo(pad.x + 4, cy + dy + 3);
+          ctx.stroke();
+        }
+      }
     }
 
     for (const g of s.laserGates || []) {
@@ -710,6 +724,8 @@ window.TriumphMapElements = (() => {
     terminalHasLink,
     onTerminalActivated,
     speedMultiplier,
+    isInteractiveTelepad,
+    useTelepad,
     update,
     draw
   });

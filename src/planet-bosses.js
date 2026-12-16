@@ -960,6 +960,8 @@ window.TriumphPlanetBosses = (() => {
   }
 
   function drawBoss(ctx, a, s) {
+    if (!ctx || !a?.boss) return;
+    if (window.TriumphBossPixelArt?.drawBoss?.(ctx, a, s)) return;
     const b = a.boss;
     const t = s?.t || 0;
     ctx.save();

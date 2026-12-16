@@ -103,9 +103,19 @@ const allPlanets=[
  })),
  ...planetThemes
 ];
+const darkenInterval=(semi,stage,bar,step)=>{
+ const oct=Math.floor(semi/12)*12,pc=((semi%12)+12)%12,isBoss=stage==='boss';
+ let dark=pc;
+ if(pc===4)dark=3;
+ else if(pc===9)dark=8;
+ else if(pc===11)dark=10;
+ else if(pc===5&&isBoss&&bar%4>=2&&(step>=4||step%2===1))dark=6;
+ else if(pc===2&&isBoss&&(step>=4||bar%4===3))dark=1;
+ return oct+dark;
+};
 const buildStage=(p,stage)=>{
  const isBoss=stage==='boss';
- const beat=+((p.beat)*(isBoss?.70:.84)).toFixed(4);
+ const beat=+((p.beat)*(isBoss?.72:.84)).toFixed(4);
  const totalDuration=+(32*beat).toFixed(6);
  const notes=[];
  const clampPitch=v=>Math.max(24,Math.min(115,Math.round(v)));
@@ -115,38 +125,52 @@ const buildStage=(p,stage)=>{
  };
  const bassSteps=isBoss?[0,1,2,3,4,5,6,7]:[0,2,3,4,6,7];
  for(let bar=0;bar<8;bar++){
-  const t=bar*4*beat,base=p.root-24+p.bass[bar%4];
+  const t=bar*4*beat;
+  const bassDark=darkenInterval(p.bass[bar%4],stage,bar,0);
+  const base=p.root-24+bassDark;
+  const subDrop=bar>=4&&base-12>=24?-12:0;
   for(const step of bassSteps){
    const at=t+step*beat/2;
-   const oct=isBoss?(step%2===1?12:0):((step===3||step===7)?12:0);
-   push(at,beat*(isBoss?.38:.42),base+oct,isBoss?.68:.58,0,p.bassProg);
+   const tension=isBoss&&step===7?(bassDark===0?1:-1):0;
+   const bassPitch=base+tension+(step===0?subDrop:0);
+   push(at,beat*(isBoss?.38:.42),bassPitch,isBoss?.68:.58,0,p.bassProg);
+   if(isBoss&&(step===0||step===4)){
+    push(at+beat/4,beat*.20,base+subDrop,.54,0,p.bassProg);
+   }else if(bar>=4&&step===4&&subDrop<0){
+    push(at,beat*.38,base+subDrop,.42,0,p.bassProg);
+   }
   }
   for(let step=0;step<8;step++){
    const at=t+step*beat/2;
-   const mel=p.melody[(step+bar*3)%8];
-   push(at,beat*(isBoss?.34:.40),p.root+mel,isBoss?.66:.54,1,p.lead);
+   const mel=darkenInterval(p.melody[(step+bar*3)%8],stage,bar,step);
+   push(at,beat*(isBoss?.35:.40),p.root+mel,isBoss?.64:.54,1,p.lead);
    if(isBoss&&(step%2===0||bar>=4)){
-    push(at,beat*.28,p.root+mel+12,.38,1,p.lead);
+    push(at,beat*.30,p.root+mel-12,.34,1,p.lead);
+    if(bar>=4&&(step===0||step===4))push(at,beat*.28,p.root+mel-5,.24,1,p.lead);
    }else if(!isBoss&&bar>=4&&step%2===0){
-    push(at,beat*.38,p.root+p.melody[(step+2+bar*3)%8]-12,.34,1,p.lead);
+    push(at,beat*.38,p.root+mel-12,.32,1,p.lead);
    }
    if(isBoss){
-    if(step===0&&(bar===0||bar===4))push(at,beat*.3,49,.56,9,0);
-    if(step===0||step===4||step===1||step===5)push(at,beat*.16,36,step%4===0?.58:.42,9,0);
+    if(step===0&&(bar===0||bar===4))push(at,beat*.32,49,.52,9,0);
+    if(step===0||step===1||step===4||step===5)push(at,beat*.17,36,step%4===0?.62:.45,9,0);
     if(step===2||step===6||step===7)push(at,beat*.16,38,step===7?.36:.52,9,0);
-    if(bar%4===3&&(step===6||step===7))push(at,beat*.16,step===6?45:43,.48,9,0);
-    else if(step%2===1)push(at,beat*.14,42,.30,9,0);
+    if(step===3)push(at,beat*.16,41,.40,9,0);
+    if(bar%4===3&&(step===6||step===7))push(at,beat*.17,step===6?43:41,.50,9,0);
+    else if(step===5)push(at,beat*.15,51,.24,9,0);
    }else{
-    if(step===0||step===4)push(at,beat*.18,36,.48,9,0);
-    if(step===2||step===6)push(at,beat*.18,38,.44,9,0);
-    if(step%2===1)push(at,beat*.15,step===7?38:42,step===7?.28:.24,9,0);
+    if(step===0&&bar%4===0)push(at,beat*.24,51,.26,9,0);
+    if(step===0||step===4)push(at,beat*.18,36,.52,9,0);
+    if(step===2||step===6)push(at,beat*.18,38,.46,9,0);
+    if(step===3||step===7)push(at,beat*.16,step===3?41:43,step===7?.36:.32,9,0);
+    if(bar%4===3&&step===6)push(at,beat*.16,41,.38,9,0);
    }
   }
+  push(t,beat*(isBoss?3.5:3.3),base,.28,2,p.pad);
   if(isBoss){
-   push(t,beat*1.5,p.root-12+p.bass[bar%4],.34,2,p.pad);
-   push(t+2*beat,beat*1.5,p.root-12+p.bass[bar%4]+7,.32,2,p.pad);
+   push(t,beat*1.7,p.root-12+bassDark+3,.20,2,p.pad);
+   push(t+2*beat,beat*1.6,p.root-12+bassDark+(bar>=4||bar%2===0?6:1),.22,2,p.pad);
   }else{
-   push(t,beat*3.2,p.root-12+p.bass[bar%4],.28,2,p.pad);
+   push(t,beat*3.1,p.root-12+bassDark+3,.18,2,p.pad);
   }
  }
  notes.sort((a,b)=>a[0]-b[0]);

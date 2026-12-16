@@ -301,12 +301,14 @@ function loadSmoke(overrides = {}) {
   assert.equal(s.mode, 'defeat', 'Destroyed protectCrystal triggers immediate defeat');
 }
 
-// 5. Verify paired telepads: warp, cooldown, pad cooldown, blocked fallback, and air/crawler/drone/cannon exclusions.
+// 5. Verify paired telepads: NO passive auto-warp, explicit double-click/useOrderTo warp, multi-unit sequential entry, cooldown, pad recycle, blocked fallback, and exclusions.
 {
   const { f, s } = loadSmoke();
   const [padA, padB] = s.telepads;
+  assert(w.TriumphMapElements.isInteractiveTelepad(padA), 'isInteractiveTelepad recognizes paired pad');
+  assert(!w.TriumphMapElements.isInteractiveTelepad(null), 'isInteractiveTelepad rejects null');
   const walker = s.humans.find(u => u.type === 'soldier');
-  // Excluded unit types on ready padA must NOT warp.
+  // Excluded unit types on ready padA must NOT warp (neither passively nor via useTelepad).
   const airUnit = { x: padA.x, y: padA.y, team: 'human', type: 'air', alive: true, hp: 5 };
   const crawler = { x: padA.x, y: padA.y, team: 'human', type: 'convoy-crawler', alive: true, hp: 6, route: [], routeIndex: 0 };
   const drone = { x: padA.x, y: padA.y, team: 'human', type: 'combat-drone', alive: true, hp: 2 };
@@ -320,33 +322,68 @@ function loadSmoke(overrides = {}) {
   s.humans.push(airUnit, crawler, drone);
 
   f.update(0.02);
+  assert.equal(w.TriumphMapElements.useTelepad(s, airUnit, padA, { blocked: f.blocked }), false);
+  assert.equal(w.TriumphMapElements.useTelepad(s, crawler, padA, { blocked: f.blocked }), false);
+  assert.equal(w.TriumphMapElements.useTelepad(s, drone, padA, { blocked: f.blocked }), false);
+  assert.equal(w.TriumphMapElements.useTelepad(s, mounted, padA, { blocked: f.blocked }), false);
   assert.equal(airUnit.x, padA.x, 'Air unit excluded from telepad');
   assert.equal(crawler.x, padA.x, 'Convoy crawler excluded from telepad');
   assert.equal(drone.x, padA.x, 'Combat drone excluded from telepad');
   assert.equal(mounted.x, padA.x, 'Cannon-mounted soldier excluded from telepad');
 
-  // Now move ground walker onto padA and verify warp.
+  // Walking onto or standing on padA passively must NOT auto-warp.
+  s.humans = s.humans.filter(u => u !== airUnit && u !== crawler && u !== drone);
+  walker.order = 3;
+  walker.anchor = { x: padA.x, y: padA.y };
   walker.x = padA.x;
   walker.y = padA.y;
-  f.update(0.02);
-  assert.equal(walker.x, padB.x, 'Ground soldier warps to paired target pad');
-  assert.equal(walker.y, padB.y);
-  assert(walker.teleportCooldownUntil > s.t + 1.5, 'Unit cooldown applied');
+  f.update(0.2);
+  assert(Math.hypot(walker.x - padA.x, walker.y - padA.y) < 15 && Math.hypot(walker.x - padB.x, walker.y - padB.y) > 400, 'Passive proximity onto telepad does NOT auto-warp');
 
-  // Verify no bounce-back during cooldown, then return warp after cooldown expires.
-  walker.order = 3;
-  walker.anchor = { x: padB.x, y: padB.y };
-  f.update(0.5);
-  assert.equal(walker.x, padB.x, 'Unit does not bounce back before unit cooldown expires');
-  s.t += 2.1;
+  // usableAt finds interactive paired telepad; double-click/useOrderTo with squad gives per-unit jobs & sequential warp.
+  const usable = f.usableAt({ x: padA.x + 5, y: padA.y - 3 });
+  assert(usable && usable.kind === 'telepad' && usable.target === padA, 'usableAt detects paired telepad');
+  const gunner = s.humans.find(u => u.type === 'winter-gunner');
+  const sniper = s.humans.find(u => u.type === 'snow-sniper');
+  gunner.x = padA.x - 6; gunner.y = padA.y;
+  sniper.x = padA.x + 6; sniper.y = padA.y;
+  f.selection.clear();
+  f.selection.add(walker);
+  f.selection.add(gunner);
+  f.selection.add(sniper);
+  f.useOrderTo(usable);
+  assert(walker.useOrder && gunner.useOrder && sniper.useOrder, 'All selected ground humans receive telepad useOrder');
+  assert.notEqual(walker.useOrder, gunner.useOrder, 'Each selected unit receives its own telepad job copy');
+
+  // First tick warps one unit immediately, others wait in place during 0.4s pad recycle delay.
   f.update(0.02);
-  assert.equal(walker.x, padA.x, 'Unit warps back once cooldown expires');
+  const warped1 = [walker, gunner, sniper].filter(u => Math.hypot(u.x - padB.x, u.y - padB.y) < 1);
+  assert.equal(warped1.length, 1, 'First unit warps immediately while others wait for 0.4s pad recycle');
+  const firstWarped = warped1[0];
+  assert(firstWarped.teleportCooldownUntil > s.t + 1.5, 'Unit cooldown applied');
+  f.update(0.2);
+  assert.equal([walker, gunner, sniper].filter(u => Math.hypot(u.x - padB.x, u.y - padB.y) < 1).length, 1, 'Pad recycle prevents warp before 0.4s');
+  for (let i = 0; i < 60; i++) f.update(0.05);
+  assert.equal([walker, gunner, sniper].filter(u => Math.hypot(u.x - padB.x, u.y - padB.y) < 20).length, 3, 'All 3 squad members sequentially warp through conduit');
+
+  // Verify no auto-bounce-back after cooldown expires, then return warp on explicit useOrderTo.
+  s.t += 2.5;
+  f.update(0.04);
+  assert(Math.hypot(walker.x - padB.x, walker.y - padB.y) < 25, 'Unit does NOT auto-bounce back after cooldown expires');
+  walker.x = padB.x;
+  walker.y = padB.y;
+  f.selection.clear();
+  f.selection.add(walker);
+  f.useOrderTo({ kind: 'telepad', target: padB, x: padB.x, y: padB.y });
+  f.update(0.02);
+  assert.equal(walker.x, padA.x, 'Explicit useOrderTo warps unit back once cooldown expires');
 
   // Blocked target fallback within 14px.
   s.rocks.push({ x: padB.x - 4, y: padB.y - 4, w: 8, h: 8 });
   s.t += 3.0;
   walker.x = padA.x;
   walker.y = padA.y;
+  f.useOrderTo({ kind: 'telepad', target: padA, x: padA.x, y: padA.y });
   f.update(0.02);
   assert(Math.hypot(walker.x - padB.x, walker.y - padB.y) <= 14.01, 'Fallback places unit within 14px of blocked target');
   assert(!f.blocked(walker.x, walker.y), 'Fallback spot is unblocked');
