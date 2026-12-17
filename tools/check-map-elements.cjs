@@ -542,6 +542,10 @@ function loadSmoke(overrides = {}) {
   // 8b. Power-node auto-turret stays silent offline, fires plasma & kills visible alien once powered.
   const turret = s.powerTurrets[0];
   assert.equal(turret.active, false);
+  assert.equal(turret.hp, 14, 'powerTurret starts with 14 HP');
+  assert.equal(turret.maxHp, 14, 'powerTurret has 14 maxHp');
+  assert.equal(turret.alive, true);
+  assert.equal(turret.destroyed, false);
   const turretTarget = { x: turret.x + 120, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 4, angle: Math.PI, cool: 10 };
   s.aliens = [turretTarget];
   s.bullets = [];
@@ -591,6 +595,54 @@ function loadSmoke(overrides = {}) {
   const spy = spyCtx();
   w.TriumphMapElements.draw(spy.ctx, s, { sprite: () => true });
   assert(spy.calls.length > 0, 'Draws active bridges, powerTurrets, and alarm alert brackets');
+}
+
+// 9. Verify enemies target, damage, and destroy active plasma turrets (#62); destroyed turrets cannot reactivate or fire.
+{
+  const { f, s } = loadSmoke({
+    flowers: [],
+    nests: [],
+    bugs: [],
+    crystal: null,
+    terminals: [{ object: 257, x: 160, y: 260, key: 'turret-term' }],
+    powerTurrets: [{ key: 'solo-turret', x: 512, y: 380, terminalKey: 'turret-term', range: 240, interval: 0.55, damage: 2 }]
+  });
+  const turret = s.powerTurrets[0];
+  const cmd = s.humans[0];
+  for (const h of s.humans) { h.x = 40; h.y = 700; h.external = { until: 1e6 }; }
+  cmd.x = s.terminals[0].x;
+  cmd.y = s.terminals[0].y;
+  assert(f.interact(cmd));
+  cmd.x = 40;
+  cmd.y = 700;
+  assert.equal(turret.active, true);
+  assert.equal(turret.hp, 14);
+  // First verify the turret still handles an ordinary 4-HP bug quickly.
+  const singleBug = { x: turret.x + 120, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 4, angle: Math.PI, cool: 10 };
+  s.aliens = [singleBug];
+  for (let i = 0; i < 40 && singleBug.alive; i++) f.update(0.05);
+  assert(!singleBug.alive, 'Active plasma turret still dispatches an ordinary 4-HP bug');
+  // Next verify ordinary bugs target, damage, and destroy the turret and cannot be reactivated.
+  s.aliens = [
+    { x: turret.x + 70, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 40, angle: Math.PI, cool: 0 },
+    { x: turret.x - 70, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 40, angle: 0, cool: 0 },
+    { x: turret.x, y: turret.y + 70, team: 'alien', type: 'soldier', alive: true, hp: 40, angle: -Math.PI / 2, cool: 0 },
+    { x: turret.x, y: turret.y - 70, team: 'alien', type: 'soldier', alive: true, hp: 40, angle: Math.PI / 2, cool: 0 }
+  ];
+  for (let i = 0; i < 200 && !turret.destroyed; i++) f.update(0.1);
+  assert.equal(turret.hp, 0, 'Destroyed powerTurret drops to 0 HP');
+  assert.equal(turret.alive, false, 'Destroyed powerTurret marks alive=false');
+  assert.equal(turret.destroyed, true, 'Enemies destroy active plasma turret');
+  assert.equal(turret.active, false, 'Destroyed powerTurret deactivates');
+  s.terminals[0].active = false;
+  cmd.x = s.terminals[0].x;
+  cmd.y = s.terminals[0].y;
+  f.interact(cmd);
+  assert.equal(turret.active, false, 'Terminal interaction cannot reactivate destroyed powerTurret');
+  s.aliens = [{ x: turret.x + 80, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 4, angle: Math.PI, cool: 10 }];
+  s.bullets = [];
+  f.update(0.8);
+  assert.equal(s.bullets.filter(b => b.team === 'human').length, 0, 'Destroyed powerTurret does not fire');
 }
 
 console.log('Passed TriumphMapElements: doors, breakable walls, enemy-only barrels + chain wall breach, 16-dir cannons, growplants, crystal, pickups, laserGates, paired telepads, cryo/acid/slag floor hazards, bridges, powerTurrets, alarmReversal, and rendering early-return.');

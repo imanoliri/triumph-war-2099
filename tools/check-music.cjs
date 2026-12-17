@@ -28,8 +28,10 @@ const line1=musicDataSource.split(/\r?\n/)[0];
 assert.equal(crypto.createHash('sha256').update(line1,'utf8').digest('hex'),'ae55655ab6f14a3fa1c7cb286c84a9af3574ea9be60f9fc48c9e6dae55a93f5c','Line-1 ORIGINAL_MUSIC SHA256 must stay byte-identical');
 const storage=new Map();
 const sandbox={window:{AudioContext:Context},localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,String(v))},setInterval:fn=>(interval=fn,1),clearInterval:()=>{interval=null},console};vm.createContext(sandbox);
-for(const f of ['assets/audio/music-data.js','assets/original-rules.js','music.js'])vm.runInContext(fs.readFileSync(f,'utf8'),sandbox);
+for(const f of ['assets/audio/music-data.js','assets/audio/original-midi-rich.js','assets/original-rules.js','music.js'])vm.runInContext(fs.readFileSync(f,'utf8'),sandbox);
 const tracks=sandbox.window.ORIGINAL_MUSIC;assert.equal(Object.keys(tracks).length,14);
+const richTracks=sandbox.window.ORIGINAL_MIDI_RICH;assert.equal(Object.keys(richTracks).length,14);
+for(const [id,t] of Object.entries(richTracks)){assert(t.duration>0&&t.notes.length===tracks[id].notes.length,'Rich MIDI track '+id+' preserves exact note count');}
 for(const t of Object.values(tracks)){assert(t.duration>0);assert(t.notes.length>0);for(let i=0;i<t.notes.length;i++){const n=t.notes[i];assert(n.every(Number.isFinite));assert(n[1]>0);assert(n[2]>=0&&n[2]<=127);if(i)assert(n[0]>=t.notes[i-1][0]);}}
 for(const rule of Object.values(sandbox.window.ORIGINAL_RULES.maps))assert(tracks[rule.music],'Every mission must use an original MIDI track');
 const music=sandbox.window.TriumphMusic;music.select(0);assert.equal(scheduled,0,'Music must wait for user gesture');music.unlock();interval();assert(scheduled>0,'Original notes must reach audio scheduler');music.pause(true);music.pause(false);music.select(9);assert(stopped>0);music.stop();assert.equal(interval,null);
@@ -101,13 +103,16 @@ gameBox.window.AudioContext=Context;
 gameBox.setInterval=fn=>(gameInterval=fn,1);
 gameBox.clearInterval=()=>{gameInterval=null;};
 vm.runInContext(musicDataSource,gameBox);
+vm.runInContext(fs.readFileSync('assets/audio/original-midi-rich.js','utf8'),gameBox);
 vm.runInContext(fs.readFileSync('music.js','utf8'),gameBox);
 const gameMusic=gameBox.window.TriumphMusic,gameApi=gameBox.window.triumph;
 gameMusic.unlock();
 for(let level=1;level<=9;level++){
  gameApi.loadMission(level);
+ assert.equal(gameMusic.currentTrack(),14,'Original mission '+level+' briefing plays THEWAIT (3) handle 14');
+ gameBox.document.querySelector('#start').onclick();
  const expectedHandle=gameBox.window.__fixture().state.rules.music;
- assert.equal(gameMusic.currentTrack(),expectedHandle,'Original mission '+level+' preserves rules.music MIDI track');
+ assert.equal(gameMusic.currentTrack(),expectedHandle,'Original mission '+level+' battle entry plays rules.music MIDI track '+expectedHandle);
 }
 for(const [missionId,expectedTheme] of [
  ['custom-desert-beneath-dunes','desert'],
@@ -134,7 +139,9 @@ assert.equal(gameMusic.currentTrack(),'industrial','Manual override persists acr
 gameApi.loadMission(1);
 assert.equal(gameMusic.currentTrack(),'industrial','Manual override persists across original mission load');
 gameMusic.setOverride('auto');
-assert.equal(gameMusic.currentTrack(),gameBox.window.__fixture().state.rules.music,'Auto restores current mission track');
+assert.equal(gameMusic.currentTrack(),14,'Auto restores current briefing track 14');
+gameBox.document.querySelector('#start').onclick();
+assert.equal(gameMusic.currentTrack(),gameBox.window.__fixture().state.rules.music,'Auto deploys to current mission battle track');
 
 // Campaign menu Star-Map, Planet Hub & Mission Briefing music preview checks.
 const makeMenuNode=()=>({style:{cssText:''},hidden:false,innerHTML:'',children:[],setAttribute(){},getAttribute(){return null;},appendChild(c){this.children.push(c);return c;},addEventListener(){},getContext(){return null;}});
@@ -155,7 +162,7 @@ assert.equal(gameMusic.currentTrack(),'title','Khora Prime hub previews title');
 menuCtrl.openMissionMenu('custom-desert-beneath-dunes');
 assert.equal(gameMusic.currentTrack(),'desert','Custom Khora Prime mission briefing previews desert');
 menuCtrl.openMissionMenu('0');
-assert.equal(gameMusic.currentTrack(),0,'Original mission briefing previews its original MIDI track before deploy');
+assert.equal(gameMusic.currentTrack(),14,'Original mission briefing previews THEWAIT (3) MIDI track 14 before deploy');
 menuCtrl.openMissionMenu('custom-orbital-derelict-relay-strike');
 assert.equal(gameMusic.currentTrack(),'orbital-scrapyard','Orbital Scrapyard briefing previews orbital-scrapyard');
 menuCtrl.deploySelected();
@@ -193,40 +200,48 @@ for(const planet of stagePlanets){
  }
 }
 
-// #55: Full original legacy mission soundtrack preservation across entry, replay, M1..M9 progression, menu browse/close, and dropdown switches.
+// #55/#56: Full original legacy mission soundtrack preservation across briefing (14), battle entry, replay, M1..M9 progression, menu browse/close, and dropdown switches.
 const expectedOrigHandles=[0,9,3,8,4,6,5,10,11];
-assert.equal(gameMusic.getMissionTrackKey({id:'1',kind:'original',baseMapIndex:7}),9,'Original mission metadata resolves MIDI handle directly');
+assert.equal(gameMusic.getMissionTrackKey({id:'1',kind:'original',baseMapIndex:7}),9,'Original mission metadata resolves battle MIDI handle directly');
+assert.equal(gameMusic.getMissionTrackKey({id:'1',kind:'original',stage:'briefing',baseMapIndex:7}),14,'Original mission briefing resolves THEWAIT (3) handle 14');
 assert.equal(gameMusic.getMissionTrackKey({id:'0',environment:'Desert',role:'boss'}),0,'Original mission index never routes to -boss variant');
 for(let idx=0;idx<9;idx++){
  menuCtrl.openMissionMenu(String(idx));
- assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} briefing plays MIDI handle ${expectedOrigHandles[idx]}`);
+ assert.equal(gameMusic.currentTrack(),14,`Original M${idx+1} briefing plays THEWAIT (3) handle 14`);
  menuCtrl.deploySelected();
  assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} deploy plays MIDI handle ${expectedOrigHandles[idx]}`);
  menuCtrl.replayMission(String(idx));
  assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} replay preserves MIDI handle ${expectedOrigHandles[idx]}`);
 }
 gameApi.loadMission(1);
-assert.equal(gameMusic.currentTrack(),0,'Progression starts on M1 MIDI 0');
+assert.equal(gameMusic.currentTrack(),14,'loadMission(1) briefing starts on THEWAIT (3) handle 14');
+gameBox.document.querySelector('#start').onclick();
+assert.equal(gameMusic.currentTrack(),0,'Progression battle 1 starts on M1 MIDI 0');
 for(let idx=0;idx<8;idx++){
  gameBox.window.__fixture().state.mode='victory';
  gameBox.document.querySelector('#start').onclick();
- assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx+1],`Advancing from M${idx+1} to M${idx+2} selects MIDI handle ${expectedOrigHandles[idx+1]}`);
+ assert.equal(gameMusic.currentTrack(),14,`Advancing from M${idx+1} to M${idx+2} briefing plays handle 14`);
+ gameBox.document.querySelector('#start').onclick();
+ assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx+1],`Entering M${idx+2} battle selects MIDI handle ${expectedOrigHandles[idx+1]}`);
 }
 gameApi.loadMission(2);
-assert.equal(gameMusic.currentTrack(),9,'M2 active on MIDI 9');
+gameBox.document.querySelector('#start').onclick();
+assert.equal(gameMusic.currentTrack(),9,'M2 battle active on MIDI 9');
 menuCtrl.openPlanet('snow');
 assert.equal(gameMusic.currentTrack(),'snow','Browsing Cryon previews snow');
 menuCtrl.openMissionMenu('custom-volcanic-quarry-trident-m3');
 assert.equal(gameMusic.currentTrack(),'volcanic-boss','Previewing Ignis Boss plays volcanic-boss');
 menuCtrl.close();
-assert.equal(gameMusic.currentTrack(),9,'#55: Closing campaign overlay restores active original M2 MIDI handle 9');
+assert.equal(gameMusic.currentTrack(),9,'#55/#56: Closing campaign overlay restores active original M2 MIDI handle 9');
 
 gameApi.loadCustomMission('custom-volcanic-quarry-trident-m3');
 assert.equal(gameMusic.currentTrack(),'volcanic-boss');
 const missionSelectEl=gameBox.document.querySelector('#mission');
 missionSelectEl.value='0';
 missionSelectEl.onchange({target:missionSelectEl});
-assert.equal(gameMusic.currentTrack(),0,'Switching dropdown from boss back to original M1 restores MIDI handle 0');
+assert.equal(gameMusic.currentTrack(),14,'Switching dropdown from boss back to original M1 briefing plays handle 14');
+gameBox.document.querySelector('#start').onclick();
+assert.equal(gameMusic.currentTrack(),0,'Deploying M1 from briefing switches to MIDI handle 0');
 
 for(const [legacyId,legacyTrack] of [
  ['custom-desert-beneath-dunes','desert'],
@@ -353,6 +368,8 @@ if(process.platform==='win32'&&fs.existsSync(gmDlsPath)){
   const builtBank=builtBox.window.WINDOWS_MIDI_BANK;
   assert.equal(builtBank.waves.length,495);
   for(let i=0;i<128;i++)assert(builtBank.instruments['melodic:'+i],'Missing melodic:'+i);
+  assert(builtBank.instrumentArt?.['melodic:56']?.sus!==undefined,'gm-bank captures Trumpet DLS art1 envelope');
+  assert(builtBank.instrumentArt?.['melodic:118']?.eg2Pitch,'gm-bank captures Synth Drum pitch envelope');
   assert(Object.keys(builtBank.instruments).some(k=>k.startsWith('drum:')),'Missing drum bank');
   const rebuilt=buildWindowsMidiBank({root:tmpDir,sourcePath:gmDlsPath,targetPath:tmpBank});
   assert.equal(rebuilt.wavesCount,495);

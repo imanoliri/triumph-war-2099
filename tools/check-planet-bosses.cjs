@@ -241,4 +241,99 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert.equal(cmds.length, 0, 'Zero draw calls when no boss or telegraph exists');
 }
 
+// 6. Jungle finale (#62 + #63): gate-gating prevents premature aggro, then Apex Canopy Weaver destroys glade-turret fast.
+{
+  const b = new Function('require', 'module', '__dirname', source + ';return {sandbox,elements};')(require, {}, __dirname);
+  const w = b.sandbox.window;
+  w.triumph.loadCustomMission('custom-jungle-three-clearings-m3');
+  b.elements['#start'].onclick();
+  b.elements['#pause'].onclick();
+  const f = w.__fixture();
+  const s = f.state;
+  const gate = s.laserGates.find(g => g.id === 'glade-center-gate');
+  const turret = s.powerTurrets.find(pt => pt.key === 'glade-turret');
+  const boss = s.aliens.find(a => a.boss?.kind === 'apex-canopy-weaver');
+  assert(gate && gate.active, 'Jungle finale starts with glade-center-gate active');
+  assert(turret && !turret.active && turret.hp === 14 && !turret.destroyed, 'glade-turret starts inactive at 14 HP');
+  assert(boss && boss.alive, 'Apex Canopy Weaver present in Jungle finale');
+
+  // Isolate North humans just north of the closed laser gate; spider must NOT aggro through closed gate/bossGateTerminal.
+  s.humans = s.humans.slice(0, 1);
+  const cmd = s.humans[0];
+  cmd.x = 512;
+  cmd.y = 260;
+  cmd.external = { until: 1e6 };
+  s.aliens = [boss];
+  s.nests = [];
+  s.customWaves = null;
+  for (let i = 0; i < 30; i++) f.update(0.1);
+  assert.equal(boss.boss.leaping, false, 'Spider stays grounded/dormant behind closed bossGateTerminal / glade-center-gate');
+  assert.equal(boss.boss.engaged, false, 'Spider stays unengaged behind closed gate');
+  assert.equal((s.bossTelegraphs || []).length, 0, 'Spider emits no telegraphs while gate is closed');
+  assert(boss.y >= 520, 'Spider holds glade position behind closed gate');
+
+  // Flip glade-lock to drop gate & power glade-turret, then withdraw commander far north to test boss vs turret solo.
+  cmd.x = s.terminals[0].x;
+  cmd.y = s.terminals[0].y;
+  assert(f.interact(cmd), 'Commander flips glade-lock');
+  assert.equal(gate.active, false, 'glade-center-gate drops');
+  assert.equal(turret.active, true, 'glade-turret activates');
+  cmd.x = 512;
+  cmd.y = 110;
+  s.bullets = [];
+
+  let tDestroy = null;
+  for (let i = 1; i <= 160; i++) {
+    f.update(0.05);
+    if (turret.destroyed) {
+      tDestroy = +(i * 0.05).toFixed(2);
+      break;
+    }
+  }
+  assert(turret.destroyed && !turret.active && turret.hp === 0, 'Apex Canopy Weaver destroys glade-turret cleanly');
+  assert(tDestroy !== null && tDestroy <= 4.5, `Apex Canopy Weaver destroys glade-turret quickly (took ${tDestroy}s <= 4.5s)`);
+  assert(boss.alive && boss.hp > boss.maxHp * 0.6, `Turret cannot solo boss (boss HP ${boss.hp}/${boss.maxHp})`);
+
+  // Destroyed turret must stop firing permanently.
+  s.bullets = [];
+  for (let i = 0; i < 20; i++) f.update(0.05);
+  assert.equal(s.bullets.filter(bl => bl.team === 'human').length, 0, 'Destroyed glade-turret fires no more shots');
+  console.log(`Jungle finale #62/#63 metric: glade-turret destroyed in ${tDestroy}s; spider HP ${boss.hp}/${boss.maxHp}.`);
+}
+
+// 7. Ordinary bug detection range (#63): detects further (~255px) with clear LOS, keeps spit range <=175px, respects walls.
+{
+  const b = setup('custom-snow-whiteout-signal');
+  const passiveHuman = b.f.addTroop(52, 300, 400, 'soldier');
+  passiveHuman.hp = 20;
+  passiveHuman.cool = 1e6;
+  passiveHuman.order = 3;
+  passiveHuman.anchor = { x: 300, y: 400 };
+  const bug = { x: 525, y: 400, team: 'alien', type: 'soldier', alive: true, hp: 4, angle: Math.PI, cool: 0 }; // 225px away (>175, <=255)
+  b.s.humans = [passiveHuman];
+  b.s.aliens = [bug];
+  b.s.bullets = [];
+  const startDist = 525 - 300;
+  let detected = false;
+  for (let i = 0; i < 15; i++) {
+    b.f.update(0.1);
+    if (bug.ai?.target === passiveHuman) detected = true;
+  }
+  assert(detected, 'Ordinary bug detects passive human at 225px (>175 old range) with clear LOS');
+  assert(bug.x - passiveHuman.x < startDist - 2, 'Ordinary bug approaches detected target');
+  assert.equal(b.s.bullets.filter(bl => bl.team === 'alien').length, 0, 'Ordinary bug does not spit beyond 175px range');
+
+  // Solid wall prop blocks bug detection even inside range.
+  const wallBug = { x: 540, y: 400, team: 'alien', type: 'soldier', alive: true, hp: 4, angle: Math.PI, cool: 0 };
+  const shieldedHuman = b.f.addTroop(52, 420, 400, 'soldier'); // 120px away, behind wall at x=480..496
+  shieldedHuman.cool = 1e6;
+  shieldedHuman.order = 3;
+  shieldedHuman.anchor = { x: 420, y: 400 };
+  b.s.props = [{ left: 480, top: 300, w: 16, h: 200, hp: 500, wall: true }];
+  b.s.humans = [shieldedHuman];
+  b.s.aliens = [wallBug];
+  for (let i = 0; i < 15; i++) b.f.update(0.1);
+  assert(!wallBug.ai?.target, 'Ordinary bug does not aggro through solid wall');
+}
+
 console.log('Passed planet bosses checks: Cryo Matriarch, Magma Colossus, Apex Canopy Weaver, counterplay, Boss HUD >=36px, and victory gate.');

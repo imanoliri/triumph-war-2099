@@ -190,10 +190,15 @@ window.TriumphCustomEnemies = (() => {
     }
   }
 
-  function nearestVisibleHuman(a, s, maxRange, visible) {
+  function activeTurrets(s) {
+    return (s.powerTurrets || []).filter(pt => pt.alive !== false && !pt.destroyed && pt.hp > 0 && pt.active);
+  }
+
+  function nearestVisibleHuman(a, s, maxRange, visible, includeTurrets = false) {
     let best = null;
     let bestDist = maxRange;
-    for (const h of s.humans || []) {
+    const list = includeTurrets ? [...(s.humans || []), ...activeTurrets(s)] : (s.humans || []);
+    for (const h of list) {
       if (!h.alive || h.hp <= 0) continue;
       const d = Math.hypot(h.x - a.x, h.y - a.y);
       if (d <= bestDist && visible(a, h)) {
@@ -227,7 +232,7 @@ window.TriumphCustomEnemies = (() => {
   function stepBraceBeetle(a, s, dt, helpers) {
     const b = a.customEnemy.brace;
     if (b.active && s.t >= b.activeUntil) b.active = false;
-    const target = nearestVisibleHuman(a, s, 210, helpers.visible);
+    const target = nearestVisibleHuman(a, s, 265, helpers.visible, true);
     if (target) {
       if (!b.active && s.t >= b.recoverUntil) {
         b.active = true;
@@ -246,7 +251,7 @@ window.TriumphCustomEnemies = (() => {
         if (helpers.navigate) helpers.navigate(a, dx, dy, dt, speed);
       }
       a.cool = Math.max(0, a.cool - dt);
-      if (d < 15 && a.cool <= 0) {
+      if (d < (target.isPowerTurret ? 19 : 15) && a.cool <= 0) {
         helpers.damage(target, 1, 0, { kind: 'melee', x: a.x, y: a.y });
         a.cool = 1;
       }
@@ -257,7 +262,7 @@ window.TriumphCustomEnemies = (() => {
 
   function stepSignalMoth(a, s, dt, helpers) {
     const ce = a.customEnemy;
-    const threat = nearestVisibleHuman(a, s, 240, helpers.visible);
+    const threat = nearestVisibleHuman(a, s, 295, helpers.visible, true);
     if (ce.pulseAt !== null) {
       if (!threat || !ce.telegraphThreat?.alive || !helpers.visible(a, ce.telegraphThreat)) {
         ce.pulseAt = null;
@@ -311,7 +316,7 @@ window.TriumphCustomEnemies = (() => {
 
   function stepSiegeSpitter(a, s, dt, helpers) {
     const ce = a.customEnemy;
-    const target = nearestVisibleHuman(a, s, 250, helpers.visible);
+    const target = nearestVisibleHuman(a, s, 305, helpers.visible, true);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
@@ -380,7 +385,7 @@ window.TriumphCustomEnemies = (() => {
         }
       }
     } else {
-      const target = nearestVisibleHuman(a, s, 260, helpers.visible);
+      const target = nearestVisibleHuman(a, s, 255, helpers.visible);
       if (target) {
         const d = Math.hypot(target.x - a.x, target.y - a.y);
         a.angle = Math.atan2(target.y - a.y, target.x - a.x);
@@ -504,6 +509,11 @@ window.TriumphCustomEnemies = (() => {
         for (const h of s.humans || []) {
           if (h.alive && h.hp > 0 && Math.hypot(h.x - g.x, h.y - g.y) <= g.impactRadius) {
             helpers.damage?.(h, g.damage, 0, { kind: 'acid', x: g.x, y: g.y });
+          }
+        }
+        for (const pt of activeTurrets(s)) {
+          if (Math.hypot(pt.x - g.x, pt.y - g.y) <= g.impactRadius + 8) {
+            helpers.damage?.(pt, Math.max(2, g.damage * 2), 0, { kind: 'acid', x: g.x, y: g.y });
           }
         }
       }
