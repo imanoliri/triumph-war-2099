@@ -44,6 +44,7 @@ if(fs.existsSync('assets/audio/gm-bank.js')){
  for(let i=0;i<128;i++)assert(bank.instruments['melodic:'+i]);
  for(const regions of Object.values(bank.instruments))for(const region of regions){const wave=bank.waves[region.wave];assert(wave);assert(region.sample);assert.equal(Buffer.from(wave.pcm,'base64').length,wave.frames*2);for(const loop of region.sample.loops)assert(loop[0]+loop[1]<=wave.frames);}
  music.select(0);interval();assert(samples>0,'Music should use Windows PCM samples when available');music.stop();
+ delete sandbox.window.WINDOWS_MIDI_BANK;
  console.log('Passed Windows MIDI sample integrity, 128 melodic programs, loop bounds and sample-based note scheduling.');
 }
 const baseThemes=['title','snow','maritime','capital','desert','jungle','volcanic','undercity','industrial','mercenary','toxic-marsh','airless-moon','floating-habitats','abandoned','orbital-scrapyard'];
@@ -154,7 +155,7 @@ assert.equal(gameMusic.currentTrack(),'title','Khora Prime hub previews title');
 menuCtrl.openMissionMenu('custom-desert-beneath-dunes');
 assert.equal(gameMusic.currentTrack(),'desert','Custom Khora Prime mission briefing previews desert');
 menuCtrl.openMissionMenu('0');
-assert.equal(gameMusic.currentTrack(),'title','Original mission briefing previews title before deploy');
+assert.equal(gameMusic.currentTrack(),0,'Original mission briefing previews its original MIDI track before deploy');
 menuCtrl.openMissionMenu('custom-orbital-derelict-relay-strike');
 assert.equal(gameMusic.currentTrack(),'orbital-scrapyard','Orbital Scrapyard briefing previews orbital-scrapyard');
 menuCtrl.deploySelected();
@@ -198,7 +199,7 @@ assert.equal(gameMusic.getMissionTrackKey({id:'1',kind:'original',baseMapIndex:7
 assert.equal(gameMusic.getMissionTrackKey({id:'0',environment:'Desert',role:'boss'}),0,'Original mission index never routes to -boss variant');
 for(let idx=0;idx<9;idx++){
  menuCtrl.openMissionMenu(String(idx));
- assert.equal(gameMusic.currentTrack(),'title',`Original M${idx+1} briefing plays title`);
+ assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} briefing plays MIDI handle ${expectedOrigHandles[idx]}`);
  menuCtrl.deploySelected();
  assert.equal(gameMusic.currentTrack(),expectedOrigHandles[idx],`Original M${idx+1} deploy plays MIDI handle ${expectedOrigHandles[idx]}`);
  menuCtrl.replayMission(String(idx));
@@ -333,4 +334,101 @@ gameMusic.resetAudioSettings();
 for(const id of ['audio-master','audio-music','audio-sfx','audio-mute-music','audio-mute-sfx','audio-reset','unit-inspector']){
  assert(html.includes('id="'+id+'"'),'index.html missing #'+id);
 }
-console.log('Passed 15 compositions (title + 14 planets), theme/planet aliases, local deterministic provenance, selector wiring, per-planet mission auto-selection, campaign-menu previews, original Mission 1-9 preservation, persistent manual override, Auto restoration, audio mixer settings/controls/SFX scaling and scheduler/mute switching. Live audio is separate.');
+
+// #56: Pure Node gm.dls bank builder (when gm.dls exists) & upgraded WebAudio fallback GM synth tests.
+const gmDlsPath=require('node:path').join(process.env.WINDIR||'C:\\Windows','System32','drivers','gm.dls');
+if(process.platform==='win32'&&fs.existsSync(gmDlsPath)){
+ const os=require('node:os'),path=require('node:path');
+ const {buildWindowsMidiBank,ensureWindowsMidiBank}=require('./build-windows-midi-bank.cjs');
+ const tmpDir=fs.mkdtempSync(path.join(os.tmpdir(),'triumph-gm-'));
+ const tmpBank=path.join(tmpDir,'gm-bank.js');
+ try{
+  const first=ensureWindowsMidiBank({root:tmpDir,sourcePath:gmDlsPath,targetPath:tmpBank,silent:true});
+  assert.equal(first.created,true);
+  assert.equal(first.wavesCount,495,'build-windows-midi-bank.cjs extracts 495 PCM waves');
+  const second=ensureWindowsMidiBank({root:tmpDir,sourcePath:gmDlsPath,targetPath:tmpBank,silent:true});
+  assert.equal(second.created,false,'ensureWindowsMidiBank does not rebuild existing bank');
+  const builtBox={window:{}};vm.createContext(builtBox);
+  vm.runInContext(fs.readFileSync(tmpBank,'utf8'),builtBox);
+  const builtBank=builtBox.window.WINDOWS_MIDI_BANK;
+  assert.equal(builtBank.waves.length,495);
+  for(let i=0;i<128;i++)assert(builtBank.instruments['melodic:'+i],'Missing melodic:'+i);
+  assert(Object.keys(builtBank.instruments).some(k=>k.startsWith('drum:')),'Missing drum bank');
+  const rebuilt=buildWindowsMidiBank({root:tmpDir,sourcePath:gmDlsPath,targetPath:tmpBank});
+  assert.equal(rebuilt.wavesCount,495);
+ }finally{
+  fs.rmSync(tmpDir,{recursive:true,force:true});
+ }
+}
+
+{
+ const synthNotes=[];
+ for(let fam=0;fam<16;fam++)synthNotes.push([0,.15,60,.8,0,fam*8]);
+ for(const prog of [29,45,47,55,80])synthNotes.push([0,.15,64,.8,0,prog]);
+ for(const dp of [35,36,37,38,39,40,41,42,44,45,46,49,50,51,53,54,55,56,60,80])synthNotes.push([0,.15,dp,.8,9,0]);
+
+ function runSynthCheck(withFilterAndNoise){
+  let oscCount=0,bufSrcCount=0,bufCreated=0,synthInterval=null;
+  const filterTypes=[],bassCutoffs=[],brassSweeps=[],gainNodes=[];
+  class SynthContext{
+   constructor(){this.currentTime=0;this.state='running';this.sampleRate=44100;this.destination={isDest:true};}
+   resume(){return Promise.resolve();}
+   suspend(){return Promise.resolve();}
+   createGain(){
+    const n={connectedTo:[],gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(d){n.connectedTo.push(d);},disconnect(){}};
+    gainNodes.push(n);return n;
+   }
+   createOscillator(){
+    const n={type:'sine',frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){oscCount++;},stop(){}};
+    return n;
+   }
+  }
+  if(withFilterAndNoise){
+   SynthContext.prototype.createBiquadFilter=function(){
+    const f={
+     frequency:{
+      setValueAtTime(v){if(f.type==='lowpass'&&v<=650)bassCutoffs.push(v);},
+      linearRampToValueAtTime(v){brassSweeps.push(v);},
+      exponentialRampToValueAtTime(){}
+     },
+     Q:{setValueAtTime(){}},
+     connect(){},
+     disconnect(){}
+    };
+    let _t='lowpass';
+    Object.defineProperty(f,'type',{get(){return _t;},set(v){_t=v;filterTypes.push(v);}});
+    return f;
+   };
+   SynthContext.prototype.createBuffer=function(ch,len,rate){
+    assert.equal(ch,1);assert(len>0);assert(rate>0);bufCreated++;
+    return {getChannelData:()=>new Float32Array(len)};
+   };
+   SynthContext.prototype.createBufferSource=function(){
+    return {buffer:null,playbackRate:{setValueAtTime(){}},connect(){},disconnect(){},start(){bufSrcCount++;},stop(){}};
+   };
+  }
+  const sBox={window:{AudioContext:SynthContext,ORIGINAL_MUSIC:{0:{duration:2,notes:synthNotes}},ROYALTY_FREE_MUSIC:{}},setInterval:fn=>(synthInterval=fn,1),clearInterval:()=>{synthInterval=null;},console};
+  vm.createContext(sBox);
+  vm.runInContext(fs.readFileSync('music.js','utf8'),sBox);
+  sBox.window.TriumphMusic.select(0);
+  sBox.window.TriumphMusic.unlock();
+  synthInterval();
+  sBox.window.TriumphMusic.stop();
+  return {oscCount,bufSrcCount,bufCreated,filterTypes,bassCutoffs,brassSweeps,gainNodes};
+ }
+
+ const rich=runSynthCheck(true);
+ assert.equal(rich.bufCreated,1,'Shared white-noise AudioBuffer is lazily created once');
+ assert(rich.bufSrcCount>0,'Upgraded drum synth schedules BufferSource noise bursts');
+ assert(rich.oscCount>0,'Upgraded synth schedules oscillators');
+ assert(rich.filterTypes.includes('lowpass')&&rich.filterTypes.includes('highpass')&&rich.filterTypes.includes('bandpass'),'Upgraded synth uses lowpass/highpass/bandpass BiquadFilters');
+ assert(rich.bassCutoffs.length>0,'Bass family uses warm lowpass <=650Hz');
+ assert(rich.brassSweeps.length>0,'Brass family uses filter sweep');
+ assert(rich.gainNodes.some(g=>g.connectedTo.some(d=>d&&!d.isDest)),'Voice gains route through trackGain/masterGain');
+
+ const minimal=runSynthCheck(false);
+ assert.equal(minimal.bufCreated,0);
+ assert.equal(minimal.bufSrcCount,0);
+ assert(minimal.oscCount>=synthNotes.length,'Minimal AudioContext without filter/noise degrades cleanly to oscillators for every note');
+}
+console.log('Passed 15 compositions (title + 14 planets), theme/planet aliases, local deterministic provenance, selector wiring, per-planet mission auto-selection, campaign-menu previews, original Mission 1-9 preservation, persistent manual override, Auto restoration, audio mixer settings/controls/SFX scaling, GM bank builder, upgraded fallback GM synth and scheduler/mute switching. Live audio is separate.');

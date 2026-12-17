@@ -44,7 +44,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'chitin-stalker-queen',
     label: 'CHITIN STALKER QUEEN',
-    hp: 78,
+    oldHp: 78,
+    hp: 165,
+    oldAggro: 340,
+    newAggro: 510,
     ordinaryMult: 0.7,
     brokenMult: 1.65,
     counters: [{ thermite: true }, { thermiteSurge: true }, { instantSetup: true }, { ambusher: true }],
@@ -54,7 +57,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'abyssal-leviathan',
     label: 'ABYSSAL LEVIATHAN',
-    hp: 62,
+    oldHp: 62,
+    hp: 140,
+    oldAggro: 265,
+    newAggro: 400,
     ordinaryMult: 0.85,
     brokenMult: 1.75,
     duration: 5.5,
@@ -65,7 +71,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'spire-overmind',
     label: 'SPIRE OVERMIND',
-    hp: 78,
+    oldHp: 78,
+    hp: 165,
+    oldAggro: 360,
+    newAggro: 540,
     ordinaryMult: 0.7,
     brokenMult: 1.8,
     counters: [{ overchargeBeam: true }, { laser: true }],
@@ -75,7 +84,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'foundry-juggernaut',
     label: 'FOUNDRY JUGGERNAUT',
-    hp: 90,
+    oldHp: 90,
+    hp: 190,
+    oldAggro: 340,
+    newAggro: 510,
     ordinaryMult: 0.7,
     brokenMult: 1.85,
     counters: [{ siegePiercer: true }, { chainOverload: true }, { riveter: true }, { arc: true }],
@@ -85,7 +97,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'dune-dreadnought',
     label: 'DUNE DREADNOUGHT',
-    hp: 84,
+    oldHp: 84,
+    hp: 175,
+    oldAggro: 360,
+    newAggro: 540,
     ordinaryMult: 0.75,
     brokenMult: 1.75,
     counters: [{ executionMark: true }, { dualBarrage: true }],
@@ -95,7 +110,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'mire-hydra',
     label: 'MIRE HYDRA',
-    hp: 80,
+    oldHp: 80,
+    hp: 170,
+    oldAggro: 340,
+    newAggro: 510,
     ordinaryMult: 0.75,
     brokenMult: 1.7,
     counters: [{ weakpointTag: true }, { catalystSurge: true }],
@@ -105,7 +123,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'crater-tyrant',
     label: 'CRATER TYRANT',
-    hp: 88,
+    oldHp: 88,
+    hp: 185,
+    oldAggro: 340,
+    newAggro: 510,
     ordinaryMult: 0.75,
     brokenMult: 1.7,
     counters: [{ overclockSwarm: true }, { overboostLeap: true }, { bulwarkStance: true }],
@@ -115,7 +136,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'sky-sovereign',
     label: 'SKY SOVEREIGN',
-    hp: 74,
+    oldHp: 74,
+    hp: 155,
+    oldAggro: 320,
+    newAggro: 480,
     ordinaryMult: 1.0,
     brokenMult: 1.7,
     counters: [{ siegeLock: true }, { strafeDash: true }, { overboostLeap: true }],
@@ -125,7 +149,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'ash-warden',
     label: 'ASH WARDEN',
-    hp: 84,
+    oldHp: 84,
+    hp: 175,
+    oldAggro: 340,
+    newAggro: 510,
     ordinaryMult: 0.7,
     brokenMult: 1.75,
     counters: [{ napalmSweep: true }, { incendiary: true }, { thermite: true }],
@@ -135,7 +162,10 @@ const NEW_BOSS_SPECS = [
   {
     type: 'void-hull-behemoth',
     label: 'VOID HULL BEHEMOTH',
-    hp: 88,
+    oldHp: 88,
+    hp: 185,
+    oldAggro: 340,
+    newAggro: 510,
     ordinaryMult: 0.7,
     brokenMult: 1.85,
     counters: [{ breachingCluster: true }, { hullCrackBlast: true }, { breacher: true }, { mine: true }],
@@ -144,13 +174,15 @@ const NEW_BOSS_SPECS = [
   }
 ];
 
-// 1. BOSS_TYPES count = 13 and 5-difficulty scaling for all 10 new bosses
+// 1. BOSS_TYPES count = 13, 2x+ HP buffs, and 5-difficulty scaling for all 10 new bosses
 {
   const b = setup();
   assert.equal(b.pb.BOSS_TYPES.length, 13, '13 total bosses (3 Wave-1 + 10 Waves 2-3 & Orbital)');
   const scales = { veryeasy: 0.75, easy: 0.85, normal: 1.0, hard: 1.2, veryhard: 1.4 };
   for (const spec of NEW_BOSS_SPECS) {
     assert(b.pb.BOSS_TYPES.includes(spec.type), `BOSS_TYPES includes ${spec.type}`);
+    assert(spec.hp >= spec.oldHp * 2, `${spec.type} HP >= 2x old (${spec.oldHp} -> ${spec.hp})`);
+    assert(spec.newAggro >= spec.oldAggro * 1.5, `${spec.type} aggro >= +50% (${spec.oldAggro} -> ${spec.newAggro})`);
     for (const [diff, mult] of Object.entries(scales)) {
       const boss = b.pb.create(spec.type, 600, 400, { difficulty: diff });
       assert.equal(boss.hp, Math.round(spec.hp * mult), `${spec.type} ${diff} HP`);
@@ -246,31 +278,48 @@ for (const spec of NEW_BOSS_SPECS) {
   assert.equal(b.f.missionProgress().ready, true, `${spec.type} death opens victory gate`);
 }
 
-// 3. Boss-specific mechanics: Abyssal Leviathan slowed, Spire Overmind Aegis absorb, Mire Hydra regen pause, Sky Sovereign leap & ground
+// 3. Boss-specific mechanics: Abyssal Leviathan slowed, Spire Overmind Aegis absorb, Mire Hydra regen pause, Sky Sovereign leap & ground, plus >= +50% aggro/range/speed buffs
 {
-  // Abyssal Leviathan slowed on counterplay + rebalanced stats (aggro 265, rings 42/44, dmg 1, minionCap 1, 5.5s slow)
+  // Abyssal Leviathan slowed on counterplay + buffed stats (aggro 400, rings 54/60, dmg 1, minionCap 1, 5.5s slow)
   const b = setup();
   const lev = b.pb.create('abyssal-leviathan', 600, 400, { nextAttackAt: 0.05 });
   assert.equal(lev.boss.minionCap, 1, 'Abyssal Leviathan minionCap is 1');
-  const farDummy = b.f.addTroop(52, 300, 400, 'soldier');
+  const farDummy = b.f.addTroop(52, 150, 400, 'soldier');
   farDummy.cool = 100;
   b.s.humans = [farDummy];
   b.s.aliens = [lev];
   b.f.update(0.1);
-  assert(!(b.s.bossTelegraphs || []).some(tg => tg.kind === 'brine-mortar'), 'Abyssal Leviathan ignores target at 300px (>265px aggro)');
-  farDummy.x = 350;
+  assert(!(b.s.bossTelegraphs || []).some(tg => tg.kind === 'brine-mortar'), 'Abyssal Leviathan ignores target at 450px (>400px aggro)');
+  farDummy.x = 220; // 380px away (> old 265, <= new 400)
   b.f.update(0.1);
   const p1Ring = (b.s.bossTelegraphs || []).find(tg => tg.kind === 'brine-mortar');
-  assert(p1Ring && p1Ring.radius === 42 && p1Ring.damage === 1, 'Abyssal Leviathan P1 brine-mortar radius=42 dmg=1');
+  assert(p1Ring && p1Ring.radius === 54 && p1Ring.damage === 1, 'Abyssal Leviathan P1 brine-mortar radius=54 dmg=1');
   lev.boss.phase = 2;
   lev.boss.nextAttackAt = b.s.t;
   b.s.bossTelegraphs = [];
   b.f.update(0.05);
   const p2Rings = (b.s.bossTelegraphs || []).filter(tg => tg.kind === 'brine-mortar');
   assert.equal(p2Rings.length, 2, 'Abyssal Leviathan P2 spawns 2 rings');
-  assert(p2Rings.every(r => r.radius === 44 && r.damage === 1), 'Abyssal Leviathan P2 rings radius=44 dmg=1');
+  assert(p2Rings.every(r => r.radius === 60 && r.damage === 1), 'Abyssal Leviathan P2 rings radius=60 dmg=1');
   b.f.damage(lev, 5, 1, { lockdownVolley: true });
   assert(lev.boss.slowedUntil >= b.s.t + 5.4, 'Abyssal Leviathan slowed 5.5s on counterplay');
+}
+{
+  // Verify >= +50% aggro range & attack range/speed across all 10 Wave 2-3 & Orbital bosses
+  for (const spec of NEW_BOSS_SPECS) {
+    const b = setup();
+    const boss = b.pb.create(spec.type, 700, 400, { nextAttackAt: 0.05, nextLeapAt: 99 });
+    // Target placed between oldAggro and newAggro (specifically newAggro - 20 > oldAggro)
+    const testDist = spec.newAggro - 20;
+    assert(testDist > spec.oldAggro, `${spec.type} testDist=${testDist} exceeds oldAggro=${spec.oldAggro}`);
+    const farTarget = b.f.addTroop(52, 700 - testDist, 400, 'soldier');
+    farTarget.cool = 100;
+    b.s.humans = [farTarget];
+    b.s.aliens = [boss];
+    b.f.update(0.1);
+    const tg = (b.s.bossTelegraphs || []).find(t => t.kind === spec.telegraph);
+    assert(tg, `${spec.type} aggros & telegraphs ${spec.telegraph} at ${testDist}px (> old ${spec.oldAggro}px)`);
+  }
 }
 {
   // Spire Overmind psionic-pulse absorbed by Aegis Wall bioShield
@@ -438,7 +487,7 @@ for (const spec of NEW_18_SPECS) {
   } else if (spec.type === 'heavy-trooper') {
     assert.equal(u.hp, 4, 'bulwark-stance heals heavy-trooper +1 up to cap 4');
     assert.equal(ally.bioShield, true, 'bulwark-stance fortifies allies within 75px');
-    assert(enemy.hp < 88, 'bulwark-stance kinetic bash damages & cracks Crater Tyrant');
+    assert(enemy.hp < enemy.maxHp, 'bulwark-stance kinetic bash damages & cracks Crater Tyrant');
   } else if (spec.type === 'arc-technician') {
     assert(chain2.hp < 20 && chain3.hp < 20 && chain4.hp < 20, 'chain-overload jumps across 4 targets within 65px');
   } else if (spec.type === 'bounty-hunter') {

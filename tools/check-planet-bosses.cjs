@@ -33,7 +33,7 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   return b;
 }
 
-// 1. Difficulty HP scaling across all 3 bosses
+// 1. Difficulty HP scaling across all 3 Wave-1 bosses (>= 2x previous BASE_HP)
 {
   const b = setup();
   const normCryo = b.pb.create('cryo-matriarch', 600, 400, { difficulty: 'normal' });
@@ -41,11 +41,14 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   const easyColossus = b.pb.create('magma-colossus', 600, 400, { difficulty: 'veryeasy' });
   const normColossus = b.pb.create('magma-colossus', 600, 400, { difficulty: 'normal' });
   const normWeaver = b.pb.create('apex-canopy-weaver', 600, 400, { difficulty: 'normal' });
-  assert.equal(normCryo.hp, 75);
+  assert.equal(normCryo.hp, 160);
+  assert(normCryo.hp >= 75 * 2, 'Cryo Matriarch HP is at least 2x previous (75 -> 160)');
   assert(hardCryo.hp > normCryo.hp);
-  assert.equal(normColossus.hp, 88);
+  assert.equal(normColossus.hp, 185);
+  assert(normColossus.hp >= 88 * 2, 'Magma Colossus HP is at least 2x previous (88 -> 185)');
   assert(easyColossus.hp < normColossus.hp);
-  assert.equal(normWeaver.hp, 68);
+  assert.equal(normWeaver.hp, 145);
+  assert(normWeaver.hp >= 68 * 2, 'Apex Canopy Weaver HP is at least 2x previous (68 -> 145)');
 }
 
 // 2. Cryo Matriarch: carapace 50% DR, Cryo-Rail shatter + 4.5s +50% vuln, frost cone telegraph, Phase 1->2
@@ -61,11 +64,13 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
 
   // Carapace reduces ordinary damage by 30% (0.7x)
   b.f.damage(boss, 10, 1, { kind: 'projectile', dx: 1, dy: 0 });
-  assert.equal(boss.hp, 68, 'Glacial carapace reduces ordinary 10 dmg to 7');
+  assert.equal(boss.hp, 153, 'Glacial carapace reduces ordinary 10 dmg to 7');
 
-  // Telegraphs 1.1s frost-shard cone
+  // Telegraphs 1.4s frost-shard cone with buffed range (>= +50% vs 210)
   b.f.update(0.3);
-  assert(b.s.bossTelegraphs?.some(tg => tg.kind === 'frost-cone'), 'Telegraphs frost-shard cone');
+  const frostCone = b.s.bossTelegraphs?.find(tg => tg.kind === 'frost-cone');
+  assert(frostCone, 'Telegraphs frost-shard cone');
+  assert(frostCone.range >= 210 * 1.5, `Cryo frost-cone range buffed >= +50% (got ${frostCone.range})`);
 
   // Snow Sniper Mk-II Piercing Cryo-Rail shatters carapace for 4.5s (+50% vuln window)
   sniper.ability.readyAt = 0;
@@ -78,7 +83,8 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert.equal(boss.hp, hpAfterRail - 15, 'Shattered carapace opens +50% vulnerability window');
 
   // Drop below 50% HP -> Phase 2 double frost cones + capped broodlings
-  b.f.damage(boss, 15, 1, { kind: 'projectile', dx: 1, dy: 0 });
+  const dmgToHalf = Math.ceil((boss.hp - boss.maxHp * 0.5) / 1.5) + 1;
+  b.f.damage(boss, dmgToHalf, 1, { kind: 'projectile', dx: 1, dy: 0 });
   assert(boss.alive && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5, 'Boss alive and <= 50% HP');
   boss.boss.nextAttackAt = b.s.t;
   boss.boss.nextMinionAt = b.s.t;
@@ -122,7 +128,8 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert(beforeCluster - boss.hp >= 6, 'Cluster Charges deal 2x armor-crack damage to Magma Colossus');
 
   // Phase 2 transition spawns double slams and capped Brace Beetle escort
-  boss.hp = 40;
+  assert.equal(boss.boss.slamRadius, 68, 'Magma Colossus slamRadius buffed to 68');
+  boss.hp = Math.floor(boss.maxHp * 0.5);
   boss.boss.nextAttackAt = b.s.t;
   boss.boss.nextMinionAt = b.s.t;
   b.s.cryoDomes = [];
@@ -163,11 +170,44 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   assert.equal(boss.boss.untargetable, false, 'Flare strips mid-leap untargetability');
   assert.equal(boss.boss.ambushProtected, false, 'Flare strips leap ambush protection');
 
-  // Phase 2 transition spawns Signal Moth escort and faster 4.8s leap cadence
-  boss.hp = 30;
+  // Phase 2 transition spawns Signal Moth escort and faster 3.1s leap cadence
+  boss.hp = Math.floor(boss.maxHp * 0.5);
   for (let i = 0; i < 25; i++) b.f.update(0.05);
   assert.equal(boss.boss.phase, 2);
   assert(b.s.aliens.some(a => a.type === 'signal-moth'), 'Phase 2 spawns Signal Moth escort');
+  assert(boss.boss.nextLeapAt - b.s.t <= 3.2, 'Phase 2 leap cadence buffed to 3.1s (>= +50% faster vs 4.8s)');
+}
+
+// 4b. Verify >= +50% aggro range & speed buffs across all 3 Wave-1 bosses
+{
+  const b = setup('custom-snow-whiteout-signal');
+  const cryo = b.pb.create('cryo-matriarch', 800, 400, { nextAttackAt: 0.05 });
+  const farCryoTarget = b.f.addTroop(52, 350, 400, 'soldier'); // 450px away (> old 320, <= new 480)
+  farCryoTarget.cool = 100;
+  b.s.humans = [farCryoTarget];
+  b.s.aliens = [cryo];
+  b.f.update(0.1);
+  assert(b.s.bossTelegraphs?.some(tg => tg.kind === 'frost-cone'), 'Cryo Matriarch aggros at 450px (<= 480px)');
+  assert(800 - cryo.x >= 2.7, 'Cryo Matriarch moves at >= 28 px/s (buffed >= +50% vs 18 px/s)');
+
+  const magma = b.pb.create('magma-colossus', 800, 400, { nextAttackAt: 0.05 });
+  const farMagmaTarget = b.f.addTroop(52, 350, 400, 'soldier'); // 450px away (> old 320, <= new 480)
+  farMagmaTarget.cool = 100;
+  b.s.humans = [farMagmaTarget];
+  b.s.aliens = [magma];
+  b.s.bossTelegraphs = [];
+  b.f.update(0.1);
+  assert(b.s.bossTelegraphs?.some(tg => tg.kind === 'lava-slam'), 'Magma Colossus aggros at 450px (<= 480px)');
+  assert(800 - magma.x >= 2.5, 'Magma Colossus moves at >= 26 px/s (buffed >= +50% vs 17 px/s)');
+
+  const weaver = b.pb.create('apex-canopy-weaver', 600, 400, { nextLeapAt: 99, nextSnareAt: 0.05 });
+  const snareTarget = b.f.addTroop(52, 330, 400, 'soldier'); // 270px away (> old 190 snare, <= new 285 snare and <= 420 aggro)
+  snareTarget.hp = 20;
+  snareTarget.cool = 100;
+  b.s.humans = [snareTarget];
+  b.s.aliens = [weaver];
+  b.f.update(0.1);
+  assert(snareTarget.webbedUntil > b.s.t, 'Apex Canopy Weaver snares target at 270px (<= 285px, buffed +50% vs 190px)');
 }
 
 // 5. Boss HUD rendering (y >= 36, zero calls when absent) & victory gate in TriumphMissions.progress

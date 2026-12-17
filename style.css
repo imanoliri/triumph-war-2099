@@ -35,6 +35,7 @@
 .cm-btn-ghost{background:#122b31;border-color:#53ccd0;color:#c8fff9}
 .cm-primary-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#0e1910;border:1px solid var(--mission-accent,#6ab54e);border-left:4px solid var(--mission-accent,#84e058)}
 .cm-primary-bar-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cm-primary-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .cm-primary-title{font-size:14px;color:#f1f8e8;letter-spacing:.4px}
 .cm-primary-cta{padding:9px 16px;font-size:13px;white-space:nowrap}
 .cm-victory-modal{max-width:460px;width:min(460px,92vw);padding:20px}
@@ -93,7 +94,7 @@
 .cm-intel-actions{margin-top:auto}
 .cm-intel-actions .cm-btn{width:100%;padding:10px 14px}
 
-.cm-hub-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
+.cm-hub-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
 .cm-hub-hero{display:flex;flex-direction:column;gap:10px}
 .cm-hub-hero .cm-hero-tall img{max-height:210px;object-fit:cover}
 .cm-hub-track{border:1px solid #2b4527;background:#09100a;padding:10px;max-height:360px;overflow-y:auto}
@@ -270,6 +271,7 @@
  .cm-starmap-grid,.cm-hub-grid,.cm-mission-grid{grid-template-columns:1fr}
  .cm-starmap-canvas{min-height:320px}
  .cm-primary-bar{padding:8px 10px;gap:8px}
+ .cm-primary-bar-actions{width:100%}
  .cm-primary-cta{width:100%;text-align:center}
 }
 .cm-mission-row-boss{border-color:#78342b}

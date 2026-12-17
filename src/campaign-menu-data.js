@@ -522,7 +522,7 @@ window.TriumphCampaignMenuData = (() => {
       range: '245 px',
       damage: '1 / round',
       cadence: '0.38 s (Defend 0.20 s)',
-      summary: 'Durable 7 HP mechanized escort built for sustained frontline holds. Pairs with Field Mechanics and Recovery Troopers for repairs.',
+      summary: 'Compact 7 HP tracked UGV armed with a single-barrel autocannon for sustained frontline holds. Pairs with Field Mechanics and Recovery Troopers for repairs.',
       mk2: null
     },
     'rider-scout': {

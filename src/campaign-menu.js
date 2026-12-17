@@ -424,7 +424,14 @@ window.TriumphCampaignMenu = (() => {
       ]);
     }
 
-    function buildPrimaryActionBar({ contextLabel, selectionTitle, actionId, actionText, accent, onAction }) {
+    function buildPrimaryActionBar({ contextLabel, selectionTitle, actionId, actionText, accent, onAction, secondaryActions = [] }) {
+      const primaryCta = el('button', {
+        type: 'button',
+        className: 'cm-btn cm-btn-primary cm-primary-cta',
+        'data-action': actionId,
+        text: actionText,
+        onClick: onAction
+      });
       return el('div', {
         className: 'cm-primary-bar',
         style: accent ? `--mission-accent:${accent}` : ''
@@ -433,13 +440,10 @@ window.TriumphCampaignMenu = (() => {
           el('span', { className: 'cm-eyebrow', text: contextLabel }),
           el('strong', { className: 'cm-primary-title', text: selectionTitle })
         ]),
-        el('button', {
-          type: 'button',
-          className: 'cm-btn cm-btn-primary cm-primary-cta',
-          'data-action': actionId,
-          text: actionText,
-          onClick: onAction
-        })
+        el('div', { className: 'cm-primary-bar-actions' }, [
+          ...secondaryActions,
+          primaryCta
+        ])
       ]);
     }
 
@@ -609,8 +613,9 @@ window.TriumphCampaignMenu = (() => {
       return el('div', { className: 'cm-frame' }, [
         header,
         primaryBar,
+        quickStrip,
         el('div', { className: 'cm-starmap-grid' }, [
-          el('div', { className: 'cm-starmap-left' }, [mapBox, quickStrip]),
+          el('div', { className: 'cm-starmap-left' }, [mapBox]),
           intelPanel
         ])
       ]);
@@ -768,18 +773,16 @@ window.TriumphCampaignMenu = (() => {
         actionId: 'open-briefing',
         actionText: 'Continue to Briefing →',
         accent: selectedTheme.accent || planet.accent,
+        secondaryActions: [
+          el('button', {
+            type: 'button',
+            className: 'cm-btn',
+            text: '← BACK TO PLANETS',
+            onClick: () => openStarMap()
+          })
+        ],
         onAction: () => openMissionMenu(state.selectedMissionId)
       });
-
-      const footer = el('footer', { className: 'cm-footer' }, [
-        el('button', {
-          type: 'button',
-          className: 'cm-btn',
-          text: '← BACK TO PLANETS',
-          onClick: () => openStarMap()
-        }),
-        el('span', { className: 'cm-footer-note', text: `Selected: ${selectedTheme.code} · ${selectedTheme.title}` })
-      ]);
 
       const planetEnemies = data.getPlanetEnemies(planet.id);
       const dossierOverview = buildDossierOverview({
@@ -796,9 +799,8 @@ window.TriumphCampaignMenu = (() => {
       return el('div', { className: 'cm-frame' }, [
         header,
         primaryBar,
-        el('div', { className: 'cm-hub-grid' }, [leftCol, rightCol]),
-        dossierOverview,
-        footer
+        el('div', { className: 'cm-hub-grid' }, [rightCol, leftCol]),
+        dossierOverview
       ]);
     }
 
@@ -906,23 +908,22 @@ window.TriumphCampaignMenu = (() => {
         actionId: 'deploy-mission',
         actionText: 'Play Mission ▶',
         accent: theme.accent,
+        secondaryActions: [
+          el('button', {
+            type: 'button',
+            className: 'cm-btn',
+            text: `← ${planet.name.toUpperCase()} MISSIONS`,
+            onClick: () => openPlanet(planet.id)
+          }),
+          el('button', {
+            type: 'button',
+            className: 'cm-btn',
+            text: 'STAR-MAP',
+            onClick: () => openStarMap()
+          })
+        ],
         onAction: () => deploySelected()
       });
-
-      const footer = el('footer', { className: 'cm-footer' }, [
-        el('button', {
-          type: 'button',
-          className: 'cm-btn',
-          text: `← ${planet.name.toUpperCase()} MISSIONS`,
-          onClick: () => openPlanet(planet.id)
-        }),
-        el('button', {
-          type: 'button',
-          className: 'cm-btn',
-          text: 'STAR-MAP',
-          onClick: () => openStarMap()
-        })
-      ]);
 
       return el('div', { className: 'cm-frame', style: `--mission-accent:${theme.accent};--mission-soft:${theme.accentSoft}` }, [
         header,
@@ -930,8 +931,7 @@ window.TriumphCampaignMenu = (() => {
         banner,
         el('div', { className: 'cm-mission-grid' }, [visualCard, intelCard]),
         fullBriefBox,
-        dossierOverview,
-        footer
+        dossierOverview
       ]);
     }
 
@@ -984,7 +984,11 @@ window.TriumphCampaignMenu = (() => {
           role: theme.boss ? 'boss' : null,
           boss: theme.boss
         }) || (theme.planet.id === 'khora-prime' ? 'desert' : theme.planet.id))
-        : 'title';
+        : (window.TriumphMusic?.getMissionTrackKey?.({
+          id: theme.id,
+          kind: 'original',
+          baseMapIndex: theme.baseMapIndex ?? window.ORIGINAL?.maps?.[Number(id)]?.index
+        }) ?? 'title');
       window.TriumphMusic?.select?.(missionTrack);
       render();
     }

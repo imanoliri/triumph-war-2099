@@ -19,19 +19,19 @@ window.TriumphPlanetBosses = (() => {
   const BOSS_SET = new Set(BOSS_TYPES);
 
   const BASE_HP = Object.freeze({
-    'cryo-matriarch': 75,
-    'magma-colossus': 88,
-    'apex-canopy-weaver': 68,
-    'chitin-stalker-queen': 78,
-    'abyssal-leviathan': 62,
-    'spire-overmind': 78,
-    'foundry-juggernaut': 90,
-    'dune-dreadnought': 84,
-    'mire-hydra': 80,
-    'crater-tyrant': 88,
-    'sky-sovereign': 74,
-    'ash-warden': 84,
-    'void-hull-behemoth': 88
+    'cryo-matriarch': 160,
+    'magma-colossus': 185,
+    'apex-canopy-weaver': 145,
+    'chitin-stalker-queen': 165,
+    'abyssal-leviathan': 140,
+    'spire-overmind': 165,
+    'foundry-juggernaut': 190,
+    'dune-dreadnought': 175,
+    'mire-hydra': 170,
+    'crater-tyrant': 185,
+    'sky-sovereign': 155,
+    'ash-warden': 175,
+    'void-hull-behemoth': 185
   });
 
   const LABELS = Object.freeze({
@@ -167,7 +167,7 @@ window.TriumphPlanetBosses = (() => {
       bossData.carapaceBrokenUntil = 0;
       bossData.broodCap = opts.broodCap ?? 6;
     } else if (type === 'magma-colossus') {
-      bossData.slamRadius = 52;
+      bossData.slamRadius = 68;
       bossData.slamDamage = 2;
       bossData.escortCap = opts.escortCap ?? 1;
       bossData.chilledUntil = 0;
@@ -305,7 +305,7 @@ window.TriumphPlanetBosses = (() => {
     }
   }
 
-  function nearestHuman(a, s, maxRange = 360) {
+  function nearestHuman(a, s, maxRange = 540) {
     let best = null;
     let bestDist = maxRange;
     for (const h of s.humans || []) {
@@ -424,15 +424,15 @@ window.TriumphPlanetBosses = (() => {
     if (b.carapaceBrokenUntil > 0 && s.t >= b.carapaceBrokenUntil) {
       b.carapaceActive = true;
     }
-    const target = nearestHuman(a, s, 320);
+    const target = nearestHuman(a, s, 480);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 140) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 18 * (helpers.mult || 1));
+      if (d > 140) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 28 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 210, b.phase === 2 ? 2 : 1, 1.4);
+          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 320, b.phase === 2 ? 2 : 1, 1.4);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
       }
@@ -457,8 +457,8 @@ window.TriumphPlanetBosses = (() => {
       }
     }
     const chilled = (b.chilledUntil || 0) > s.t || (a.cooledUntil || 0) > s.t;
-    const speed = (chilled ? 11 : 17) * (helpers.mult || 1);
-    const target = nearestHuman(a, s, 320);
+    const speed = (chilled ? 17 : 26) * (helpers.mult || 1);
+    const target = nearestHuman(a, s, 480);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
@@ -518,7 +518,7 @@ window.TriumphPlanetBosses = (() => {
           }
         }
         b.ambushProtected = false;
-        b.nextLeapAt = s.t + (b.phase === 2 ? 4.8 : 6.5);
+        b.nextLeapAt = s.t + (b.phase === 2 ? 3.1 : 4.2);
       }
       return;
     }
@@ -550,7 +550,7 @@ window.TriumphPlanetBosses = (() => {
       return;
     }
 
-    const target = nearestHuman(a, s, 280);
+    const target = nearestHuman(a, s, 420);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       if (s.t >= b.nextSnareAt) {
@@ -558,7 +558,7 @@ window.TriumphPlanetBosses = (() => {
         for (const h of s.humans || []) {
           if (!h.alive || h.hp <= 0) continue;
           const d = Math.hypot(h.x - a.x, h.y - a.y);
-          if (d <= 190) {
+          if (d <= 285) {
             const ang = Math.atan2(h.y - a.y, h.x - a.x);
             if (Math.abs(Math.atan2(Math.sin(ang - a.angle), Math.cos(ang - a.angle))) <= halfArc) {
               h.webbedUntil = Math.max(h.webbedUntil || 0, s.t + 2.0);
@@ -586,14 +586,14 @@ window.TriumphPlanetBosses = (() => {
   function stepChitinStalkerQueen(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 340);
+    const target = nearestHuman(a, s, 510);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 23 : 20) * (helpers.mult || 1));
+      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 36 : 30) * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         s.bossTelegraphs ??= [];
-        const len = Math.min(180, Math.max(70, d));
+        const len = Math.min(275, Math.max(70, d));
         const tx = Math.max(24, Math.min(1000, a.x + Math.cos(a.angle) * len));
         const ty = Math.max(46, Math.min(744, a.y + Math.sin(a.angle) * len));
         s.bossTelegraphs.push({
@@ -621,8 +621,8 @@ window.TriumphPlanetBosses = (() => {
     refreshArmorFlag(b, s.t);
     const slowed = (b.slowedUntil || 0) > s.t || (a.frostSlowUntil || 0) > s.t;
     const stopped = (a.stoppedUntil || 0) > s.t;
-    const speed = stopped ? 0 : (slowed ? 7 : 13) * (helpers.mult || 1);
-    const target = nearestHuman(a, s, 265);
+    const speed = stopped ? 0 : (slowed ? 11 : 20) * (helpers.mult || 1);
+    const target = nearestHuman(a, s, 400);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
@@ -632,7 +632,7 @@ window.TriumphPlanetBosses = (() => {
           ? [{ x: target.x, y: target.y, delay: 2.05 }, { x: Math.max(40, Math.min(984, target.x - 68)), y: target.y, delay: 2.55 }]
           : [{ x: target.x, y: target.y, delay: 2.1 }];
         for (const r of rings) {
-          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 44 : 42, 1, r.delay);
+          pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 60 : 54, 1, r.delay);
         }
         b.nextAttackAt = s.t + (slowed ? 6.2 : 5.0);
       }
@@ -643,13 +643,13 @@ window.TriumphPlanetBosses = (() => {
   function stepSpireOvermind(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 360);
+    const target = nearestHuman(a, s, 540);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 14 * (helpers.mult || 1));
+      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 22 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 150 : 120, b.phase === 2 ? 2 : 1, 1.55);
+        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 225 : 180, b.phase === 2 ? 2 : 1, 1.55);
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
       }
     }
@@ -659,17 +659,17 @@ window.TriumphPlanetBosses = (() => {
   function stepFoundryJuggernaut(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 340);
+    const target = nearestHuman(a, s, 510);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 60) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 18 : 15) * (helpers.mult || 1));
+      if (d > 60) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 28 : 23) * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         if (b.phase === 2) {
-          pushRing(a, s, 'molten-smash', target.x, target.y, 72, 2, 1.55);
-          pushRing(a, s, 'molten-smash', a.x, a.y, 72, 2, 2.05);
+          pushRing(a, s, 'molten-smash', target.x, target.y, 96, 2, 1.55);
+          pushRing(a, s, 'molten-smash', a.x, a.y, 96, 2, 2.05);
         } else {
-          pushRing(a, s, 'molten-smash', target.x, target.y, 65, 1, 1.65);
+          pushRing(a, s, 'molten-smash', target.x, target.y, 84, 1, 1.65);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
       }
@@ -680,15 +680,15 @@ window.TriumphPlanetBosses = (() => {
   function stepDuneDreadnought(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 360);
+    const target = nearestHuman(a, s, 540);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 15 * (helpers.mult || 1));
+      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 23 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         const offsets = b.phase === 2 ? [-0.28, 0, 0.28] : [-0.22, 0.22];
         for (const off of offsets) {
-          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 230, b.phase === 2 ? 2 : 1, 1.35);
+          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 350, b.phase === 2 ? 2 : 1, 1.35);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
       }
@@ -703,15 +703,15 @@ window.TriumphPlanetBosses = (() => {
       a.hp = Math.min(a.maxHp, a.hp + 1);
       b.nextRegenAt = s.t + 3.0;
     }
-    const target = nearestHuman(a, s, 340);
+    const target = nearestHuman(a, s, 510);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 130) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 16 * (helpers.mult || 1));
+      if (d > 130) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 25 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'caustic-pool', target.x, target.y, 55, b.phase === 2 ? 2 : 1, 1.55);
+        pushRing(a, s, 'caustic-pool', target.x, target.y, 72, b.phase === 2 ? 2 : 1, 1.55);
         if (b.phase === 2) {
-          pushRing(a, s, 'caustic-pool', Math.max(40, Math.min(984, target.x + 48)), target.y, 55, 2, 1.85);
+          pushRing(a, s, 'caustic-pool', Math.max(40, Math.min(984, target.x + 48)), target.y, 72, 2, 1.85);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.3 : 4.1);
       }
@@ -722,13 +722,13 @@ window.TriumphPlanetBosses = (() => {
   function stepCraterTyrant(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 340);
+    const target = nearestHuman(a, s, 510);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 70) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 17 * (helpers.mult || 1));
+      if (d > 70) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 26 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 125 : 95, b.phase === 2 ? 2 : 1, 1.55);
+        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 190 : 145, b.phase === 2 ? 2 : 1, 1.55);
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
       }
     }
@@ -756,7 +756,7 @@ window.TriumphPlanetBosses = (() => {
             }
           }
         }
-        b.nextLeapAt = s.t + (b.phase === 2 ? 4.6 : 6.0);
+        b.nextLeapAt = s.t + (b.phase === 2 ? 3.0 : 3.9);
       }
       return;
     }
@@ -774,13 +774,13 @@ window.TriumphPlanetBosses = (() => {
       return;
     }
 
-    const target = nearestHuman(a, s, 320);
+    const target = nearestHuman(a, s, 480);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.3, a.angle + 0.3] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 210, b.phase === 2 ? 2 : 1, 1.35);
+          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 320, b.phase === 2 ? 2 : 1, 1.35);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.0 : 3.8);
       }
@@ -791,13 +791,13 @@ window.TriumphPlanetBosses = (() => {
   function stepAshWarden(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 340);
+    const target = nearestHuman(a, s, 510);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 80) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 16 * (helpers.mult || 1));
+      if (d > 80) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 25 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 110 : 85, b.phase === 2 ? 2 : 1, 1.55);
+        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 165 : 130, b.phase === 2 ? 2 : 1, 1.55);
         if (b.phase === 2) {
           pushRing(a, s, 'ash-nova', target.x, target.y, 70, 2, 1.95);
         }
@@ -810,15 +810,15 @@ window.TriumphPlanetBosses = (() => {
   function stepVoidHullBehemoth(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 340);
+    const target = nearestHuman(a, s, 510);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 15 * (helpers.mult || 1));
+      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 23 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 220 : 200, b.phase === 2 ? 2 : 1, 1.45);
+          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 335 : 305, b.phase === 2 ? 2 : 1, 1.45);
         }
         b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
       }

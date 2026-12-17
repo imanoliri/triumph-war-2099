@@ -1,6 +1,16 @@
 // Loopback-only preview. Serves only game files; no directory listing or writes.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const root = __dirname;
+if (process.platform === 'win32') {
+  try {
+    const gmBankPath = path.join(root, 'assets', 'audio', 'gm-bank.js');
+    const gmDlsPath = path.join(process.env.WINDIR || 'C:\\Windows', 'System32', 'drivers', 'gm.dls');
+    if (!fs.existsSync(gmBankPath) && fs.existsSync(gmDlsPath)) {
+      const { ensureWindowsMidiBank } = require('./tools/build-windows-midi-bank.cjs');
+      ensureWindowsMidiBank({ root, silent: true });
+    }
+  } catch {}
+}
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.wav':'audio/wav','.mid':'audio/midi'};
 const port=Number(process.env.TRIUMPH_PORT??2099);if(!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid TRIUMPH_PORT');
 const server=http.createServer((req,res) => {

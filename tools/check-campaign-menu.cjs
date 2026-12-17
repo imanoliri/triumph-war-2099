@@ -659,25 +659,108 @@ box.document.querySelector('#units-close').onclick();
   box.document.querySelector = prevQS;
 }
 
-// 8. Verify #26 top .cm-primary-bar above dossiers & #27 Victory Modal (Next Mission / Replay / Return to Star Map)
+// 8. Verify #26 top .cm-primary-bar above dossiers, #59 controls-before-descriptions/dossiers DOM order, #56 original briefing music & #27 Victory Modal
 {
   ctrl.openStarMap();
   const preStar = findAll(shell, () => true);
   const starBar = preStar.findIndex(n => (n.className || '').includes('cm-primary-bar'));
+  const starQuick = preStar.findIndex(n => (n.className || '').includes('cm-quick-strip'));
+  const starCanvas = preStar.findIndex(n => (n.className || '').includes('cm-starmap-canvas'));
   const starGrid = preStar.findIndex(n => (n.className || '').includes('cm-starmap-grid'));
-  assert.ok(starBar >= 0 && starBar < starGrid, '#26: Star-Map .cm-primary-bar precedes main Star-Map grid & hero');
+  const starIntel = preStar.findIndex(n => (n.className || '').includes('cm-intel-panel'));
+  const starDesc = preStar.findIndex(n => (n.className || '').includes('cm-desc'));
+  const starSpec = preStar.findIndex(n => (n.className || '').includes('cm-starmap-specialists'));
+  const starEnemies = preStar.findIndex(n => (n.className || '').includes('cm-starmap-enemies'));
+  const starChips = preStar.map((n, i) => ((n.className || '').includes('cm-chip') ? i : -1)).filter(i => i >= 0);
+  assert.ok(starBar >= 0 && starQuick > starBar, '#59: Star-Map .cm-quick-strip follows .cm-primary-bar');
+  assert.equal(starChips.length, 14, '#59: Star-Map .cm-quick-strip renders all 14 planet selector chips');
+  assert.ok(
+    starQuick < starGrid && starQuick < starCanvas && starQuick < starIntel && starQuick < starDesc && starQuick < starSpec && starQuick < starEnemies,
+    '#59: Star-Map .cm-primary-bar and .cm-quick-strip appear BEFORE canvas, intel panel, description, specialists, and enemy cards'
+  );
+  assert.ok(
+    Math.max(...starChips) < starCanvas && Math.max(...starChips) < starIntel && Math.max(...starChips) < starDesc,
+    '#59: ALL Star-Map planet chips appear BEFORE canvas, intel panel, and description'
+  );
 
-  ctrl.openPlanet('khora-prime');
-  const prePlanet = findAll(shell, () => true);
-  const planetBar = prePlanet.findIndex(n => (n.className || '').includes('cm-primary-bar'));
-  const planetOverview = prePlanet.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
-  assert.ok(planetBar >= 0 && planetBar < planetOverview, '#26: Planet Hub .cm-primary-bar precedes dossiers');
+  for (const pid of ['khora-prime', 'snow']) {
+    ctrl.openPlanet(pid);
+    const prePlanet = findAll(shell, () => true);
+    const planetBar = prePlanet.findIndex(n => (n.className || '').includes('cm-primary-bar'));
+    const planetTrack = prePlanet.findIndex(n => (n.className || '').includes('cm-hub-track'));
+    const planetHero = prePlanet.findIndex(n => (n.className || '').includes('cm-hub-hero'));
+    const planetDesc = prePlanet.findIndex(n => (n.className || '').includes('cm-desc'));
+    const planetOverview = prePlanet.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
+    const backBtnIdx = prePlanet.findIndex(n => n.tagName === 'BUTTON' && n.textContent === '← BACK TO PLANETS');
+    const briefCtaIdx = prePlanet.findIndex(n => n.datasetAction === 'open-briefing');
+    const missionRows = prePlanet.map((n, i) => ((n.className || '').includes('cm-mission-row') ? i : -1)).filter(i => i >= 0);
+    const footerNodes = prePlanet.filter(n => (n.className || '').includes('cm-footer'));
+    assert.equal(footerNodes.length, 0, `#59: Planet Hub (${pid}) removes bottom .cm-footer`);
+    assert.ok(planetBar >= 0 && backBtnIdx > planetBar && briefCtaIdx > planetBar, `#59: Planet Hub (${pid}) keeps ← BACK TO PLANETS and open-briefing inside .cm-primary-bar`);
+    assert.ok(planetTrack > planetBar && planetTrack < planetHero, `#59: Planet Hub (${pid}) places .cm-hub-track mission list BEFORE .cm-hub-hero`);
+    assert.ok(missionRows.length >= 3, `#59: Planet Hub (${pid}) renders mission selection rows`);
+    assert.ok(
+      backBtnIdx < planetDesc && briefCtaIdx < planetDesc && Math.max(...missionRows) < planetDesc &&
+      planetDesc < planetOverview,
+      `#59: Planet Hub (${pid}) places ALL navigation & mission buttons BEFORE .cm-desc and .cm-dossier-overview`
+    );
+    const buttonsAfterOverview = prePlanet.slice(planetOverview).filter(n => n.tagName === 'BUTTON' && !(n.className || '').includes('cm-core-mini'));
+    assert.equal(buttonsAfterOverview.length, 0, `#59: Planet Hub (${pid}) has no navigation/action buttons after .cm-dossier-overview`);
+  }
 
-  ctrl.openMissionMenu('0');
-  const preBrief = findAll(shell, () => true);
-  const briefBar = preBrief.findIndex(n => (n.className || '').includes('cm-primary-bar'));
-  const briefOverview = preBrief.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
-  assert.ok(briefBar >= 0 && briefBar < briefOverview, '#26: Mission Briefing .cm-primary-bar precedes dossiers');
+  for (const [mid, planetLabel] of [['0', 'KHORA PRIME'], ['custom-snow-ice-teeth-m3', 'CRYON']]) {
+    ctrl.openMissionMenu(mid);
+    const preBrief = findAll(shell, () => true);
+    const briefBar = preBrief.findIndex(n => (n.className || '').includes('cm-primary-bar'));
+    const briefStrip = preBrief.findIndex(n => (n.className || '').includes('cm-brief-strip'));
+    const briefOverview = preBrief.findIndex(n => (n.className || '').includes('cm-dossier-overview'));
+    const descIndices = preBrief.map((n, i) => ((n.className || '').includes('cm-desc') ? i : -1)).filter(i => i >= 0);
+    const backMissionsIdx = preBrief.findIndex(n => n.tagName === 'BUTTON' && n.textContent === `← ${planetLabel} MISSIONS`);
+    const starMapNavIdx = preBrief.findIndex(n => n.tagName === 'BUTTON' && n.textContent === 'STAR-MAP');
+    const deployCtaIdx = preBrief.findIndex(n => n.datasetAction === 'deploy-mission');
+    const footerNodes = preBrief.filter(n => (n.className || '').includes('cm-footer'));
+    assert.equal(footerNodes.length, 0, `#59: Mission Briefing (${mid}) removes bottom .cm-footer`);
+    assert.ok(
+      briefBar >= 0 && backMissionsIdx > briefBar && starMapNavIdx > briefBar && deployCtaIdx > briefBar,
+      `#59: Mission Briefing (${mid}) places ← ${planetLabel} MISSIONS, STAR-MAP, and deploy-mission inside .cm-primary-bar`
+    );
+    const maxNavIdx = Math.max(backMissionsIdx, starMapNavIdx, deployCtaIdx);
+    assert.ok(maxNavIdx < briefStrip && maxNavIdx < briefOverview, `#59: Mission Briefing (${mid}) nav & deploy buttons appear BEFORE .cm-brief-strip and .cm-dossier-overview`);
+    for (const dIdx of descIndices) {
+      assert.ok(maxNavIdx < dIdx, `#59: Mission Briefing (${mid}) nav & deploy buttons appear BEFORE .cm-desc`);
+    }
+    const buttonsAfterOverview = preBrief.slice(briefOverview).filter(n => n.tagName === 'BUTTON' && !(n.className || '').includes('cm-core-mini'));
+    assert.equal(buttonsAfterOverview.length, 0, `#59: Mission Briefing (${mid}) has no navigation/action buttons after .cm-dossier-overview`);
+  }
+
+  // #56: Original mission briefing preview uses TriumphMusic.getMissionTrackKey instead of hardcoding 'title'
+  {
+    const prevMusic = box.window.TriumphMusic;
+    const calls = [];
+    const selected = [];
+    box.window.TriumphMusic = {
+      unlock() {},
+      getMissionTrackKey(arg) {
+        calls.push(arg);
+        return arg.id === '0' ? 0 : 13;
+      },
+      select(track) {
+        selected.push(track);
+      }
+    };
+    ctrl.openMissionMenu('0');
+    ctrl.openMissionMenu('8');
+    box.window.TriumphMusic = prevMusic;
+    assert.deepEqual(
+      calls.map(c => ({ id: c.id, kind: c.kind, hasBaseIdx: typeof c.baseMapIndex === 'number' })),
+      [
+        { id: '0', kind: 'original', hasBaseIdx: true },
+        { id: '8', kind: 'original', hasBaseIdx: true }
+      ],
+      '#56: Original mission briefing passes { id, kind: "original", baseMapIndex } to TriumphMusic.getMissionTrackKey'
+    );
+    assert.deepEqual(selected, [0, 13], '#56: Original mission briefing selects resolved track handle (preserving 0)');
+  }
 
   assert.equal(menuData.getNextMissionId('0'), '1', 'M1 next mission is M2 (1)');
   assert.equal(menuData.getNextMissionId('8'), null, 'M9 Crystal Chamber (8) is finale (null)');
