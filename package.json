@@ -8,6 +8,7 @@
     "start": "node serve.cjs",
     "check": "node tools/dev.cjs check",
     "test": "node tools/dev.cjs test",
+    "test:smoke": "node tools/dev.cjs smoke",
     "doctor": "node tools/dev.cjs doctor",
     "package": "node tools/dev.cjs package",
     "assets:recover": "node tools/dev.cjs recover",

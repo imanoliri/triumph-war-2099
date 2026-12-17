@@ -13,10 +13,11 @@ Open http://127.0.0.1:2099. The server binds only to loopback. Optional TRIUMPH_
 
 ```text
 node tools/dev.cjs check
+node tools/dev.cjs smoke
 node tools/dev.cjs test
 ```
 
-`check` validates script syntax and repository references/assets. `test` additionally runs the mocked-canvas gameplay suite and mocked-audio music suite. These are not browser playtests. npm aliases are in package.json; on Windows use `npm.cmd` if PowerShell blocks npm.ps1.
+`check` validates script syntax and repository references/assets. `smoke` runs `check` plus fast core gameplay and tooling checks (`npm run test:smoke`). `test` additionally runs the full mocked-canvas gameplay suite and mocked-audio music suite (parallelized across `--jobs N`, with `--changed` for changed-area runs). These are not browser playtests. npm aliases are in package.json; on Windows use `npm.cmd` if PowerShell blocks npm.ps1.
 
 The difficulty regression suite reads an immutable accepted baseline from Git history. Use a full clone for `test`; in an existing shallow clone run `git fetch --unshallow` first. The Windows/Ubuntu Actions matrix checks out full history with `fetch-depth: 0` for this comparison.
 
