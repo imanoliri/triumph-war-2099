@@ -434,6 +434,13 @@ for (const spec of WAVE3_SPECS) {
   s.mode = 'playing';
   if (api.state().paused) b.elements['#pause'].onclick();
   for (const u of s.humans) u.external = { until: 1e8 };
+  const gateTerm = s.terminals.find(t => t.key === 'ring-lock');
+  s.humans[0].x = gateTerm.x;
+  s.humans[0].y = gateTerm.y;
+  f.interact(s.humans[0]);
+  s.humans[0].x = 630;
+  s.humans[0].y = 460;
+  s.humans[0].hp = 999;
   const boss = s.aliens.find(a => a.boss && a.type === 'sky-sovereign');
   const visited = new Set([`${boss.x},${boss.y}`]);
   for (let step = 0; step < 900 && visited.size < 3; step++) {

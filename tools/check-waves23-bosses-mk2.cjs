@@ -280,17 +280,17 @@ for (const spec of NEW_BOSS_SPECS) {
 
 // 3. Boss-specific mechanics: Abyssal Leviathan slowed, Spire Overmind Aegis absorb, Mire Hydra regen pause, Sky Sovereign leap & ground, plus >= +50% aggro/range/speed buffs
 {
-  // Abyssal Leviathan slowed on counterplay + buffed stats (aggro 400, rings 54/60, dmg 1, minionCap 1, 5.5s slow)
+  // Abyssal Leviathan slowed on counterplay + tuned reach/cadence (#63: aggro 620, rings 54/60, dmg 1, minionCap 1, 5.5s slow)
   const b = setup();
-  const lev = b.pb.create('abyssal-leviathan', 600, 400, { nextAttackAt: 0.05 });
+  const lev = b.pb.create('abyssal-leviathan', 800, 400, { nextAttackAt: 0.05 });
   assert.equal(lev.boss.minionCap, 1, 'Abyssal Leviathan minionCap is 1');
-  const farDummy = b.f.addTroop(52, 150, 400, 'soldier');
+  const farDummy = b.f.addTroop(52, 800 - 650, 400, 'soldier');
   farDummy.cool = 100;
   b.s.humans = [farDummy];
   b.s.aliens = [lev];
   b.f.update(0.1);
-  assert(!(b.s.bossTelegraphs || []).some(tg => tg.kind === 'brine-mortar'), 'Abyssal Leviathan ignores target at 450px (>400px aggro)');
-  farDummy.x = 220; // 380px away (> old 265, <= new 400)
+  assert(!(b.s.bossTelegraphs || []).some(tg => tg.kind === 'brine-mortar'), 'Abyssal Leviathan ignores target at 650px (>620px aggro)');
+  farDummy.x = 400; // 400px away (<= 620px aggro)
   b.f.update(0.1);
   const p1Ring = (b.s.bossTelegraphs || []).find(tg => tg.kind === 'brine-mortar');
   assert(p1Ring && p1Ring.radius === 54 && p1Ring.damage === 1, 'Abyssal Leviathan P1 brine-mortar radius=54 dmg=1');

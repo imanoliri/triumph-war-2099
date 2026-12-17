@@ -136,8 +136,8 @@ window.TriumphMapElements = (() => {
 
     s.flowers = (m.flowers || []).map(f =>
       Array.isArray(f)
-        ? { x: f[0], y: f[1], alive: true, object: 108 }
-        : { ...f, alive: f.alive ?? true, object: f.object || 108 }
+        ? { x: f[0], y: f[1], alive: true, object: 108, spawnedAt: 0 }
+        : { ...f, alive: f.alive ?? true, object: f.object || 108, spawnedAt: f.spawnedAt ?? 0 }
     );
 
     if (m.crystal) {
@@ -172,15 +172,24 @@ window.TriumphMapElements = (() => {
       color: b.color || '#38e8ff'
     }));
 
-    s.powerTurrets = (m.powerTurrets || []).map(t => ({
-      ...t,
-      active: t.active ?? !t.terminalKey,
-      angle: t.angle ?? 0,
-      cool: 0,
-      range: t.range ?? 230,
-      interval: t.interval ?? 0.55,
-      damage: t.damage ?? 2
-    }));
+    s.powerTurrets = (m.powerTurrets || []).map(t => {
+      const hp = t.hp ?? 14;
+      return {
+        ...t,
+        hp,
+        maxHp: t.maxHp ?? hp,
+        alive: t.alive ?? true,
+        destroyed: Boolean(t.destroyed),
+        team: 'human',
+        isPowerTurret: true,
+        active: t.active ?? !t.terminalKey,
+        angle: t.angle ?? 0,
+        cool: 0,
+        range: t.range ?? 230,
+        interval: t.interval ?? 0.55,
+        damage: t.damage ?? 2
+      };
+    });
 
     s.alarmReversal = m.alarmReversal ? { ...m.alarmReversal } : null;
     s.alarmTriggered = false;
@@ -343,7 +352,7 @@ window.TriumphMapElements = (() => {
       }
     }
     for (const pt of s.powerTurrets || []) {
-      if (!pt.active && key && pt.terminalKey === key) {
+      if (!pt.active && pt.alive !== false && !pt.destroyed && key && pt.terminalKey === key) {
         pt.active = true;
         activated = true;
         burst?.(pt.x, pt.y, 18, '#7ce8ff');
@@ -466,9 +475,26 @@ window.TriumphMapElements = (() => {
     }
   }
 
+  function damageTurret(s, pt, amount, { burst, sound } = {}) {
+    if (!pt || pt.alive === false || pt.destroyed || !(pt.hp > 0) || !(amount > 0)) return false;
+    pt.hp = Math.max(0, pt.hp - amount);
+    pt.lastHitAt = s?.t || 0;
+    if (pt.hp <= 0) {
+      pt.hp = 0;
+      pt.alive = false;
+      pt.active = false;
+      pt.destroyed = true;
+      burst?.(pt.x, pt.y, 28, '#ff9248');
+      sound?.(25, 0.4);
+    } else {
+      burst?.(pt.x, pt.y, 10, '#ffae52');
+    }
+    return true;
+  }
+
   function updatePowerTurrets(s, dt, { visible, dist, sound, bullets }) {
     for (const pt of s.powerTurrets || []) {
-      if (!pt.active) continue;
+      if (!pt.active || pt.alive === false || pt.destroyed || pt.hp <= 0) continue;
       pt.cool = Math.max(0, (pt.cool || 0) - dt);
       if (pt.cool > 0) continue;
       let best = null;
@@ -687,9 +713,26 @@ window.TriumphMapElements = (() => {
     for (const pt of s.powerTurrets || []) {
       ctx.save();
       ctx.translate(Math.round(pt.x), Math.round(pt.y));
+      if (pt.destroyed || pt.alive === false || pt.hp <= 0) {
+        ctx.fillStyle = '#1d1b1a';
+        ctx.fillRect(-10, -10, 20, 20);
+        ctx.strokeStyle = '#5c4236';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-10, -10, 20, 20);
+        ctx.strokeStyle = '#8c4b35';
+        ctx.beginPath();
+        ctx.moveTo(-7, -7);
+        ctx.lineTo(7, 7);
+        ctx.moveTo(7, -7);
+        ctx.lineTo(-7, 7);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       ctx.fillStyle = '#242b33';
       ctx.fillRect(-10, -10, 20, 20);
-      ctx.strokeStyle = pt.active ? '#66e8ff' : '#856552';
+      const damaged = pt.maxHp && pt.hp < pt.maxHp;
+      ctx.strokeStyle = !pt.active ? '#856552' : damaged && pt.hp <= pt.maxHp * 0.4 ? '#ff7d47' : '#66e8ff';
       ctx.lineWidth = 2;
       ctx.strokeRect(-10, -10, 20, 20);
       ctx.rotate(pt.angle || 0);
@@ -698,7 +741,7 @@ window.TriumphMapElements = (() => {
       ctx.fillStyle = '#1b2228';
       ctx.fillRect(2, -4, 12, 3);
       ctx.fillRect(2, 1, 12, 3);
-      ctx.fillStyle = pt.active ? '#8cf4ff' : '#c27b52';
+      ctx.fillStyle = pt.active ? (damaged ? '#ffd166' : '#8cf4ff') : '#c27b52';
       ctx.fillRect(-2, -2, 4, 4);
       ctx.restore();
     }
@@ -726,6 +769,7 @@ window.TriumphMapElements = (() => {
     speedMultiplier,
     isInteractiveTelepad,
     useTelepad,
+    damageTurret,
     update,
     draw
   });

@@ -158,7 +158,8 @@ window.TriumphPlanetBosses = (() => {
       kind: type,
       label: LABELS[type],
       phase: 1,
-      nextAttackAt: opts.nextAttackAt ?? 1.4,
+      engaged: false,
+      nextAttackAt: opts.nextAttackAt ?? 0.9,
       nextMinionAt: opts.nextMinionAt ?? 3.5,
       minionsSpawned: 0
     };
@@ -175,6 +176,8 @@ window.TriumphPlanetBosses = (() => {
       bossData.anchors = normalizeAnchors(x, y, opts.anchors);
       bossData.anchorIndex = 0;
       bossData.nextLeapAt = opts.nextLeapAt ?? 2.0;
+      bossData.nextSnareAt = opts.nextSnareAt ?? 1.6;
+      bossData.nextMeleeAt = 0;
       bossData.leaping = false;
       bossData.leapStart = 0;
       bossData.leapEnd = 0;
@@ -184,7 +187,6 @@ window.TriumphPlanetBosses = (() => {
       bossData.targetAnchor = null;
       bossData.spiderlingCap = opts.spiderlingCap ?? 6;
       bossData.escortSpawned = false;
-      bossData.nextSnareAt = opts.nextSnareAt ?? 2.4;
     } else if (type === 'sky-sovereign') {
       bossData.anchors = normalizeAnchors(x, y, opts.anchors);
       bossData.anchorIndex = 0;
@@ -237,6 +239,7 @@ window.TriumphPlanetBosses = (() => {
     if (!a?.boss || !a.alive) return n;
     const b = a.boss;
     const t = s?.t || 0;
+    if (!b.untargetable || attack?.ignoreUntargetable) b.engaged = true;
 
     if (b.kind === 'sky-sovereign') {
       if (attack?.siegeLock || attack?.strafeDash || attack?.overboostLeap) {
@@ -305,18 +308,66 @@ window.TriumphPlanetBosses = (() => {
     }
   }
 
-  function nearestHuman(a, s, maxRange = 540) {
-    let best = null;
-    let bestDist = maxRange;
-    for (const h of s.humans || []) {
-      if (!h.alive || h.hp <= 0) continue;
+  function activeTurrets(s) {
+    return (s?.powerTurrets || []).filter(pt => pt.alive !== false && !pt.destroyed && pt.hp > 0 && pt.active);
+  }
+
+  function bossTargets(s) {
+    return [...(s?.humans || []).filter(h => h.alive && h.hp > 0), ...activeTurrets(s)];
+  }
+
+  function bossEncounterGateClosed(a, s) {
+    const gateKey = s?.customMission?.objective?.bossGateTerminal;
+    if (!gateKey) return false;
+    return !s?.terminals?.some(t => t.key === gateKey && t.active);
+  }
+
+  function nearestHuman(a, s, maxRange = 580, helpers = null) {
+    const b = a.boss;
+    const gateClosed = bossEncounterGateClosed(a, s);
+    const vis = helpers?.visible;
+    const candidates = bossTargets(s);
+    let bestVisible = null;
+    let bestVisDist = maxRange;
+    let bestAny = null;
+    let bestAnyDist = maxRange;
+    for (const h of candidates) {
       const d = Math.hypot(h.x - a.x, h.y - a.y);
-      if (d <= bestDist) {
-        best = h;
-        bestDist = d;
+      if (d > maxRange) continue;
+      if (d <= bestAnyDist) {
+        bestAny = h;
+        bestAnyDist = d;
+      }
+      if (!vis || vis(a, h)) {
+        if (d <= bestVisDist) {
+          bestVisible = h;
+          bestVisDist = d;
+        }
       }
     }
-    return best;
+    if (bestVisible) {
+      if (b) b.engaged = true;
+      return bestVisible;
+    }
+    // Never aggro through sealed boss gates or solid walls before the encounter has started.
+    if (gateClosed && a.hp >= a.maxHp) return null;
+    if (b?.engaged || a.hp < a.maxHp) return bestAny;
+    return null;
+  }
+
+  function clampAnchorPoint(x, y, helpers) {
+    const cx = Math.max(48, Math.min(976, x));
+    const cy = Math.max(64, Math.min(720, y));
+    if (!helpers?.blocked || !helpers.blocked(cx, cy)) return { x: cx, y: cy };
+    for (const r of [24, 38, 52]) {
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        const px = Math.max(48, Math.min(976, cx + Math.cos(ang) * r));
+        const py = Math.max(64, Math.min(720, cy + Math.sin(ang) * r));
+        if (!helpers.blocked(px, py)) return { x: px, y: py };
+      }
+    }
+    return null;
   }
 
   function checkCryoDomeQuench(tg, s) {
@@ -424,17 +475,17 @@ window.TriumphPlanetBosses = (() => {
     if (b.carapaceBrokenUntil > 0 && s.t >= b.carapaceBrokenUntil) {
       b.carapaceActive = true;
     }
-    const target = nearestHuman(a, s, 480);
+    const target = nearestHuman(a, s, 620, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 140) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 28 * (helpers.mult || 1));
+      if (d > 140) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 34 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 320, b.phase === 2 ? 2 : 1, 1.4);
+          pushCone(a, s, 'frost-cone', ang, Math.PI / 5, 390, b.phase === 2 ? 2 : 1, 1.4);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.7 : 3.4);
       }
     }
     if (b.phase === 2 && b.minionsSpawned < b.broodCap && s.t >= b.nextMinionAt) {
@@ -457,8 +508,8 @@ window.TriumphPlanetBosses = (() => {
       }
     }
     const chilled = (b.chilledUntil || 0) > s.t || (a.cooledUntil || 0) > s.t;
-    const speed = (chilled ? 17 : 26) * (helpers.mult || 1);
-    const target = nearestHuman(a, s, 480);
+    const speed = (chilled ? 20 : 33) * (helpers.mult || 1);
+    const target = nearestHuman(a, s, 600, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
@@ -484,7 +535,7 @@ window.TriumphPlanetBosses = (() => {
           checkCryoDomeQuench(tg, s);
           s.bossTelegraphs.push(tg);
         }
-        b.nextAttackAt = s.t + (chilled ? 5.2 : 4.2);
+        b.nextAttackAt = s.t + (chilled ? 4.3 : 3.3);
       }
     }
     if (b.phase === 2 && b.minionsSpawned < b.escortCap && s.t >= b.nextMinionAt) {
@@ -497,6 +548,7 @@ window.TriumphPlanetBosses = (() => {
 
   function stepApexCanopyWeaver(a, s, dt, helpers) {
     const b = a.boss;
+    const priorityTurret = activeTurrets(s).find(pt => Math.hypot(pt.x - a.x, pt.y - a.y) <= 580 && (!helpers.visible || helpers.visible(a, pt) || b.engaged || a.hp < a.maxHp));
     if (b.leaping) {
       const tg = (s.bossTelegraphs || []).find(t => t.boss === a && t.kind === 'weaver-drop' && !t.resolved);
       if (tg) checkFlareReveal(tg, a, s);
@@ -511,25 +563,38 @@ window.TriumphPlanetBosses = (() => {
         if (tg) tg.resolved = true;
         if (b.ambushProtected) {
           for (const h of s.humans || []) {
-            if (h.alive && h.hp > 0 && Math.hypot(h.x - a.x, h.y - a.y) <= 44) {
+            if (h.alive && h.hp > 0 && Math.hypot(h.x - a.x, h.y - a.y) <= 48) {
               helpers.damage?.(h, 1, 0, { kind: 'melee', x: a.x, y: a.y });
               h.webbedUntil = Math.max(h.webbedUntil || 0, s.t + 2.0);
             }
           }
+          for (const pt of activeTurrets(s)) {
+            if (Math.hypot(pt.x - a.x, pt.y - a.y) <= 56) {
+              helpers.damage?.(pt, 8, 0, { kind: 'melee', x: a.x, y: a.y });
+            }
+          }
         }
         b.ambushProtected = false;
-        b.nextLeapAt = s.t + (b.phase === 2 ? 3.1 : 4.2);
+        b.nextLeapAt = s.t + (b.phase === 2 ? 2.5 : 3.4);
       }
       return;
     }
 
-    if (s.t >= b.nextLeapAt && b.anchors.length > 1) {
-      b.anchorIndex = (b.anchorIndex + 1) % b.anchors.length;
-      const dest = b.anchors[b.anchorIndex];
+    const target = priorityTurret || nearestHuman(a, s, 580, helpers);
+
+    if ((target || b.engaged) && s.t >= b.nextLeapAt && (b.anchors.length > 1 || priorityTurret)) {
+      let dest = null;
+      if (priorityTurret) {
+        dest = clampAnchorPoint(priorityTurret.x, priorityTurret.y, helpers);
+      }
+      if (!dest) {
+        b.anchorIndex = (b.anchorIndex + 1) % b.anchors.length;
+        dest = b.anchors[b.anchorIndex];
+      }
       b.leaping = true;
       b.leapStart = s.t;
-      b.leapEnd = s.t + 0.8;
-      b.landAt = s.t + 1.2;
+      b.leapEnd = s.t + 0.7;
+      b.landAt = s.t + 1.1;
       b.targetAnchor = dest;
       b.untargetable = true;
       b.ambushProtected = true;
@@ -538,7 +603,7 @@ window.TriumphPlanetBosses = (() => {
         boss: a,
         x: dest.x,
         y: dest.y,
-        radius: 42,
+        radius: 44,
         createdAt: s.t,
         fireAt: b.landAt,
         revealed: false,
@@ -550,15 +615,23 @@ window.TriumphPlanetBosses = (() => {
       return;
     }
 
-    const target = nearestHuman(a, s, 420);
     if (target) {
+      b.engaged = true;
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
+      const d = Math.hypot(target.x - a.x, target.y - a.y);
+      if (d > (target.isPowerTurret ? 28 : 95)) {
+        helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 48 : 38) * (helpers.mult || 1));
+      }
+      if (target.isPowerTurret && d <= 36 && s.t >= (b.nextMeleeAt || 0)) {
+        helpers.damage?.(target, 7, 0, { kind: 'melee', x: a.x, y: a.y });
+        b.nextMeleeAt = s.t + 0.9;
+      }
       if (s.t >= b.nextSnareAt) {
         const halfArc = b.phase === 2 ? Math.PI / 4 : Math.PI / 6;
         for (const h of s.humans || []) {
           if (!h.alive || h.hp <= 0) continue;
-          const d = Math.hypot(h.x - a.x, h.y - a.y);
-          if (d <= 285) {
+          const hd = Math.hypot(h.x - a.x, h.y - a.y);
+          if (hd <= 350) {
             const ang = Math.atan2(h.y - a.y, h.x - a.x);
             if (Math.abs(Math.atan2(Math.sin(ang - a.angle), Math.cos(ang - a.angle))) <= halfArc) {
               h.webbedUntil = Math.max(h.webbedUntil || 0, s.t + 2.0);
@@ -566,16 +639,25 @@ window.TriumphPlanetBosses = (() => {
             }
           }
         }
+        for (const pt of activeTurrets(s)) {
+          const ptd = Math.hypot(pt.x - a.x, pt.y - a.y);
+          if (ptd <= 350) {
+            const ang = Math.atan2(pt.y - a.y, pt.x - a.x);
+            if (Math.abs(Math.atan2(Math.sin(ang - a.angle), Math.cos(ang - a.angle))) <= halfArc) {
+              helpers.damage?.(pt, 7, 0, { kind: 'web', x: a.x, y: a.y });
+            }
+          }
+        }
         helpers.burst?.(a.x, a.y, 18, '#e3e8a8');
-        b.nextSnareAt = s.t + (b.phase === 2 ? 2.4 : 3.2);
+        b.nextSnareAt = s.t + (b.phase === 2 ? 1.85 : 2.5);
       }
     }
 
-    if (b.minionsSpawned < b.spiderlingCap && s.t >= b.nextMinionAt) {
+    if ((target || b.engaged) && b.minionsSpawned < b.spiderlingCap && s.t >= b.nextMinionAt) {
       if (spawnMinion(a, 'soldier', a.x + 20, a.y + 18, s, helpers)) {
         b.minionsSpawned++;
       }
-      b.nextMinionAt = s.t + 6.5;
+      b.nextMinionAt = s.t + 6.0;
     }
     if (b.phase === 2 && !b.escortSpawned) {
       b.escortSpawned = true;
@@ -586,14 +668,14 @@ window.TriumphPlanetBosses = (() => {
   function stepChitinStalkerQueen(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 510);
+    const target = nearestHuman(a, s, 640, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 36 : 30) * (helpers.mult || 1));
+      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 46 : 38) * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         s.bossTelegraphs ??= [];
-        const len = Math.min(275, Math.max(70, d));
+        const len = Math.min(360, Math.max(70, d));
         const tx = Math.max(24, Math.min(1000, a.x + Math.cos(a.angle) * len));
         const ty = Math.max(46, Math.min(744, a.y + Math.sin(a.angle) * len));
         s.bossTelegraphs.push({
@@ -610,7 +692,7 @@ window.TriumphPlanetBosses = (() => {
           fireAt: s.t + (b.phase === 2 ? 1.25 : 1.45),
           resolved: false
         });
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.2);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.5 : 3.3);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'tether-hunter', 7.0);
@@ -621,8 +703,8 @@ window.TriumphPlanetBosses = (() => {
     refreshArmorFlag(b, s.t);
     const slowed = (b.slowedUntil || 0) > s.t || (a.frostSlowUntil || 0) > s.t;
     const stopped = (a.stoppedUntil || 0) > s.t;
-    const speed = stopped ? 0 : (slowed ? 11 : 20) * (helpers.mult || 1);
-    const target = nearestHuman(a, s, 400);
+    const speed = stopped ? 0 : (slowed ? 15 : 26) * (helpers.mult || 1);
+    const target = nearestHuman(a, s, 620, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
@@ -634,7 +716,7 @@ window.TriumphPlanetBosses = (() => {
         for (const r of rings) {
           pushRing(a, s, 'brine-mortar', r.x, r.y, b.phase === 2 ? 60 : 54, 1, r.delay);
         }
-        b.nextAttackAt = s.t + (slowed ? 6.2 : 5.0);
+        b.nextAttackAt = s.t + (slowed ? 5.0 : 3.9);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'siege-spitter', 14.0);
@@ -643,14 +725,14 @@ window.TriumphPlanetBosses = (() => {
   function stepSpireOvermind(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 540);
+    const target = nearestHuman(a, s, 650, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 22 * (helpers.mult || 1));
+      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 30 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 225 : 180, b.phase === 2 ? 2 : 1, 1.55);
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
+        pushRing(a, s, 'psionic-pulse', a.x, a.y, b.phase === 2 ? 270 : 220, b.phase === 2 ? 2 : 1, 1.55);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.7 : 3.4);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 7.5);
@@ -659,11 +741,11 @@ window.TriumphPlanetBosses = (() => {
   function stepFoundryJuggernaut(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 510);
+    const target = nearestHuman(a, s, 620, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 60) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 28 : 23) * (helpers.mult || 1));
+      if (d > 60) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, (b.phase === 2 ? 38 : 31) * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         if (b.phase === 2) {
           pushRing(a, s, 'molten-smash', target.x, target.y, 96, 2, 1.55);
@@ -671,7 +753,7 @@ window.TriumphPlanetBosses = (() => {
         } else {
           pushRing(a, s, 'molten-smash', target.x, target.y, 84, 1, 1.65);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.5 : 4.2);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.7 : 3.3);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 7.5);
@@ -680,17 +762,17 @@ window.TriumphPlanetBosses = (() => {
   function stepDuneDreadnought(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 540);
+    const target = nearestHuman(a, s, 660, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 23 * (helpers.mult || 1));
+      if (d > 150) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 30 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         const offsets = b.phase === 2 ? [-0.28, 0, 0.28] : [-0.22, 0.22];
         for (const off of offsets) {
-          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 350, b.phase === 2 ? 2 : 1, 1.35);
+          pushCone(a, s, 'twin-salvo', a.angle + off, Math.PI / 10, 430, b.phase === 2 ? 2 : 1, 1.35);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.5 : 3.2);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'brood-courier', 8.2);
@@ -703,17 +785,17 @@ window.TriumphPlanetBosses = (() => {
       a.hp = Math.min(a.maxHp, a.hp + 1);
       b.nextRegenAt = s.t + 3.0;
     }
-    const target = nearestHuman(a, s, 510);
+    const target = nearestHuman(a, s, 630, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 130) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 25 * (helpers.mult || 1));
+      if (d > 130) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 32 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         pushRing(a, s, 'caustic-pool', target.x, target.y, 72, b.phase === 2 ? 2 : 1, 1.55);
         if (b.phase === 2) {
           pushRing(a, s, 'caustic-pool', Math.max(40, Math.min(984, target.x + 48)), target.y, 72, 2, 1.85);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.3 : 4.1);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.6 : 3.3);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 7.0);
@@ -722,14 +804,14 @@ window.TriumphPlanetBosses = (() => {
   function stepCraterTyrant(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 510);
+    const target = nearestHuman(a, s, 620, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 70) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 26 * (helpers.mult || 1));
+      if (d > 70) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 34 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 190 : 145, b.phase === 2 ? 2 : 1, 1.55);
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
+        pushRing(a, s, 'kinetic-ring', a.x, a.y, b.phase === 2 ? 235 : 185, b.phase === 2 ? 2 : 1, 1.55);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.5 : 3.2);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'echo-decoy', 7.5);
@@ -737,6 +819,7 @@ window.TriumphPlanetBosses = (() => {
 
   function stepSkySovereign(a, s, dt, helpers) {
     const b = a.boss;
+    const priorityTurret = activeTurrets(s).find(pt => Math.hypot(pt.x - a.x, pt.y - a.y) <= 640 && (!helpers.visible || helpers.visible(a, pt) || b.engaged || a.hp < a.maxHp));
     if (b.leaping) {
       const tg = (s.bossTelegraphs || []).find(t => t.boss === a && t.kind === 'aerial-dive' && !t.resolved);
       if (s.t >= b.leapEnd) b.untargetable = false;
@@ -755,15 +838,25 @@ window.TriumphPlanetBosses = (() => {
               helpers.damage?.(h, tg.damage, 0, { kind: 'melee', x: a.x, y: a.y });
             }
           }
+          for (const pt of activeTurrets(s)) {
+            if (Math.hypot(pt.x - a.x, pt.y - a.y) <= tg.radius + 8) {
+              helpers.damage?.(pt, Math.max(6, tg.damage * 4), 0, { kind: 'melee', x: a.x, y: a.y });
+            }
+          }
         }
-        b.nextLeapAt = s.t + (b.phase === 2 ? 3.0 : 3.9);
+        b.nextLeapAt = s.t + (b.phase === 2 ? 2.4 : 3.1);
       }
       return;
     }
 
-    if (s.t >= (b.groundedUntil || 0) && s.t >= b.nextLeapAt && b.anchors.length > 1) {
-      b.anchorIndex = (b.anchorIndex + 1) % b.anchors.length;
-      const dest = b.anchors[b.anchorIndex];
+    const target = priorityTurret || nearestHuman(a, s, 640, helpers);
+
+    if ((target || b.engaged) && s.t >= (b.groundedUntil || 0) && s.t >= b.nextLeapAt && (b.anchors.length > 1 || priorityTurret)) {
+      let dest = priorityTurret ? clampAnchorPoint(priorityTurret.x, priorityTurret.y, helpers) : null;
+      if (!dest) {
+        b.anchorIndex = (b.anchorIndex + 1) % b.anchors.length;
+        dest = b.anchors[b.anchorIndex];
+      }
       b.leaping = true;
       b.leapStart = s.t;
       b.leapEnd = s.t + 0.7;
@@ -774,15 +867,14 @@ window.TriumphPlanetBosses = (() => {
       return;
     }
 
-    const target = nearestHuman(a, s, 480);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.3, a.angle + 0.3] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 320, b.phase === 2 ? 2 : 1, 1.35);
+          pushCone(a, s, 'wind-slash', ang, Math.PI / 6, 400, b.phase === 2 ? 2 : 1, 1.35);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.0 : 3.8);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.3 : 3.0);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'signal-moth', 7.0);
@@ -791,17 +883,17 @@ window.TriumphPlanetBosses = (() => {
   function stepAshWarden(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 510);
+    const target = nearestHuman(a, s, 630, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 80) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 25 * (helpers.mult || 1));
+      if (d > 80) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 33 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
-        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 165 : 130, b.phase === 2 ? 2 : 1, 1.55);
+        pushRing(a, s, 'ash-nova', a.x, a.y, b.phase === 2 ? 210 : 165, b.phase === 2 ? 2 : 1, 1.55);
         if (b.phase === 2) {
           pushRing(a, s, 'ash-nova', target.x, target.y, 70, 2, 1.95);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.4 : 4.2);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.6 : 3.3);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, 'brace-beetle', 7.5);
@@ -810,17 +902,17 @@ window.TriumphPlanetBosses = (() => {
   function stepVoidHullBehemoth(a, s, dt, helpers) {
     const b = a.boss;
     refreshArmorFlag(b, s.t);
-    const target = nearestHuman(a, s, 510);
+    const target = nearestHuman(a, s, 640, helpers);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       const d = Math.hypot(target.x - a.x, target.y - a.y);
-      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 23 * (helpers.mult || 1));
+      if (d > 110) helpers.navigate?.(a, target.x - a.x, target.y - a.y, dt, 30 * (helpers.mult || 1));
       if (s.t >= b.nextAttackAt) {
         const angles = b.phase === 2 ? [a.angle - 0.35, a.angle + 0.35] : [a.angle];
         for (const ang of angles) {
-          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 335 : 305, b.phase === 2 ? 2 : 1, 1.45);
+          pushCone(a, s, 'shrapnel-cone', ang, Math.PI / 5, b.phase === 2 ? 425 : 380, b.phase === 2 ? 2 : 1, 1.45);
         }
-        b.nextAttackAt = s.t + (b.phase === 2 ? 3.2 : 4.0);
+        b.nextAttackAt = s.t + (b.phase === 2 ? 2.5 : 3.2);
       }
     }
     spawnPhase2Minion(a, b, s, helpers, br => (br.minionsSpawned % 2 === 0 ? 'brace-beetle' : 'brood-courier'), 7.5);
@@ -885,6 +977,15 @@ window.TriumphPlanetBosses = (() => {
             }
           }
         }
+        for (const pt of activeTurrets(s)) {
+          const d = Math.hypot(pt.x - tg.x, pt.y - tg.y);
+          if (d <= tg.range + 10) {
+            const ang = Math.atan2(pt.y - tg.y, pt.x - tg.x);
+            if (Math.abs(Math.atan2(Math.sin(ang - tg.angle), Math.cos(ang - tg.angle))) <= tg.halfArc + 0.12) {
+              helpers.damage?.(pt, Math.max(4, tg.damage * 4), 0, { kind: cone.atkKind, x: tg.x, y: tg.y });
+            }
+          }
+        }
         continue;
       }
 
@@ -895,6 +996,11 @@ window.TriumphPlanetBosses = (() => {
           if (h.alive && h.hp > 0 && Math.hypot(h.x - tg.x, h.y - tg.y) <= tg.radius) {
             helpers.damage?.(h, tg.damage, 0, { kind: ring.atkKind, x: tg.x, y: tg.y });
             if (ring.cool) h.cooledUntil = Math.max(h.cooledUntil || 0, s.t + 1.5);
+          }
+        }
+        for (const pt of activeTurrets(s)) {
+          if (Math.hypot(pt.x - tg.x, pt.y - tg.y) <= tg.radius + 10) {
+            helpers.damage?.(pt, Math.max(4, tg.damage * 4), 0, { kind: ring.atkKind, x: tg.x, y: tg.y });
           }
         }
         continue;
@@ -930,6 +1036,17 @@ window.TriumphPlanetBosses = (() => {
           }
           if (distToDash <= tg.width) {
             helpers.damage?.(h, tg.damage, 0, { kind: 'melee', x: landX, y: landY });
+          }
+        }
+        for (const pt of activeTurrets(s)) {
+          const segLen = Math.hypot(landX - sx, landY - sy);
+          let distToDash = Math.hypot(pt.x - landX, pt.y - landY);
+          if (segLen > 1e-6) {
+            const proj = Math.max(0, Math.min(1, ((pt.x - sx) * (landX - sx) + (pt.y - sy) * (landY - sy)) / (segLen * segLen)));
+            distToDash = Math.hypot(pt.x - (sx + (landX - sx) * proj), pt.y - (sy + (landY - sy) * proj));
+          }
+          if (distToDash <= tg.width + 10) {
+            helpers.damage?.(pt, Math.max(5, tg.damage * 5), 0, { kind: 'melee', x: landX, y: landY });
           }
         }
       }

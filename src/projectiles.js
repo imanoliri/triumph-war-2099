@@ -23,8 +23,8 @@ step(s,dt,{W,H,blocked,dist,damage,destroyProp,wormExposed,sound,tone,burst,emit
   if(!hit&&b.team==='alien'&&s.reinforcements.some(r=>r.kind==='carrier'&&dist(r,b)<30))hit=true;
   if(!hit&&b.team==='alien'&&s.humans.some(u=>u.alive&&u.shieldUntil>s.t&&dist(u,b)<24))hit=true;
   if(!hit){
-   const targets=b.team==='human'?s.aliens:s.humans;
-   for(const a of targets)if(a.alive&&(a.type!=='desert-worm'||wormExposed(a))&&dist(a,b)<(a.type==='desert-worm'?12:a.type==='queen'?17:a.type==='tank'||a.type==='convoy-crawler'?17:8)){
+   const targets=b.team==='human'?s.aliens:[...s.humans,...(s.powerTurrets||[]).filter(pt=>pt.alive&&!pt.destroyed&&pt.hp>0)];
+   for(const a of targets)if(a.alive&&(a.type!=='desert-worm'||wormExposed(a))&&dist(a,b)<(a.isPowerTurret?13:a.type==='desert-worm'?12:a.type==='queen'?17:a.type==='tank'||a.type==='convoy-crawler'?17:8)){
     damage(a,b.damage,b.owner,{kind:'projectile',dx:b.dx,dy:b.dy,...(b.attack||{})});if(b.suppression){window.TriumphMaritimeTroopers.suppress(a,s.t);if(b.attack?.lockdownVolley&&a.alive&&a.hp>0&&a.type!=='desert-worm')a.stoppedUntil=Math.max(a.stoppedUntil||0,s.t+1.5);}hit=true;break;
    }
   }

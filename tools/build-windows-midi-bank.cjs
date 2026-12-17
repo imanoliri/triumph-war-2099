@@ -44,6 +44,42 @@ function lists(buf, p, n, kind) {
     .map(([, q, l]) => [q, l]);
 }
 
+function tcToSeconds(scale) {
+  if (scale <= -2147483640) return 0;
+  return Math.max(0, Math.min(60, 2 ** (scale / 65536 / 1200)));
+}
+
+function parseArticulations(buf, insOrRgnChildren, p, n) {
+  const arts = {};
+  for (const [, lp, ln] of insOrRgnChildren.filter(([a, q]) => a === 'LIST' && buf.toString('ascii', q, q + 4) === 'lart')) {
+    for (const [ca, ap] of children(buf, lp, ln)) {
+      if (ca !== 'art1') continue;
+      const sz = buf.readUInt32LE(ap);
+      const cnt = buf.readUInt32LE(ap + 4);
+      for (let i = 0; i < cnt; i++) {
+        const o = ap + sz + i * 12;
+        const src = buf.readUInt16LE(o);
+        const ctrl = buf.readUInt16LE(o + 2);
+        const dst = buf.readUInt16LE(o + 4);
+        const scale = buf.readInt32LE(o + 8);
+        arts[`${src}:${ctrl}:${dst}`] = scale;
+      }
+    }
+  }
+  const has = Object.keys(arts).length > 0;
+  if (!has) return null;
+  const out = {};
+  if (arts['0:0:518'] !== undefined) out.atk = Math.round(tcToSeconds(arts['0:0:518']) * 10000) / 10000;
+  if (arts['0:0:519'] !== undefined) out.dec = Math.round(tcToSeconds(arts['0:0:519']) * 10000) / 10000;
+  if (arts['0:0:520'] !== undefined) out.sus = Math.max(0, Math.min(1, Math.round(arts['0:0:520']) / 1000));
+  if (arts['0:0:521'] !== undefined) out.rel = Math.round(tcToSeconds(arts['0:0:521']) * 10000) / 10000;
+  if (arts['3:0:519'] !== undefined) out.keyDec = Math.round((arts['3:0:519'] / 65536 / 1200) * 1000) / 1000;
+  if (arts['5:0:3'] !== undefined) out.eg2Pitch = Math.round((arts['5:0:3'] / 65536 / 100) * 1000) / 1000;
+  if (arts['0:0:779'] !== undefined) out.eg2Dec = Math.round(tcToSeconds(arts['0:0:779']) * 10000) / 10000;
+  if (arts['0:0:4'] !== undefined) out.pan = Math.max(-1, Math.min(1, Math.round((arts['0:0:4'] / 65536 / 500) * 1000) / 1000));
+  return Object.keys(out).length ? out : null;
+}
+
 function parseSample(buf, p) {
   const size = buf.readUInt32LE(p);
   const root = buf.readUInt16LE(p + 4);
@@ -109,6 +145,7 @@ function parseDlsBuffer(buf) {
   const [, ip, insLen] = lins;
 
   const instruments = {};
+  const instrumentArt = {};
   for (const [p, n] of lists(buf, ip, insLen, 'ins ')) {
     const insChildren = children(buf, p, n);
     const c = Object.fromEntries(insChildren.map(([a, q, l]) => [a, [q, l]]));
@@ -119,24 +156,32 @@ function parseDlsBuffer(buf) {
     // The standard melodic bank and percussion bank reproduce the default MIDI device.
     if (bank & 0x7fffffff) continue;
     const key = ((bank & 0x80000000) !== 0 ? 'drum:' : 'melodic:') + String(program);
+    const insArt = parseArticulations(buf, insChildren, p, n);
+    if (insArt) instrumentArt[key] = insArt;
     const out = [];
     for (const [a, q, l] of insChildren) {
       if (a !== 'LIST' || buf.toString('ascii', q, q + 4) !== 'lrgn') continue;
       for (const [r, z] of lists(buf, q, l, 'rgn ')) {
-        const rc = Object.fromEntries(children(buf, r, z).map(([ra, u, v]) => [ra, [u, v]]));
+        const rgnChildren = children(buf, r, z);
+        const rc = Object.fromEntries(rgnChildren.map(([ra, u, v]) => [ra, [u, v]]));
         const [rgnhQ] = rc['rgnh'];
         const low = buf.readUInt16LE(rgnhQ);
         const high = buf.readUInt16LE(rgnhQ + 2);
         const vlow = buf.readUInt16LE(rgnhQ + 4);
         const vhigh = buf.readUInt16LE(rgnhQ + 6);
+        const keyGroup = buf.readUInt16LE(rgnhQ + 10);
         const [wlnkQ] = rc['wlnk'];
         const wave = cues[buf.readUInt32LE(wlnkQ + 8)];
+        const rgnArt = parseArticulations(buf, rgnChildren, r, z);
+        const mergedArt = (insArt || rgnArt) ? { ...(insArt || {}), ...(rgnArt || {}) } : null;
         out.push({
           low,
           high,
           vlow,
           vhigh,
           wave,
+          ...(keyGroup ? { keyGroup } : {}),
+          ...(mergedArt ? { art: mergedArt } : {}),
           sample: rc['wsmp'] ? parseSample(buf, rc['wsmp'][0]) : waves[wave].sample
         });
       }
@@ -151,7 +196,8 @@ function parseDlsBuffer(buf) {
     source: 'Installed Windows gm.dls (Microsoft/Roland)',
     sha256: crypto.createHash('sha256').update(buf).digest('hex'),
     waves,
-    instruments
+    instruments,
+    instrumentArt
   };
 }
 

@@ -987,6 +987,7 @@ window.TriumphCampaignMenu = (() => {
         : (window.TriumphMusic?.getMissionTrackKey?.({
           id: theme.id,
           kind: 'original',
+          stage: 'briefing',
           baseMapIndex: theme.baseMapIndex ?? window.ORIGINAL?.maps?.[Number(id)]?.index
         }) ?? 'title');
       window.TriumphMusic?.select?.(missionTrack);
@@ -1168,6 +1169,7 @@ window.TriumphCampaignMenu = (() => {
         const origTrack = window.TriumphMusic?.getMissionTrackKey?.({
           id: String(idx),
           kind: 'original',
+          stage: st.mode === 'briefing' ? 'briefing' : 'playing',
           baseMapIndex: window.ORIGINAL?.maps?.[idx]?.index
         });
         if (origTrack !== undefined && window.TriumphMusic?.currentTrack?.() !== origTrack) {

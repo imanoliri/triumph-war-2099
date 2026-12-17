@@ -123,7 +123,8 @@ assert.equal(inspectorEl.hidden, false);
 assert.equal(emptyEl.hidden, true);
 assert.equal(inspectorEl.getAttribute('data-kind'), 'ally');
 assert(inspectorEl.innerHTML.includes('Soldier'));
-assert(inspectorEl.innerHTML.includes('HP 1/1'));
+assert(inspectorEl.innerHTML.includes('HP 1<'), '#53: Ordinary 1-HP friendly soldier shows only current HP');
+assert(!inspectorEl.innerHTML.includes('HP 1/1'), '#53: Friendly soldier must not show HP 1/1');
 assert(inspectorEl.innerHTML.includes('assets/menu/troopers/soldier.png'));
 
 // Click Shield Trooper -> shows SH 3/4, portrait, and current-only HP (#53)
@@ -150,12 +151,30 @@ assert(inspectorEl.innerHTML.includes('HP 2'));
 assert(!inspectorEl.innerHTML.includes('HP 2/2'));
 assert(inspectorEl.innerHTML.includes('assets/menu/troopers/combat-drone.png'), '#52: Combat Drone has dedicated portrait');
 
-// Click damaged Tank (4 HP out of 8) -> shows only current HP 4, not 4/8 (#53)
+// Click damaged Tank (7 HP out of 8, then 4 HP, then 1 HP) -> shows only current HP, never cur/max (#53)
+damagedTank.hp = 7;
 clickCanvas(430, 200);
 assert.equal(f.inputState.inspected, damagedTank);
 assert(inspectorEl.innerHTML.includes('Tank'));
-assert(inspectorEl.innerHTML.includes('HP 4'));
-assert(!inspectorEl.innerHTML.includes('HP 4/8'), '#53: Damaged tank shows only current HP 4');
+assert(inspectorEl.innerHTML.includes('HP 7<'));
+assert(!inspectorEl.innerHTML.includes('7/8'), '#53: Damaged tank shows only current HP 7');
+
+damagedTank.hp = 4;
+tickFrame();
+assert(inspectorEl.innerHTML.includes('HP 4<'));
+assert(!inspectorEl.innerHTML.includes('4/8'), '#53: Damaged tank shows only current HP 4');
+
+damagedTank.hp = 1;
+tickFrame();
+assert(inspectorEl.innerHTML.includes('HP 1<'));
+assert(!inspectorEl.innerHTML.includes('1/8') && !inspectorEl.innerHTML.includes('1/1'), '#53: Critically damaged tank shows only HP 1');
+
+// Click damaged multi-HP specialist (Shield Trooper at 1 HP) -> shows HP 1 only
+shieldTrooper.hp = 1;
+clickCanvas(260, 200);
+assert(inspectorEl.innerHTML.includes('HP 1<'));
+assert(!inspectorEl.innerHTML.includes('1/2') && !inspectorEl.innerHTML.includes('1/1'), '#53: Damaged multi-HP specialist shows only HP 1');
+shieldTrooper.hp = 2;
 
 // Click Commander directly on canvas
 clickCanvas(120, 140);
