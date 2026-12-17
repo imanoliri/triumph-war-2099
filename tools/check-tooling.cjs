@@ -1,7 +1,7 @@
 'use strict';
 // Disposable fixtures only: no changes to the developer's branches or worktrees.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync,spawn}=require('node:child_process'),http=require('node:http');
-const root=path.resolve(__dirname,'..'),scratch=path.join(root,'work','tooling-'+Date.now()),fixture=path.join(scratch,'fixture');fs.mkdirSync(path.join(fixture,'tools'),{recursive:true});fs.mkdirSync(path.join(fixture,'docs/templates'),{recursive:true});
+const root=path.resolve(__dirname,'..'),scratch=path.join(root,'work','tooling-'+Date.now()+'-'+process.pid),fixture=path.join(scratch,'fixture');fs.mkdirSync(path.join(fixture,'tools'),{recursive:true});fs.mkdirSync(path.join(fixture,'docs/templates'),{recursive:true});
 for(const file of ['tools/task.cjs','docs/templates/TASK.md','docs/templates/SESSION.md'])fs.copyFileSync(path.join(root,file),path.join(fixture,file));
 function run(command,args,cwd=fixture,success=true){const r=spawnSync(command,args,{cwd,encoding:'utf8',windowsHide:true});if(success)assert.equal(r.status,0,r.stderr||r.stdout||r.error?.message);else assert.notEqual(r.status,0);return r;}
 function git(args,cwd=fixture){return run('git',['-c',`safe.directory=${cwd.replaceAll('\\','/')}`,'-c','user.name=Fixture','-c','user.email=fixture@local.invalid',...args],cwd).stdout.trim();}
