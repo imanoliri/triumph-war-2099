@@ -1141,7 +1141,7 @@ window.TriumphUnitDemos = (() => {
         }
         drawBug(ctx, 'krate-bug', 220, 60, Math.PI, p, { hp: [4 - Math.floor(step01(p, 2.9, 4.5) * 3), 4] });
         for (const t0 of [2.9, 3.5, 4.1]) fireShotPair(ctx, 124, 62, 220, 60, p, t0, 0.35);
-        caption = p < 3.1 ? 'GREEN KIT REPAIRS ROBOT (+1 HP)' : 'ROBOT REPAIRED (7/7 HP)';
+        caption = p < 3.1 ? 'GREEN KIT REPAIRS ROBOT (+1 HP)' : 'ROBOT REPAIRED (HP 7)';
         break;
       }
 
