@@ -175,34 +175,92 @@ s.customWaves = w.TriumphMissions.createWaves({ ...s.customMission, waves: [] })
 // Remove Cooling Troopers to verify a normal squad survives opening & crosses compound without Cooling Troopers
 s.humans = s.humans.filter(u => u.type !== 'cooling-trooper');
 const compoundHaz = s.thermalHazards.find(h => h.x > 500 && h.y > 400);
-assert(compoundHaz && compoundHaz.radius === 30, '#39 Relocated compound magma source present with tuned 30px radius');
+assert(compoundHaz && compoundHaz.radius === 26, '#39 Relocated compound magma source present with tuned 26px radius');
+assert(compoundHaz.warningDuration >= 1.5 && compoundHaz.cooldownDuration >= 3.0, '#39 Compound magma source grants generous warning & cooldown reaction window');
 for (const u of s.humans) {
-  assert(Math.hypot(u.x - compoundHaz.x, u.y - compoundHaz.y) > compoundHaz.radius, '#39 Starting squad clears compound magma zone');
+  const rimClearance = Math.hypot(u.x - compoundHaz.x, u.y - compoundHaz.y) - compoundHaz.radius;
+  assert(rimClearance >= 20, `#39 Starting unit ${u.type}@${u.x},${u.y} has >=20px rim clearance from compound magma (got ${rimClearance.toFixed(1)})`);
 }
 s.mode = 'playing';
 if (w.triumph.state().paused) b.document.querySelector('#pause').onclick();
-for (let i = 0; i < 200; i++) f.update(0.05); // 10s opening without moving
-assert(s.humans.every(u => u.alive), '#39 Normal squad survives 10s opening inside compound without Cooling Troopers');
+for (let i = 0; i < 300; i++) f.update(0.05); // 15s opening without moving
+assert(s.humans.every(u => u.alive), '#39 Normal squad survives 15s opening inside compound without Cooling Troopers');
 
-// Normal squad traverses central compound route (west door -> center -> north door -> south door) with zero magma deaths
+// Normal squad traverses central compound route (west door -> center -> north door -> south door -> east door) with zero magma deaths
+fresh();
+s.aliens = [];
+s.nests = [];
+s.customWaves = w.TriumphMissions.createWaves({ ...s.customMission, waves: [] });
+s.humans = s.humans.filter(u => u.type !== 'cooling-trooper');
 const normalSquad = s.humans.filter(u => u.type === 'soldier');
 for (const u of normalSquad) f.selection.add(u);
-for (const wp of [{ x: 388, y: 390 }, { x: 490, y: 400 }, { x: 536, y: 268 }, { x: 508, y: 524 }]) {
+s.mode = 'playing';
+if (w.triumph.state().paused) b.document.querySelector('#pause').onclick();
+for (const wp of [{ x: 388, y: 390 }, { x: 490, y: 400 }, { x: 536, y: 268 }, { x: 508, y: 524 }, { x: 634, y: 396 }]) {
   f.attackMoveTo(wp, true);
   for (let i = 0; i < 250; i++) f.update(0.04);
 }
-assert(normalSquad.every(u => u.alive), '#39 Normal squad traverses compound exits without Cooling Troopers');
+assert(normalSquad.every(u => u.alive), '#39 Normal squad traverses all compound exits without Cooling Troopers');
+
+// 30s live combat with normal squad (Cooling Troopers removed) causes zero central-magma hits
+fresh();
+s.humans = s.humans.filter(u => u.type !== 'cooling-trooper');
+const liveCompoundHaz = s.thermalHazards.find(h => h.x > 500 && h.y > 400);
+let centralMagmaHits = 0;
+s.mode = 'playing';
+if (w.triumph.state().paused) b.document.querySelector('#pause').onclick();
+for (let step = 0; step < 600; step++) {
+  const beforeHp = s.humans.map(u => u.hp);
+  f.update(0.05);
+  if (liveCompoundHaz.phase === 'active') {
+    s.humans.forEach((u, i) => {
+      if (u.hp < beforeHp[i] && Math.hypot(u.x - liveCompoundHaz.x, u.y - liveCompoundHaz.y) <= liveCompoundHaz.radius + 5) {
+        centralMagmaHits++;
+      }
+    });
+  }
+}
+assert.equal(centralMagmaHits, 0, '#39 30s live combat without Cooling Troopers has zero central magma hits');
 
 // Hazard still threatens anyone standing inside it when active, and Cooling Trooper still quenches it
-const probe = normalSquad[0];
-probe.x = compoundHaz.x;
-probe.y = compoundHaz.y;
+fresh();
+const probeHaz = s.thermalHazards.find(h => h.x > 500 && h.y > 400);
+const probe = s.humans.find(u => u.type === 'soldier');
+probe.x = probeHaz.x;
+probe.y = probeHaz.y;
 const beforeHazHp = probe.hp;
-compoundHaz.phase = 'active';
-compoundHaz.timer = 1.0;
-compoundHaz.damageTimer = 0;
+probeHaz.phase = 'active';
+probeHaz.timer = 1.0;
+probeHaz.damageTimer = 0;
+s.mode = 'playing';
+if (w.triumph.state().paused) b.document.querySelector('#pause').onclick();
 f.update(0.04);
 assert(probe.hp < beforeHazHp, '#39 Relocated compound magma hazard still deals damage when stepped in');
+
+// Hazard draw helper renders distinct states for cooldown, warning, active, and calibrated
+{
+  const drawState = (phase, calibrated) => {
+    const ops = [];
+    const mockCtx = new Proxy({}, {
+      get: (_, k) => (...a) => ops.push([k, ...a]),
+      set: (_, k, v) => { ops.push(['set', k, v]); return true; }
+    });
+    const st = {
+      t: 1.0,
+      terminals: calibrated ? [{ active: true }] : [{ active: false }],
+      thermalHazards: [{ x: 596, y: 482, radius: 26, warningDuration: 1.5, phase, timer: 0.75, quenchedUntil: 0 }]
+    };
+    w.TriumphVolcanicHazards.draw(mockCtx, st);
+    return JSON.stringify(ops);
+  };
+  const dCool = drawState('cooldown', false);
+  const dWarn = drawState('warning', false);
+  const dAct = drawState('active', false);
+  const dCal = drawState('cooldown', true);
+  assert.notEqual(dCool, dWarn, '#39 Cooldown and warning vent visuals differ');
+  assert.notEqual(dWarn, dAct, '#39 Warning and active vent visuals differ');
+  assert.notEqual(dCool, dCal, '#39 Dormant and calibrated vent visuals differ');
+}
 
 fresh();
 const cooler = s.humans.find(u => u.type === 'cooling-trooper');

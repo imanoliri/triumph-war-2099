@@ -95,41 +95,92 @@ window.TriumphVolcanicHazards = (() => {
     ctx.save();
     for (const haz of s.thermalHazards) {
       const radius = haz.radius ?? rules.triggerRadius;
-      if (calibrated) {
-        // Calibrated/cooled vent
-        ctx.fillStyle = '#22558833';
+      const warningDuration = haz.warningDuration ?? rules.warningDuration;
+      const quenched = (haz.quenchedUntil || 0) > (s.t || 0);
+      if (calibrated || quenched) {
+        // Calibrated or quenched cool blue-steel vent grate & frost ring
+        ctx.fillStyle = '#1b3f5e44';
         ctx.beginPath();
         ctx.arc(haz.x, haz.y, radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#4488cc66';
+        ctx.strokeStyle = '#5eb8e888';
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        // Slotted vent grate bars
+        ctx.fillStyle = '#2a4a6399';
+        const gw = Math.max(10, Math.round(radius * 0.65));
+        for (let i = -1; i <= 1; i++) {
+          ctx.fillRect(Math.round(haz.x - gw / 2), Math.round(haz.y + i * 5 - 1.5), gw, 3);
+        }
+        if (quenched) {
+          ctx.strokeStyle = '#96ecffcc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(haz.x, haz.y, radius * 0.55, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       } else if (haz.phase === 'warning') {
-        // Warning glowing zone
-        ctx.fillStyle = '#ff880033';
+        // Warning pulsing amber/orange zone + dashed border + radial countdown arc
+        const progress = Math.max(0, Math.min(1, 1 - haz.timer / Math.max(0.01, warningDuration)));
+        const pulse = 0.2 + 0.14 * Math.abs(Math.sin((s.t || 0) * 10));
+        ctx.fillStyle = `rgba(255, 136, 0, ${pulse.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(haz.x, haz.y, radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#ffaa00aa';
+        ctx.strokeStyle = '#ffaa00cc';
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
+        // Radial progress arc showing time to eruption
+        ctx.strokeStyle = '#ffdd66ee';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(haz.x, haz.y, Math.max(4, radius - 3), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+        ctx.stroke();
+        // Warm inner ember core
+        ctx.fillStyle = '#ff7711aa';
+        ctx.beginPath();
+        ctx.arc(haz.x, haz.y, Math.max(4, radius * (0.18 + 0.22 * progress)), 0, Math.PI * 2);
+        ctx.fill();
       } else if (haz.phase === 'active') {
-        // Active thermal hazard eruption
-        ctx.fillStyle = '#ff330055';
+        // Active molten magma eruption fill + crisp glowing rim + hot inner core
+        ctx.fillStyle = '#ff330066';
         ctx.beginPath();
         ctx.arc(haz.x, haz.y, radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#ff0000dd';
+        ctx.strokeStyle = '#ff5500ee';
         ctx.lineWidth = 3;
         ctx.stroke();
+        ctx.fillStyle = '#ff8811bb';
+        ctx.beginPath();
+        ctx.arc(haz.x, haz.y, radius * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe066dd';
+        ctx.beginPath();
+        ctx.arc(haz.x, haz.y, radius * 0.26, 0, Math.PI * 2);
+        ctx.fill();
       } else {
-        // Cooldown / dormant vent marker
-        ctx.fillStyle = '#33110022';
+        // Cooldown / dormant dark-iron slotted vent grate & faint ember crack
+        ctx.fillStyle = '#1f161255';
         ctx.beginPath();
         ctx.arc(haz.x, haz.y, radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#6b493899';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        const gw = Math.max(10, Math.round(radius * 0.68));
+        ctx.fillStyle = '#24201ecc';
+        ctx.fillRect(Math.round(haz.x - gw / 2 - 2), Math.round(haz.y - 9), gw + 4, 18);
+        ctx.strokeStyle = '#4e423d';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(haz.x - gw / 2 - 2), Math.round(haz.y - 9), gw + 4, 18);
+        ctx.fillStyle = '#ff6a1a55';
+        ctx.fillRect(Math.round(haz.x - gw / 2), Math.round(haz.y - 6), gw, 12);
+        ctx.fillStyle = '#2d2826';
+        for (let i = -1; i <= 1; i++) {
+          ctx.fillRect(Math.round(haz.x - gw / 2), Math.round(haz.y + i * 4 - 1), gw, 2);
+        }
       }
     }
     ctx.restore();
