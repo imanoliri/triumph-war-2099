@@ -661,6 +661,7 @@ function updateCommandPanel(){if(spBtn){spBtn.disabled=s.mode!=='playing'||pause
  const inspector=document.querySelector('#unit-inspector');
  if(inspector){
   const isLive=x=>Boolean(x&&x.alive!==false&&x.hp>0&&(s.humans.includes(x)||s.aliens.includes(x)||s.nests.includes(x)||s.powerTurrets?.includes(x)));
+  if(inputState.inspected&&!isLive(inputState.inspected))inputState.inspected=null;
   const selectedLive=[...selection].filter(selectable);
   const rosterType=inputState.rosterInspectType;
   const rosterLive=rosterType?(selectedLive.find(x=>x.type===rosterType)||s.humans.find(x=>x.alive&&x.type===rosterType)||null):null;

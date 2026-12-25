@@ -643,6 +643,15 @@ function loadSmoke(overrides = {}) {
   s.bullets = [];
   f.update(0.8);
   assert.equal(s.bullets.filter(b => b.team === 'human').length, 0, 'Destroyed powerTurret does not fire');
+
+  // Surviving bug switches off destroyed turret onto living human without stalling (#62).
+  cmd.x = turret.x + 140;
+  cmd.y = turret.y;
+  cmd.cool = 1e6;
+  const switcherBug = { x: turret.x + 10, y: turret.y, team: 'alien', type: 'soldier', alive: true, hp: 20, angle: 0, cool: 0, ai: { target: turret, nextScan: 0, focusUntil: s.t + 5 } };
+  s.aliens = [switcherBug];
+  for (let i = 0; i < 20; i++) f.update(0.1);
+  assert.equal(switcherBug.ai?.target, cmd, 'Surviving bug drops destroyed turret and acquires living human');
 }
 
 console.log('Passed TriumphMapElements: doors, breakable walls, enemy-only barrels + chain wall breach, 16-dir cannons, growplants, crystal, pickups, laserGates, paired telepads, cryo/acid/slag floor hazards, bridges, powerTurrets, alarmReversal, and rendering early-return.');

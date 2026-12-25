@@ -295,6 +295,22 @@ assert.equal(inspectorEl.hidden, true, 'Dead inspected unit hides inspector');
 assert.equal(emptyEl.hidden, false, 'Dead inspected unit restores empty prompt');
 assert(!commands.some(c => c[0] === 'fillText' && String(c[1]).includes('ABYSSAL LEVIATHAN')), 'Dead inspected unit skips pill draw');
 
+// Destroyed powerTurret clears Unit Intel & inputState.inspected immediately (#62)
+{
+  const turret = { key: 'test-turret', x: 320, y: 420, hp: 14, maxHp: 14, alive: true, destroyed: false, active: true, team: 'human', isPowerTurret: true };
+  s.powerTurrets = [turret];
+  clickCanvas(320, 420);
+  assert.equal(f.inputState.inspected, turret, '#62: Clicking active plasma turret inspects it');
+  assert(inspectorEl.innerHTML.includes('Plasma Turret'), '#62: Inspector shows Plasma Turret');
+  assert(inspectorEl.innerHTML.includes('HP 14<') && !inspectorEl.innerHTML.includes('14/14'), '#53/#62: Plasma Turret shows current HP only');
+  sandbox.window.TriumphMapElements.damageTurret(s, turret, 14);
+  tickFrame();
+  assert.equal(f.inputState.inspected, null, '#62: Destroyed inspected turret is cleared from inputState.inspected');
+  assert.equal(inspectorEl.hidden, true, '#62: Destroyed inspected turret hides Unit Intel');
+  assert.equal(emptyEl.hidden, false, '#62: Empty prompt returns after inspected turret is destroyed');
+  s.powerTurrets = [];
+}
+
 // loadMission / reset clears inspected.
 f.inputState.inspected = soldier;
 api.loadMission(1);
