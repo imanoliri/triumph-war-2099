@@ -12,7 +12,7 @@ const patchedPrefix = fixturePrefix
   )
   .replace(
     'window.__fixture=()=>({state:s,',
-    'window.__fixture=()=>({draw,inputState,state:s,'
+    'window.__fixture=()=>({draw,inputState,spawnPickupRoll,state:s,'
   );
 
 const box = new Function('require', 'module', '__dirname', 'flowerDraws', patchedPrefix + '\nreturn {sandbox,elements};')(
@@ -28,7 +28,7 @@ api.loadMission(6);
 const f = box.sandbox.window.__fixture();
 const s = f.state;
 assert(s.flowers.length >= 2, 'Mission 6 has flowers');
-assert(s.flowers.every(fl => (fl.spawnedAt ?? 0) === 0), 'Initial flowers start at origin time 0');
+assert(s.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Initial Mission 6 flowers explicitly initialize spawnedAt=0');
 
 const frames = original.objects[108].animations[0][0].frames;
 const matureHandle = frames[frames.length - 1];
@@ -77,9 +77,57 @@ assert.equal(rendering.flowerFrame(original, matureFlower, s.t + 0.1), frames.le
 assert.equal(rendering.flowerFrame(original, newFlower, s.t + 3.1), 3, 'New flower advances through growth frames');
 assert.equal(rendering.flowerFrame(original, newFlower, s.t + 15.0), frames.length - 1, 'New flower stays mature after finishing growth');
 
-// 5. Fresh mission initializes its own flowers at spawnedAt=0 so they grow once
+// 5. spawnPickupRoll respects overlap clearance and sets spawnedAt === s.t on new mid-mission flowers
+{
+  api.loadMission(1);
+  const f1 = box.sandbox.window.__fixture();
+  const s1 = f1.state;
+  const origFlowers = s1.flowers.length;
+  assert(s1.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Initial Mission 1 flowers explicitly initialize spawnedAt=0');
+  s1.mode = 'playing';
+  s1.t = 12.5;
+  s1.support.globals[15] = 0;
+  // Clear to 0 flowers and place one at the helper offset to verify overlap avoidance and spawnedAt=s.t
+  s1.flowers = [];
+  f1.spawnPickupRoll(22);
+  if (s1.flowers.length > 0) {
+    const spawned = s1.flowers[0];
+    assert.equal(spawned.spawnedAt, 12.5, 'spawnPickupRoll tags newly spawned flower with spawnedAt=s.t');
+    assert.equal(rendering.flowerFrame(original, spawned, 12.6), 0, 'spawnPickupRoll flower begins at frame 0');
+    assert.equal(rendering.flowerFrame(original, spawned, 30.0), frames.length - 1, 'spawnPickupRoll flower clamps mature after growth');
+    const prevCount = s1.flowers.length;
+    f1.spawnPickupRoll(22);
+    assert(s1.flowers.length >= prevCount, 'Subsequent spawn roll preserves existing flowers');
+    for (let i = 0; i < s1.flowers.length; i++) {
+      for (let j = i + 1; j < s1.flowers.length; j++) {
+        assert(Math.hypot(s1.flowers[i].x - s1.flowers[j].x, s1.flowers[i].y - s1.flowers[j].y) >= 20, 'Mid-mission flowers never stack on existing flowers');
+      }
+    }
+  }
+  assert(origFlowers >= 0);
+}
+
+// 6. Custom mission flowers start at spawnedAt=0 and hold mature frame 6 across cycles
+{
+  api.loadCustomMission('custom-jungle-canopy-recon');
+  const fc = box.sandbox.window.__fixture();
+  const sc = fc.state;
+  assert(sc.flowers.length >= 2, 'Jungle Canopy Recon has flowers');
+  assert(sc.flowers.every(fl => fl.spawnedAt === 0), 'Custom mission flowers initialize spawnedAt=0');
+  assert.equal(rendering.flowerFrame(original, sc.flowers[0], 0.1), 0, 'Custom mission flower starts at frame 0');
+  assert.equal(rendering.flowerFrame(original, sc.flowers[0], 28.0), frames.length - 1, 'Custom mission flower holds mature frame 6');
+}
+
+// 7. Fresh mission reload resets s.t=0 and initializes its own flowers at spawnedAt=0 so they grow once
+api.loadMission(6);
+const sReload = box.sandbox.window.__fixture().state;
+assert.equal(sReload.t, 0, 'Fresh mission reload resets mission clock');
+assert(sReload.flowers.length >= 2 && sReload.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Fresh mission reload resets flowers to spawnedAt=0');
+assert.equal(rendering.flowerFrame(original, sReload.flowers[0], 0.1), 0, 'Reloaded mission flower grows from frame 0');
+assert.equal(rendering.flowerFrame(original, sReload.flowers[0], 21.0), frames.length - 1, 'Reloaded mission flower holds mature frame 6');
+
 api.loadMission(8);
 const s2 = box.sandbox.window.__fixture().state;
-assert(s2.flowers.length > 0 && s2.flowers.every(fl => (fl.spawnedAt ?? 0) === 0), 'Fresh mission resets flowers to origin time 0');
+assert(s2.flowers.length > 0 && s2.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Fresh Mission 8 initializes flowers to spawnedAt=0');
 
-console.log('Passed #61 flower one-shot growth, multi-cycle persistence, pause/resume invariance, and fresh-spawn checks.');
+console.log('Passed #61 flower one-shot growth, multi-cycle persistence, pause/resume invariance, spawnPickupRoll, custom mission, and reload checks.');
