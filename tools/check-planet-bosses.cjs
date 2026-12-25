@@ -349,6 +349,63 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   b.s.aliens = [wallBug];
   for (let i = 0; i < 15; i++) b.f.update(0.1);
   assert(!wallBug.ai?.target, 'Ordinary bug does not aggro through solid wall');
+
+  // Red Krate bug detects at ~275px (<=285px) with clear LOS, keeps spit range <=200px (#63).
+  b.s.props = [];
+  const redHuman = b.f.addTroop(52, 260, 400, 'soldier');
+  redHuman.hp = 20;
+  redHuman.cool = 1e6;
+  redHuman.order = 3;
+  redHuman.anchor = { x: 260, y: 400 };
+  const redBug = { x: 535, y: 400, team: 'alien', type: 'redbug', alive: true, hp: 5, angle: Math.PI, cool: 0 }; // 275px away (>200 spit, <=285 detect)
+  b.s.humans = [redHuman];
+  b.s.aliens = [redBug];
+  b.s.bullets = [];
+  let redDetected = false;
+  for (let i = 0; i < 15; i++) {
+    b.f.update(0.1);
+    if (redBug.ai?.target === redHuman) redDetected = true;
+  }
+  assert(redDetected, 'Red Krate bug detects passive human at 275px (<=285px) with clear LOS');
+  assert.equal(b.s.bullets.filter(bl => bl.team === 'alien').length, 0, 'Red Krate bug does not spit beyond 200px range');
+}
+
+// 8. Scripted bossGateTerminal dormancy with unobstructed LOS + solid-wall LOS isolation (#63).
+{
+  const b = setup('custom-snow-whiteout-signal');
+  b.s.customMission = { ...b.s.customMission, objective: { ...b.s.customMission.objective, bossGateTerminal: 'test-boss-gate' } };
+  b.s.terminals = [{ key: 'test-boss-gate', x: 100, y: 100, active: false }];
+  b.s.props = [];
+  const nearHuman = b.f.addTroop(52, 420, 400, 'soldier');
+  nearHuman.hp = 20;
+  nearHuman.cool = 1e6;
+  nearHuman.order = 3;
+  const nearTurret = { key: 'los-turret', x: 460, y: 400, hp: 14, maxHp: 14, alive: true, destroyed: false, active: true, team: 'human', isPowerTurret: true, range: 50, interval: 10, cool: 10 };
+  for (const kind of ['apex-canopy-weaver', 'sky-sovereign']) {
+    const boss = b.pb.create(kind, 560, 400, { nextAttackAt: 0.05, nextLeapAt: 0.05, nextSnareAt: 0.05, anchors: [[560, 400], [720, 400]] });
+    b.s.humans = [nearHuman];
+    b.s.powerTurrets = [nearTurret];
+    b.s.aliens = [boss];
+    b.s.bossTelegraphs = [];
+    for (let i = 0; i < 15; i++) b.f.update(0.1);
+    assert.equal(boss.boss.engaged, false, `${kind} stays dormant behind unactivated bossGateTerminal even with clear LOS`);
+    assert.equal(boss.boss.leaping, false, `${kind} does not leap before bossGateTerminal opens`);
+    assert.equal((b.s.bossTelegraphs || []).length, 0, `${kind} emits zero telegraphs before bossGateTerminal opens`);
+  }
+
+  // Solid wall blocks initial aggro for Cryo Matriarch & Magma Colossus even when gate is open.
+  b.s.terminals[0].active = true;
+  b.s.powerTurrets = [];
+  b.s.props = [{ left: 490, top: 260, w: 20, h: 280, hp: 500, wall: true }];
+  for (const kind of ['cryo-matriarch', 'magma-colossus']) {
+    const boss = b.pb.create(kind, 560, 400, { nextAttackAt: 0.05 });
+    b.s.humans = [nearHuman];
+    b.s.aliens = [boss];
+    b.s.bossTelegraphs = [];
+    for (let i = 0; i < 15; i++) b.f.update(0.1);
+    assert.equal(boss.boss.engaged, false, `${kind} does not aggro through solid wall before engagement`);
+    assert.equal((b.s.bossTelegraphs || []).length, 0, `${kind} emits zero telegraphs through solid wall`);
+  }
 }
 
 console.log('Passed planet bosses checks: Cryo Matriarch, Magma Colossus, Apex Canopy Weaver, counterplay, Boss HUD >=36px, and victory gate.');
