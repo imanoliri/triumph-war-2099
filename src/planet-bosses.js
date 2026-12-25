@@ -325,6 +325,8 @@ window.TriumphPlanetBosses = (() => {
   function nearestHuman(a, s, maxRange = 580, helpers = null) {
     const b = a.boss;
     const gateClosed = bossEncounterGateClosed(a, s);
+    // Never aggro before the scripted bossGateTerminal opens (even with clear LOS).
+    if (gateClosed && a.hp >= a.maxHp) return null;
     const vis = helpers?.visible;
     const candidates = bossTargets(s);
     let bestVisible = null;
@@ -349,8 +351,7 @@ window.TriumphPlanetBosses = (() => {
       if (b) b.engaged = true;
       return bestVisible;
     }
-    // Never aggro through sealed boss gates or solid walls before the encounter has started.
-    if (gateClosed && a.hp >= a.maxHp) return null;
+    // Never aggro through solid walls before the encounter has started.
     if (b?.engaged || a.hp < a.maxHp) return bestAny;
     return null;
   }
@@ -548,7 +549,8 @@ window.TriumphPlanetBosses = (() => {
 
   function stepApexCanopyWeaver(a, s, dt, helpers) {
     const b = a.boss;
-    const priorityTurret = activeTurrets(s).find(pt => Math.hypot(pt.x - a.x, pt.y - a.y) <= 580 && (!helpers.visible || helpers.visible(a, pt) || b.engaged || a.hp < a.maxHp));
+    const gateLocked = bossEncounterGateClosed(a, s) && a.hp >= a.maxHp;
+    const priorityTurret = gateLocked ? null : activeTurrets(s).find(pt => Math.hypot(pt.x - a.x, pt.y - a.y) <= 580 && (!helpers.visible || helpers.visible(a, pt) || b.engaged || a.hp < a.maxHp));
     if (b.leaping) {
       const tg = (s.bossTelegraphs || []).find(t => t.boss === a && t.kind === 'weaver-drop' && !t.resolved);
       if (tg) checkFlareReveal(tg, a, s);
@@ -819,7 +821,8 @@ window.TriumphPlanetBosses = (() => {
 
   function stepSkySovereign(a, s, dt, helpers) {
     const b = a.boss;
-    const priorityTurret = activeTurrets(s).find(pt => Math.hypot(pt.x - a.x, pt.y - a.y) <= 640 && (!helpers.visible || helpers.visible(a, pt) || b.engaged || a.hp < a.maxHp));
+    const gateLocked = bossEncounterGateClosed(a, s) && a.hp >= a.maxHp;
+    const priorityTurret = gateLocked ? null : activeTurrets(s).find(pt => Math.hypot(pt.x - a.x, pt.y - a.y) <= 640 && (!helpers.visible || helpers.visible(a, pt) || b.engaged || a.hp < a.maxHp));
     if (b.leaping) {
       const tg = (s.bossTelegraphs || []).find(t => t.boss === a && t.kind === 'aerial-dive' && !t.resolved);
       if (s.t >= b.leapEnd) b.untargetable = false;

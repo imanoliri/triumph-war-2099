@@ -385,7 +385,7 @@ window.TriumphCustomEnemies = (() => {
         }
       }
     } else {
-      const target = nearestVisibleHuman(a, s, 255, helpers.visible);
+      const target = nearestVisibleHuman(a, s, 280, helpers.visible);
       if (target) {
         const d = Math.hypot(target.x - a.x, target.y - a.y);
         a.angle = Math.atan2(target.y - a.y, target.x - a.x);
@@ -439,7 +439,7 @@ window.TriumphCustomEnemies = (() => {
 
   function stepEchoDecoy(a, s, dt, helpers) {
     if (a.isDecoy) {
-      const target = nearestVisibleHuman(a, s, 190, helpers.visible, true);
+      const target = nearestVisibleHuman(a, s, 240, helpers.visible, true);
       if (target) {
         a.angle = Math.atan2(target.y - a.y, target.x - a.x);
         if (Math.hypot(target.x - a.x, target.y - a.y) > 40) {
@@ -486,7 +486,7 @@ window.TriumphCustomEnemies = (() => {
       }
       ce.nextDecoyAt = s.t + ce.interval;
     }
-    const target = nearestVisibleHuman(a, s, 210, helpers.visible, true);
+    const target = nearestVisibleHuman(a, s, 260, helpers.visible, true);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       if (Math.hypot(target.x - a.x, target.y - a.y) > 95) {
