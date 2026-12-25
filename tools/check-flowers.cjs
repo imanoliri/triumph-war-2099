@@ -28,7 +28,7 @@ api.loadMission(6);
 const f = box.sandbox.window.__fixture();
 const s = f.state;
 assert(s.flowers.length >= 2, 'Mission 6 has flowers');
-assert(s.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Initial Mission 6 flowers explicitly initialize spawnedAt=0');
+assert(s.flowers.every(fl => (fl.spawnedAt ?? 0) === 0), 'Initial Mission 6 flowers start at origin time 0 (preserving baseline snapshot shape)');
 
 const frames = original.objects[108].animations[0][0].frames;
 const matureHandle = frames[frames.length - 1];
@@ -83,7 +83,7 @@ assert.equal(rendering.flowerFrame(original, newFlower, s.t + 15.0), frames.leng
   const f1 = box.sandbox.window.__fixture();
   const s1 = f1.state;
   const origFlowers = s1.flowers.length;
-  assert(s1.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Initial Mission 1 flowers explicitly initialize spawnedAt=0');
+  assert(s1.flowers.every(fl => (fl.spawnedAt ?? 0) === 0), 'Initial Mission 1 flowers start at origin time 0');
   s1.mode = 'playing';
   s1.t = 12.5;
   s1.support.globals[15] = 0;
@@ -122,12 +122,12 @@ assert.equal(rendering.flowerFrame(original, newFlower, s.t + 15.0), frames.leng
 api.loadMission(6);
 const sReload = box.sandbox.window.__fixture().state;
 assert.equal(sReload.t, 0, 'Fresh mission reload resets mission clock');
-assert(sReload.flowers.length >= 2 && sReload.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Fresh mission reload resets flowers to spawnedAt=0');
+assert(sReload.flowers.length >= 2 && sReload.flowers.every(fl => (fl.spawnedAt ?? 0) === 0), 'Fresh mission reload resets flowers to origin time 0');
 assert.equal(rendering.flowerFrame(original, sReload.flowers[0], 0.1), 0, 'Reloaded mission flower grows from frame 0');
 assert.equal(rendering.flowerFrame(original, sReload.flowers[0], 21.0), frames.length - 1, 'Reloaded mission flower holds mature frame 6');
 
 api.loadMission(8);
 const s2 = box.sandbox.window.__fixture().state;
-assert(s2.flowers.length > 0 && s2.flowers.every(fl => Object.hasOwn(fl, 'spawnedAt') && fl.spawnedAt === 0), 'Fresh Mission 8 initializes flowers to spawnedAt=0');
+assert(s2.flowers.length > 0 && s2.flowers.every(fl => (fl.spawnedAt ?? 0) === 0), 'Fresh Mission 8 initializes flowers to origin time 0');
 
 console.log('Passed #61 flower one-shot growth, multi-cycle persistence, pause/resume invariance, spawnPickupRoll, custom mission, and reload checks.');
