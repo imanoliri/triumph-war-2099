@@ -107,7 +107,11 @@ const shieldTrooper = { x: 260, y: 200, team: 'human', type: 'shield-trooper', a
 const snowSniper = { x: 320, y: 200, team: 'human', type: 'snow-sniper', alive: true, hp: 2, maxHp: 2, order: 0, veteran: true, ability: { id: 'piercing-cryo-rail', name: 'Piercing Cryo-Rail', cooldown: 6, readyAt: 0 } };
 const combatDrone = { x: 380, y: 200, team: 'human', type: 'combat-drone', alive: true, hp: 2, maxHp: 2, order: 0 };
 const damagedTank = { x: 430, y: 200, team: 'human', type: 'tank', alive: true, hp: 4, maxHp: 8, order: 0 };
-s.humans = [...commanders, soldier, shieldTrooper, snowSniper, combatDrone, damagedTank];
+const damagedRobot = { x: 200, y: 310, team: 'human', type: 'robot', alive: true, hp: 5, maxHp: 7, order: 0 };
+const damagedHeavy = { x: 260, y: 310, team: 'human', type: 'heavy-trooper', alive: true, hp: 3, maxHp: 4, order: 0 };
+const damagedRiveter = { x: 320, y: 310, team: 'human', type: 'heavy-riveter', alive: true, hp: 2, maxHp: 3, order: 0 };
+const damagedBreacher = { x: 380, y: 310, team: 'human', type: 'breacher', alive: true, hp: 2, maxHp: 3, order: 0 };
+s.humans = [...commanders, soldier, shieldTrooper, snowSniper, combatDrone, damagedTank, damagedRobot, damagedHeavy, damagedRiveter, damagedBreacher];
 
 const krateBug = { x: 500, y: 260, team: 'alien', type: 'soldier', alive: true, hp: 4 };
 const siegeSpitter = sandbox.window.TriumphCustomEnemies.create('siege-spitter', 580, 260);
@@ -174,7 +178,36 @@ shieldTrooper.hp = 1;
 clickCanvas(260, 200);
 assert(inspectorEl.innerHTML.includes('HP 1<'));
 assert(!inspectorEl.innerHTML.includes('1/2') && !inspectorEl.innerHTML.includes('1/1'), '#53: Damaged multi-HP specialist shows only HP 1');
+assert(inspectorEl.innerHTML.includes('SH 3/4'), '#53: Shield capacity pill stays intact');
 shieldTrooper.hp = 2;
+
+// Verify damaged Robot (5/7), Heavy Trooper (3/4), Heavy Riveter (2/3), and Breacher (2/3) show current HP only (#53)
+for (const [unitObj, ux, uy, label, cur, max] of [
+  [damagedRobot, 200, 310, 'Robot', 5, 7],
+  [damagedHeavy, 260, 310, 'Heavy Trooper', 3, 4],
+  [damagedRiveter, 320, 310, 'Heavy Riveter', 2, 3],
+  [damagedBreacher, 380, 310, 'Breacher', 2, 3]
+]) {
+  clickCanvas(ux, uy);
+  assert.equal(f.inputState.inspected, unitObj, `#53: Click inspects ${label}`);
+  assert(inspectorEl.innerHTML.includes(`HP ${cur}<`), `#53: Damaged ${label} displays HP ${cur}`);
+  assert(!inspectorEl.innerHTML.includes(`${cur}/${max}`), `#53: Damaged ${label} omits ${cur}/${max}`);
+  assert.equal(unitObj.maxHp, max, `#53: ${label} maxHp remains unchanged`);
+}
+
+// Clicking #unit-roster chip for a damaged Tank routes to live current-only HP readout (#53)
+damagedTank.hp = 7;
+f.inputState.selection.clear();
+f.inputState.inspected = null;
+tickFrame();
+rosterEl.clickType('tank');
+tickFrame();
+assert(inspectorEl.innerHTML.includes('Tank'), '#53: Roster chip inspects Tank');
+assert(inspectorEl.innerHTML.includes('HP 7<'), '#53: Roster chip for live damaged Tank shows HP 7 only');
+assert(!inspectorEl.innerHTML.includes('7/8'), '#53: Roster chip for live damaged Tank omits 7/8');
+assert.equal(damagedTank.maxHp, 8, '#53: Tank maxHp remains 8');
+rosterEl.clickType('tank'); // toggle off roster inspection before subsequent canvas tests
+damagedTank.hp = 4;
 
 // Click Commander directly on canvas
 clickCanvas(120, 140);
