@@ -298,6 +298,21 @@ function setup(missionId = 'custom-snow-whiteout-signal') {
   s.bullets = [];
   for (let i = 0; i < 20; i++) f.update(0.05);
   assert.equal(s.bullets.filter(bl => bl.team === 'human').length, 0, 'Destroyed glade-turret fires no more shots');
+
+  // Boss re-acquires remaining living human after glade-turret destruction without stalling (#62).
+  cmd.x = boss.x;
+  cmd.y = Math.max(410, boss.y - 160);
+  const hpBefore = cmd.hp;
+  const bossYBefore = boss.y;
+  let engagedHuman = false;
+  for (let i = 0; i < 80; i++) {
+    f.update(0.05);
+    if (cmd.hp < hpBefore || boss.boss.leaping || Math.abs(boss.y - bossYBefore) > 10 || (s.bossTelegraphs || []).length > 0) {
+      engagedHuman = true;
+      break;
+    }
+  }
+  assert(engagedHuman, 'Apex Canopy Weaver re-engages remaining human after destroying glade-turret');
   console.log(`Jungle finale #62/#63 metric: glade-turret destroyed in ${tDestroy}s; spider HP ${boss.hp}/${boss.maxHp}.`);
 }
 

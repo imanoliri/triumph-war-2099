@@ -439,7 +439,7 @@ window.TriumphCustomEnemies = (() => {
 
   function stepEchoDecoy(a, s, dt, helpers) {
     if (a.isDecoy) {
-      const target = nearestVisibleHuman(a, s, 190, helpers.visible);
+      const target = nearestVisibleHuman(a, s, 190, helpers.visible, true);
       if (target) {
         a.angle = Math.atan2(target.y - a.y, target.x - a.x);
         if (Math.hypot(target.x - a.x, target.y - a.y) > 40) {
@@ -486,7 +486,7 @@ window.TriumphCustomEnemies = (() => {
       }
       ce.nextDecoyAt = s.t + ce.interval;
     }
-    const target = nearestVisibleHuman(a, s, 210, helpers.visible);
+    const target = nearestVisibleHuman(a, s, 210, helpers.visible, true);
     if (target) {
       a.angle = Math.atan2(target.y - a.y, target.x - a.x);
       if (Math.hypot(target.x - a.x, target.y - a.y) > 95) {
