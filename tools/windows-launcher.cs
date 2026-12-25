@@ -454,8 +454,20 @@ namespace TriumphLauncher
                         string name = decoded.TrimStart('/');
                         if (string.IsNullOrEmpty(name)) name = "index.html";
 
-                        byte[] payload;
-                        if (!IsAllowlistedPath(name) || !_files.TryGetValue(name, out payload))
+                        byte[] payload = null;
+                        if (string.Equals(name, "assets/audio/gm-bank.js", StringComparison.Ordinal))
+                        {
+                            if (!_files.TryGetValue(name, out payload))
+                            {
+                                payload = DlsBankBuilder.GetOrBuildGmBank();
+                            }
+                            if (payload == null)
+                            {
+                                WriteError(stream, 404, "Not Found");
+                                return;
+                            }
+                        }
+                        else if (!IsAllowlistedPath(name) || !_files.TryGetValue(name, out payload))
                         {
                             WriteError(stream, 404, "Not Found");
                             return;
@@ -527,6 +539,339 @@ namespace TriumphLauncher
             {
                 _running = false;
                 try { _listener.Stop(); } catch { }
+            }
+        }
+
+        // In-memory RIFF/DLS reader for the host PC's installed Windows gm.dls (never bundled or redistributed).
+        private static class DlsBankBuilder
+        {
+            private static readonly object Sync = new object();
+            private static bool _attempted;
+            private static byte[] _cached;
+
+            public static byte[] GetOrBuildGmBank()
+            {
+                lock (Sync)
+                {
+                    if (_attempted) return _cached;
+                    _attempted = true;
+                    try
+                    {
+                        string windir = Environment.GetEnvironmentVariable("WINDIR");
+                        if (string.IsNullOrEmpty(windir)) windir = @"C:\Windows";
+                        string dlsPath = Path.Combine(windir, @"System32\drivers\gm.dls");
+                        if (!File.Exists(dlsPath)) return null;
+                        byte[] buf = File.ReadAllBytes(dlsPath);
+                        string json = BuildJson(buf);
+                        _cached = Encoding.UTF8.GetBytes("window.WINDOWS_MIDI_BANK=" + json + ";\n");
+                    }
+                    catch
+                    {
+                        _cached = null;
+                    }
+                    return _cached;
+                }
+            }
+
+            private static string Ascii(byte[] b, int off, int len)
+            {
+                return Encoding.ASCII.GetString(b, off, len);
+            }
+
+            private static ushort U16(byte[] b, int o) { return BitConverter.ToUInt16(b, o); }
+            private static short I16(byte[] b, int o) { return BitConverter.ToInt16(b, o); }
+            private static uint U32(byte[] b, int o) { return BitConverter.ToUInt32(b, o); }
+            private static int I32(byte[] b, int o) { return BitConverter.ToInt32(b, o); }
+
+            private static double TcToSeconds(int scale)
+            {
+                if (scale <= -2147483640) return 0;
+                double v = Math.Pow(2.0, scale / 65536.0 / 1200.0);
+                if (v < 0) return 0;
+                if (v > 60) return 60;
+                return v;
+            }
+
+            private static string Inv(double v)
+            {
+                return v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            private static string ParseSampleJson(byte[] b, int p)
+            {
+                uint size = U32(b, p);
+                int root = U16(b, p + 4);
+                int fine = I16(b, p + 6);
+                int atten = I32(b, p + 8);
+                uint count = U32(b, p + 16);
+                double gain = Math.Pow(10.0, atten / 65536.0 / 200.0);
+                var sb = new StringBuilder();
+                sb.Append("{\"root\":").Append(root)
+                  .Append(",\"fine\":").Append(fine)
+                  .Append(",\"gain\":").Append(Inv(gain))
+                  .Append(",\"loops\":[");
+                for (uint i = 0; i < count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    int lo = p + (int)size + (int)i * 16;
+                    sb.Append('[').Append(U32(b, lo + 8)).Append(',').Append(U32(b, lo + 12)).Append(']');
+                }
+                sb.Append("]}");
+                return sb.ToString();
+            }
+
+            private static Dictionary<string, int> ReadArtMap(byte[] b, int start, int end)
+            {
+                var map = new Dictionary<string, int>(StringComparer.Ordinal);
+                int pos = start;
+                while (pos + 8 <= end)
+                {
+                    string id = Ascii(b, pos, 4);
+                    int len = (int)U32(b, pos + 4);
+                    int dataPos = pos + 8;
+                    if (id == "LIST" && len >= 4 && Ascii(b, dataPos, 4) == "lart")
+                    {
+                        int lp = dataPos + 4;
+                        int lend = dataPos + len;
+                        while (lp + 8 <= lend)
+                        {
+                            string cid = Ascii(b, lp, 4);
+                            int clen = (int)U32(b, lp + 4);
+                            int cp = lp + 8;
+                            if (cid == "art1" && cp + 8 <= lend)
+                            {
+                                int sz = (int)U32(b, cp);
+                                int cnt = (int)U32(b, cp + 4);
+                                for (int i = 0; i < cnt; i++)
+                                {
+                                    int ao = cp + sz + i * 12;
+                                    if (ao + 12 > cp + clen) break;
+                                    string k = U16(b, ao) + ":" + U16(b, ao + 2) + ":" + U16(b, ao + 4);
+                                    map[k] = I32(b, ao + 8);
+                                }
+                            }
+                            lp += 8 + clen + (clen & 1);
+                        }
+                    }
+                    pos += 8 + len + (len & 1);
+                }
+                return map;
+            }
+
+            private static string ArtMapToJson(Dictionary<string, int> arts)
+            {
+                if (arts == null || arts.Count == 0) return null;
+                var parts = new List<string>();
+                int val;
+                if (arts.TryGetValue("0:0:518", out val)) parts.Add("\"atk\":" + Inv(Math.Round(TcToSeconds(val) * 10000.0) / 10000.0));
+                if (arts.TryGetValue("0:0:519", out val)) parts.Add("\"dec\":" + Inv(Math.Round(TcToSeconds(val) * 10000.0) / 10000.0));
+                if (arts.TryGetValue("0:0:520", out val))
+                {
+                    double sus = Math.Max(0.0, Math.Min(1.0, Math.Round((double)val) / 1000.0));
+                    parts.Add("\"sus\":" + Inv(sus));
+                }
+                if (arts.TryGetValue("0:0:521", out val)) parts.Add("\"rel\":" + Inv(Math.Round(TcToSeconds(val) * 10000.0) / 10000.0));
+                if (arts.TryGetValue("3:0:519", out val)) parts.Add("\"keyDec\":" + Inv(Math.Round((val / 65536.0 / 1200.0) * 1000.0) / 1000.0));
+                if (arts.TryGetValue("5:0:3", out val)) parts.Add("\"eg2Pitch\":" + Inv(Math.Round((val / 65536.0 / 100.0) * 1000.0) / 1000.0));
+                if (arts.TryGetValue("0:0:779", out val)) parts.Add("\"eg2Dec\":" + Inv(Math.Round(TcToSeconds(val) * 10000.0) / 10000.0));
+                if (arts.TryGetValue("0:0:4", out val))
+                {
+                    double pan = Math.Max(-1.0, Math.Min(1.0, Math.Round((val / 65536.0 / 500.0) * 1000.0) / 1000.0));
+                    parts.Add("\"pan\":" + Inv(pan));
+                }
+                return parts.Count > 0 ? "{" + string.Join(",", parts.ToArray()) + "}" : null;
+            }
+
+            private static string BuildJson(byte[] b)
+            {
+                if (b.Length < 12 || Ascii(b, 0, 4) != "RIFF" || Ascii(b, 8, 12 - 8) != "DLS ")
+                    throw new InvalidDataException("Invalid RIFF/DLS");
+
+                int wp = -1, wn = -1, pp = -1, ip = -1, il = -1;
+                int pos = 12;
+                while (pos + 8 <= b.Length)
+                {
+                    string id = Ascii(b, pos, 4);
+                    int len = (int)U32(b, pos + 4);
+                    int q = pos + 8;
+                    if (id == "LIST" && len >= 4)
+                    {
+                        string kind = Ascii(b, q, 4);
+                        if (kind == "wvpl") { wp = q; wn = len; }
+                        else if (kind == "lins") { ip = q; il = len; }
+                    }
+                    else if (id == "ptbl") { pp = q; }
+                    pos += 8 + len + (len & 1);
+                }
+                if (wp < 0 || pp < 0 || ip < 0) throw new InvalidDataException("Missing DLS chunks");
+
+                var offsets = new Dictionary<uint, int>();
+                var waveSamples = new List<string>();
+                var wavesSb = new StringBuilder();
+                wavesSb.Append('[');
+                int wpos = wp + 4, wend = wp + wn;
+                while (wpos + 8 <= wend)
+                {
+                    string id = Ascii(b, wpos, 4);
+                    int len = (int)U32(b, wpos + 4);
+                    int q = wpos + 8;
+                    if (id == "LIST" && len >= 4 && Ascii(b, q, 4) == "wave")
+                    {
+                        int fq = -1, dq = -1, dl = -1, sq = -1;
+                        int cp = q + 4, cend = q + len;
+                        while (cp + 8 <= cend)
+                        {
+                            string cid = Ascii(b, cp, 4);
+                            int clen = (int)U32(b, cp + 4);
+                            int cq = cp + 8;
+                            if (cid == "fmt ") fq = cq;
+                            else if (cid == "data") { dq = cq; dl = clen; }
+                            else if (cid == "wsmp") sq = cq;
+                            cp += 8 + clen + (clen & 1);
+                        }
+                        if (fq >= 0 && dq >= 0)
+                        {
+                            uint rate = U32(b, fq + 4);
+                            int frames = dl / 2;
+                            string pcm = Convert.ToBase64String(b, dq, dl);
+                            string sampleJson = sq >= 0 ? ParseSampleJson(b, sq) : "null";
+                            offsets[(uint)(wpos - (wp + 4))] = waveSamples.Count;
+                            if (waveSamples.Count > 0) wavesSb.Append(',');
+                            wavesSb.Append("{\"rate\":").Append(rate)
+                                   .Append(",\"frames\":").Append(frames)
+                                   .Append(",\"pcm\":\"").Append(pcm)
+                                   .Append("\",\"sample\":").Append(sampleJson).Append('}');
+                            waveSamples.Add(sampleJson);
+                        }
+                    }
+                    wpos += 8 + len + (len & 1);
+                }
+                wavesSb.Append(']');
+
+                int ptblSize = (int)U32(b, pp);
+                int ptblCount = (int)U32(b, pp + 4);
+                var cues = new int[ptblCount];
+                for (int i = 0; i < ptblCount; i++)
+                {
+                    uint off = U32(b, pp + ptblSize + i * 4);
+                    cues[i] = offsets[off];
+                }
+
+                string shaHex;
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                {
+                    byte[] h = sha.ComputeHash(b);
+                    var hsb = new StringBuilder(64);
+                    for (int i = 0; i < h.Length; i++) hsb.Append(h[i].ToString("x2"));
+                    shaHex = hsb.ToString();
+                }
+
+                var instSb = new StringBuilder();
+                var artSb = new StringBuilder();
+                instSb.Append('{');
+                artSb.Append('{');
+                bool firstInst = true, firstArt = true;
+                int ipos = ip + 4, iend = ip + il;
+                while (ipos + 8 <= iend)
+                {
+                    string id = Ascii(b, ipos, 4);
+                    int len = (int)U32(b, ipos + 4);
+                    int q = ipos + 8;
+                    if (id == "LIST" && len >= 4 && Ascii(b, q, 4) == "ins ")
+                    {
+                        int inshQ = -1;
+                        int cp = q + 4, cend = q + len;
+                        var lrgnRanges = new List<int[]>();
+                        while (cp + 8 <= cend)
+                        {
+                            string cid = Ascii(b, cp, 4);
+                            int clen = (int)U32(b, cp + 4);
+                            int cq = cp + 8;
+                            if (cid == "insh") inshQ = cq;
+                            else if (cid == "LIST" && clen >= 4 && Ascii(b, cq, 4) == "lrgn") lrgnRanges.Add(new int[] { cq + 4, cq + clen });
+                            cp += 8 + clen + (clen & 1);
+                        }
+                        if (inshQ >= 0)
+                        {
+                            uint bank = U32(b, inshQ + 4);
+                            uint prog = U32(b, inshQ + 8);
+                            if ((bank & 0x7fffffffU) == 0)
+                            {
+                                string key = ((bank & 0x80000000U) != 0 ? "drum:" : "melodic:") + prog;
+                                var insArts = ReadArtMap(b, q + 4, cend);
+                                string insArtJson = ArtMapToJson(insArts);
+                                if (insArtJson != null)
+                                {
+                                    if (!firstArt) artSb.Append(',');
+                                    firstArt = false;
+                                    artSb.Append('"').Append(key).Append("\":").Append(insArtJson);
+                                }
+                                if (!firstInst) instSb.Append(',');
+                                firstInst = false;
+                                instSb.Append('"').Append(key).Append("\":[");
+                                bool firstRgn = true;
+                                foreach (var lr in lrgnRanges)
+                                {
+                                    int rp = lr[0], rend = lr[1];
+                                    while (rp + 8 <= rend)
+                                    {
+                                        string rid = Ascii(b, rp, 4);
+                                        int rlen = (int)U32(b, rp + 4);
+                                        int rq = rp + 8;
+                                        if (rid == "LIST" && rlen >= 4 && Ascii(b, rq, 4) == "rgn ")
+                                        {
+                                            int rgnhQ = -1, wlnkQ = -1, rsq = -1;
+                                            int rcp = rq + 4, rcend = rq + rlen;
+                                            while (rcp + 8 <= rcend)
+                                            {
+                                                string rcid = Ascii(b, rcp, 4);
+                                                int rclen = (int)U32(b, rcp + 4);
+                                                int rcq = rcp + 8;
+                                                if (rcid == "rgnh") rgnhQ = rcq;
+                                                else if (rcid == "wlnk") wlnkQ = rcq;
+                                                else if (rcid == "wsmp") rsq = rcq;
+                                                rcp += 8 + rclen + (rclen & 1);
+                                            }
+                                            if (rgnhQ >= 0 && wlnkQ >= 0)
+                                            {
+                                                int low = U16(b, rgnhQ);
+                                                int high = U16(b, rgnhQ + 2);
+                                                int vlow = U16(b, rgnhQ + 4);
+                                                int vhigh = U16(b, rgnhQ + 6);
+                                                int keyGroup = U16(b, rgnhQ + 10);
+                                                int wIdx = cues[U32(b, wlnkQ + 8)];
+                                                var merged = new Dictionary<string, int>(insArts, StringComparer.Ordinal);
+                                                foreach (var kv in ReadArtMap(b, rq + 4, rcend)) merged[kv.Key] = kv.Value;
+                                                string mArtJson = ArtMapToJson(merged);
+                                                string sJson = rsq >= 0 ? ParseSampleJson(b, rsq) : waveSamples[wIdx];
+                                                if (!firstRgn) instSb.Append(',');
+                                                firstRgn = false;
+                                                instSb.Append("{\"low\":").Append(low)
+                                                      .Append(",\"high\":").Append(high)
+                                                      .Append(",\"vlow\":").Append(vlow)
+                                                      .Append(",\"vhigh\":").Append(vhigh)
+                                                      .Append(",\"wave\":").Append(wIdx);
+                                                if (keyGroup != 0) instSb.Append(",\"keyGroup\":").Append(keyGroup);
+                                                if (mArtJson != null) instSb.Append(",\"art\":").Append(mArtJson);
+                                                instSb.Append(",\"sample\":").Append(sJson).Append('}');
+                                            }
+                                        }
+                                        rp += 8 + rlen + (rlen & 1);
+                                    }
+                                }
+                                instSb.Append(']');
+                            }
+                        }
+                    }
+                    ipos += 8 + len + (len & 1);
+                }
+                instSb.Append('}');
+                artSb.Append('}');
+
+                return "{\"source\":\"Installed Windows gm.dls (Microsoft/Roland)\",\"sha256\":\"" + shaHex
+                    + "\",\"waves\":" + wavesSb.ToString()
+                    + ",\"instruments\":" + instSb.ToString()
+                    + ",\"instrumentArt\":" + artSb.ToString() + "}";
             }
         }
     }

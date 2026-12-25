@@ -118,6 +118,21 @@ async function main() {
       assert.ok(Buffer.compare(res.body, fs.readFileSync(path.join(root, repoRel))) === 0, `Byte parity for ${reqPath}`);
     }
 
+    const gmDlsPath = path.join(process.env.WINDIR || 'C:\\Windows', 'System32', 'drivers', 'gm.dls');
+    const gmRes = await get(baseUrl + '/assets/audio/gm-bank.js');
+    if (fs.existsSync(gmDlsPath)) {
+      assert.equal(gmRes.status, 200, '200 for dynamic host /assets/audio/gm-bank.js');
+      assert.ok((gmRes.headers['content-type'] || '').startsWith('text/javascript'), 'Mime for /assets/audio/gm-bank.js');
+      const gmBox = { window: {} };
+      require('node:vm').runInNewContext(gmRes.body.toString('utf8'), gmBox);
+      const gmBank = gmBox.window.WINDOWS_MIDI_BANK;
+      assert.equal(gmBank.waves.length, 495, 'Dynamic gm-bank.js exposes 495 PCM waves');
+      assert.ok(Object.keys(gmBank.instruments).length >= 128, 'Dynamic gm-bank.js exposes >=128 instruments');
+      assert.ok(gmBank.instruments['melodic:56'] && gmBank.instruments['drum:25'], 'Dynamic gm-bank.js includes Trumpet and TR-808 drum kit');
+    } else {
+      assert.equal(gmRes.status, 404, '404 for /assets/audio/gm-bank.js when host gm.dls is absent');
+    }
+
     for (const blockedPath of ['/AGENTS.md', '/package.json', '/tools/dev.cjs', '/docs/STATUS.md', '/assets/../../package.json']) {
       const res = await get(baseUrl + blockedPath);
       assert.equal(res.status, 404, `404 for disallowed ${blockedPath}`);

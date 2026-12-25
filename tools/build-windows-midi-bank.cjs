@@ -15,6 +15,12 @@ function defaultRoot(root) {
 
 function defaultSourcePath(sourcePath) {
   if (sourcePath) return path.resolve(sourcePath);
+  if (process.platform === 'win32') {
+    const windir = process.env.WINDIR || 'C:\\Windows';
+    return path.join(windir, 'System32', 'drivers', 'gm.dls');
+  }
+  const wslGm = '/mnt/c/Windows/System32/drivers/gm.dls';
+  if (fs.existsSync(wslGm)) return wslGm;
   const windir = process.env.WINDIR || 'C:\\Windows';
   return path.join(windir, 'System32', 'drivers', 'gm.dls');
 }

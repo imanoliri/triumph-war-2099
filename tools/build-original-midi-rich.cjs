@@ -55,7 +55,8 @@ function decodeRich(b) {
   let time = 0;
   let tempo = 500000;
   const programs = Array(16).fill(0);
-  const volumes = Array(16).fill(1);
+  // GM Level-1 default channel volume (CC7) is 100/127, not 127/127.
+  const volumes = Array(16).fill(100 / 127);
   const expressions = Array(16).fill(1);
   const pans = Array(16).fill(0);
   const bends = Array(16).fill(0);
@@ -68,8 +69,32 @@ function decodeRich(b) {
   const notes = [];
 
   const finish = (n, t) => {
-    n[1] = Math.max(0.025, t - n[0]);
+    const dur = Math.max(0.025, t - n[0]);
+    n[1] = dur;
+    if (n._swells && n._swells.length) {
+      const swells = n._swells.filter(([off]) => off > 0.01 && off < dur - 0.01);
+      if (swells.length) n[8] = swells;
+      delete n._swells;
+    } else {
+      delete n._swells;
+    }
+    delete n._startGain;
+    delete n._lastGain;
     notes.push(n);
+  };
+
+  const recordChannelSwell = ch => {
+    const g = volumes[ch] * expressions[ch];
+    const update = n => {
+      if (n[4] !== ch || n._startGain <= 0) return;
+      const ratio = Math.max(0.02, Math.min(2.0, g / n._startGain));
+      if (Math.abs(ratio - n._lastGain) < 0.04) return;
+      n._lastGain = ratio;
+      if (!n._swells) n._swells = [];
+      if (n._swells.length < 12) n._swells.push([Math.round((time - n[0]) * 10000) / 10000, Math.round(ratio * 1000) / 1000]);
+    };
+    for (const n of active.values()) update(n);
+    for (const n of held) update(n);
   };
 
   for (const e of events) {
@@ -80,8 +105,8 @@ function decodeRich(b) {
     if (e.kind === 12) {
       programs[e.ch] = e.a;
     } else if (e.kind === 11) {
-      if (e.a === 7) volumes[e.ch] = e.v / 127;
-      else if (e.a === 11) expressions[e.ch] = e.v / 127;
+      if (e.a === 7) { volumes[e.ch] = e.v / 127; recordChannelSwell(e.ch); }
+      else if (e.a === 11) { expressions[e.ch] = e.v / 127; recordChannelSwell(e.ch); }
       else if (e.a === 10) pans[e.ch] = Math.max(-1, Math.min(1, (e.v - 64) / 63));
       else if (e.a === 101) rpnMsb[e.ch] = e.v;
       else if (e.a === 100) rpnLsb[e.ch] = e.v;
@@ -114,8 +139,12 @@ function decodeRich(b) {
       bends[e.ch] = ((val14 - 8192) / 8192) * bendRange[e.ch];
     } else if (e.kind === 9 && e.v) {
       if (active.has(key)) finish(active.get(key), time);
-      const vel = (e.v / 127) * volumes[e.ch] * expressions[e.ch];
-      active.set(key, [time, 0, e.a, Math.max(0.01, vel), e.ch, programs[e.ch], pans[e.ch], bends[e.ch]]);
+      const startGain = Math.max(0.01, volumes[e.ch] * expressions[e.ch]);
+      const vel = (e.v / 127) * startGain;
+      const noteObj = [time, 0, e.a, Math.max(0.01, vel), e.ch, programs[e.ch], pans[e.ch], bends[e.ch]];
+      noteObj._startGain = startGain;
+      noteObj._lastGain = 1;
+      active.set(key, noteObj);
     } else if (e.kind === 8 || (e.kind === 9 && !e.v)) {
       const n = active.get(key);
       if (n) {
@@ -130,7 +159,7 @@ function decodeRich(b) {
   notes.sort((a, b) => a[0] - b[0]);
   return {
     duration: Math.round((Math.max(time, ...notes.map(n => n[0] + n[1])) + 0.15) * 10000) / 10000,
-    notes: notes.map(n => n.map(v => Math.round(v * 10000) / 10000))
+    notes: notes.map(n => n.map((v, idx) => idx === 8 ? v : Math.round(v * 10000) / 10000))
   };
 }
 
