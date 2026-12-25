@@ -114,10 +114,19 @@ const themes=[...baseThemes,...stagePlanets.flatMap(k=>[`${k}-m2`,`${k}-boss`])]
 const matrix=sandbox.window.ROYALTY_FREE_MUSIC;
 assert.deepEqual(Object.keys(matrix),themes);
 for(const key of stagePlanets){
- assert(matrix[key].duration>matrix[`${key}-m2`].duration&&matrix[`${key}-m2`].duration>matrix[`${key}-boss`].duration,`Tempo must escalate for ${key}: base > m2 > boss`);
+ const baseT=matrix[key],m2T=matrix[`${key}-m2`],bossT=matrix[`${key}-boss`];
+ assert(baseT.duration>m2T.duration&&m2T.duration>bossT.duration,`Tempo must escalate for ${key}: base > m2 > boss`);
+ assert(baseT.notes.length<m2T.notes.length&&m2T.notes.length<bossT.notes.length,`Note intensity must escalate for ${key}: base < m2 < boss`);
+ const baseLead=baseT.notes.find(n=>n[4]===1)?.[5];
+ assert.equal(m2T.notes.find(n=>n[4]===1)?.[5],baseLead,`${key}-m2 preserves base lead program`);
+ assert.equal(bossT.notes.find(n=>n[4]===1)?.[5],baseLead,`${key}-boss preserves base lead program`);
+ assert(bossT.notes.some(n=>n[4]===3),`${key}-boss includes channel-3 boss accent counter-layer`);
+ assert(!m2T.notes.some(n=>n[4]===3),`${key}-m2 reserves channel-3 counter-layer for boss stage`);
  assert.equal(music.getThemeTrackKey(key,'m2'),`${key}-m2`);
  assert.equal(music.getThemeTrackKey(key,'boss'),`${key}-boss`);
 }
+assert(matrix['airless-moon-m2'].notes.filter(n=>n[4]===1).length<matrix['industrial-m2'].notes.filter(n=>n[4]===1).length,'#42: Sparse airless-moon-m2 preserves sparser motif phrasing than dense industrial-m2');
+assert(matrix['abandoned-m2'].notes.filter(n=>n[4]===1).length<matrix['mercenary-m2'].notes.filter(n=>n[4]===1).length,'#42: Sparse abandoned-m2 preserves sparser motif phrasing than dense mercenary-m2');
 for(const [key,t] of Object.entries(matrix)){
  assert(t.duration>0&&t.notes.length>0,key);
  for(let i=0;i<t.notes.length;i++){const n=t.notes[i];assert.equal(n.length,6);assert(n.every(Number.isFinite));assert(n[0]>=0&&n[0]+n[1]<=t.duration);assert(n[1]>0);assert(n[2]>=0&&n[2]<=127);assert(n[3]>0&&n[3]<=1);if(i)assert(n[0]>=t.notes[i-1][0]);}

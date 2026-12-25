@@ -113,6 +113,10 @@ const darkenInterval=(semi,stage,bar,step)=>{
  else if(pc===2&&isBoss&&(step>=4||bar%4===3))dark=1;
  return oct+dark;
 };
+const BOSS_ACCENT_PROG={
+ snow:48,maritime:61,capital:62,desert:61,jungle:48,volcanic:62,undercity:62,
+ industrial:62,mercenary:61,'toxic-marsh':48,'airless-moon':48,'floating-habitats':61,abandoned:48,'orbital-scrapyard':62
+};
 const buildStage=(p,stage)=>{
  const isBoss=stage==='boss';
  const beat=+((p.beat)*(isBoss?.72:.84)).toFixed(4);
@@ -123,7 +127,12 @@ const buildStage=(p,stage)=>{
   const clamped=Math.min(dur,totalDuration-at);
   if(clamped>.005)notes.push([+at.toFixed(6),+clamped.toFixed(6),clampPitch(pitch),+Math.min(.98,vel).toFixed(3),ch,prog]);
  };
+ const baseLeadSteps=Array.isArray(p.leadSteps)&&p.leadSteps.length?p.leadSteps:[0,1,2,3,4,5,6,7];
+ const m2LeadSet=new Set(baseLeadSteps);
+ // On sparse worlds (<=4 base lead steps), add one restrained rhythmic anticipation step only on odd bars.
+ const m2EchoStep=baseLeadSteps.length<=4?((baseLeadSteps[baseLeadSteps.length-1]+1)%8):-1;
  const bassSteps=isBoss?[0,1,2,3,4,5,6,7]:[0,2,3,4,6,7];
+ const accentProg=BOSS_ACCENT_PROG[p.key]||61;
  for(let bar=0;bar<8;bar++){
   const t=bar*4*beat;
   const bassDark=darkenInterval(p.bass[bar%4],stage,bar,0);
@@ -143,12 +152,15 @@ const buildStage=(p,stage)=>{
   for(let step=0;step<8;step++){
    const at=t+step*beat/2;
    const mel=darkenInterval(p.melody[(step+bar*3)%8],stage,bar,step);
-   push(at,beat*(isBoss?.35:.40),p.root+mel,isBoss?.64:.54,1,p.lead);
-   if(isBoss&&(step%2===0||bar>=4)){
-    push(at,beat*.30,p.root+mel-12,.34,1,p.lead);
-    if(bar>=4&&(step===0||step===4))push(at,beat*.28,p.root+mel-5,.24,1,p.lead);
-   }else if(!isBoss&&bar>=4&&step%2===0){
-    push(at,beat*.38,p.root+mel-12,.32,1,p.lead);
+   const playM2Lead=m2LeadSet.has(step)||(bar%2===1&&step===m2EchoStep);
+   if(isBoss||playM2Lead){
+    push(at,beat*(isBoss?.35:(baseLeadSteps.length<=4?.58:.40)),p.root+mel,isBoss?.64:.54,1,p.lead);
+    if(isBoss&&(step%2===0||bar>=4)){
+     push(at,beat*.30,p.root+mel-12,.34,1,p.lead);
+     if(bar>=4&&(step===0||step===4))push(at,beat*.28,p.root+mel-5,.24,1,p.lead);
+    }else if(!isBoss&&bar>=4&&step%2===0){
+     push(at,beat*.38,p.root+mel-12,.32,1,p.lead);
+    }
    }
    if(isBoss){
     if(step===0&&(bar===0||bar===4))push(at,beat*.32,49,.52,9,0);
@@ -169,6 +181,17 @@ const buildStage=(p,stage)=>{
   if(isBoss){
    push(t,beat*1.7,p.root-12+bassDark+3,.20,2,p.pad);
    push(t+2*beat,beat*1.6,p.root-12+bassDark+(bar>=4||bar%2===0?6:1),.22,2,p.pad);
+   // Dramatic channel-3 boss accent counter-layer: power-fifth downbeat stabs & bar 4/8 turnaround hits.
+   const stabRoot=p.root-12+bassDark;
+   if(bar%2===0){
+    push(t,beat*.95,stabRoot,.46,3,accentProg);
+    push(t,beat*.95,stabRoot+7,.38,3,accentProg);
+   }
+   if(bar%4===3){
+    push(t+2*beat,beat*.45,stabRoot+6,.44,3,accentProg);
+    push(t+3*beat,beat*.65,stabRoot+1,.50,3,accentProg);
+    push(t+3*beat,beat*.65,stabRoot+8,.36,3,accentProg);
+   }
   }else{
    push(t,beat*3.1,p.root-12+bassDark+3,.18,2,p.pad);
   }
