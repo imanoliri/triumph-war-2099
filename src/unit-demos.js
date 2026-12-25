@@ -286,6 +286,26 @@ window.TriumphUnitDemos = (() => {
       ctx.restore();
     }
 
+    const pixelTrooper = typeof window !== 'undefined' ? window.TriumphTrooperPixelArt : null;
+    if (pixelTrooper?.hasStandaloneSprite?.(type)) {
+      pixelTrooper.drawTrooper(ctx, { type, x, y, angle, id: 1, movingUntil: opts.moving ? t + 1 : 0, jetpack: opts.jetpack ? { leap: true } : null }, t);
+      if (opts.shieldArc) {
+        ctx.save();
+        ctx.strokeStyle = opts.shieldArc.broken ? '#ff615a' : '#52dfed';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(x, y, 13, angle - Math.PI / 3, angle + Math.PI / 3);
+        ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = i < opts.shieldArc.hp ? '#52dfed' : '#39434d';
+          ctx.fillRect(Math.round(x - 8 + i * 4), Math.round(y - 22), 3, 3);
+        }
+        ctx.restore();
+      }
+      if (opts.hp) drawHpBar(ctx, x, y - 16, opts.hp[0], opts.hp[1], opts.hpColor || '#7ef569');
+      return;
+    }
+
     let drewSprite = false;
     if (render && orig && canSprite(orig, objId, t, angle)) {
       drewSprite = render.sprite(ctx, orig, t, loadImage, objId, x, y, angle, anim);
