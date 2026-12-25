@@ -136,6 +136,13 @@ for (const id of ids) {
       for (let x = x0 - 2; x <= x1 + 2; x += 2) {
         assert(pointBlocked(s, mask, x, cy), `${id} closed horizontal door[${i}] leaves gap at (${x},${cy})`);
       }
+      // Exact 1px wall-to-wall opening coverage (zero slip gap around door ends).
+      let lo = cx, hi = cx;
+      while (lo > 0 && !mask.solidAtWorld(lo - 1, cy)) lo--;
+      while (hi < 1023 && !mask.solidAtWorld(hi + 1, cy)) hi++;
+      for (let x = lo; x <= hi; x++) {
+        assert(pointBlocked(s, mask, x, cy), `${id} closed horizontal door[${i}] leaves 1px slip gap at (${x},${cy}) in opening ${lo}..${hi}`);
+      }
     } else {
       let topWall = false, botWall = false;
       for (let probe = 1; probe <= 14; probe++) {
@@ -145,6 +152,12 @@ for (const id of ids) {
       assert(topWall && botWall, `${id} vertical door[${i}] @ (${cx},${y0}..${y1}) must bridge walls top & bottom`);
       for (let y = y0 - 2; y <= y1 + 2; y += 2) {
         assert(pointBlocked(s, mask, cx, y), `${id} closed vertical door[${i}] leaves gap at (${cx},${y})`);
+      }
+      let lo = cy, hi = cy;
+      while (lo > 32 && !mask.solidAtWorld(cx, lo - 1)) lo--;
+      while (hi < 767 && !mask.solidAtWorld(cx, hi + 1)) hi++;
+      for (let y = lo; y <= hi; y++) {
+        assert(pointBlocked(s, mask, cx, y), `${id} closed vertical door[${i}] leaves 1px slip gap at (${cx},${y}) in opening ${lo}..${hi}`);
       }
     }
   }
@@ -178,38 +191,121 @@ for (const id of ids) {
     }
   }
 
-  // 2. Check breakable 301 wall stacks cover their openings when intact (wall-to-wall along vertical opening)
+  // 2. Check sealing breakable 301 wall clusters (single-prop with w/h and multi-prop horizontal stacks)
+  // Exclude the two intentional open-lane rubble flank props (abandoned-ruin-terraces, orbital-derelict-relay-strike).
+  const openLaneRubbleMissions = new Set(['custom-abandoned-ruin-terraces', 'custom-orbital-derelict-relay-strike']);
   const wallProps = (s.props || []).filter(p => p.kind === 'wall' && p.hp > 0);
-  if (wallProps.length === 1) {
-    const p = wallProps[0];
+  if (wallProps.length >= 1 && !openLaneRubbleMissions.has(id)) {
     wallsChecked++;
-    const cx = Math.round(p.left + p.w / 2);
-    for (let y = Math.round(p.top) + 1; y <= Math.round(p.top + p.h - 1); y += 2) {
-      assert(pointBlocked(s, mask, cx, y), `${id} intact 301 wall leaves gap at (${cx},${y})`);
+    const x0 = Math.min(...wallProps.map(p => p.left));
+    const x1 = Math.max(...wallProps.map(p => p.left + p.w));
+    const y0 = Math.min(...wallProps.map(p => p.top));
+    const y1 = Math.max(...wallProps.map(p => p.top + p.h));
+    const horizontal = wallProps.length > 1 || (x1 - x0) > (y1 - y0);
+    const cx = Math.round((x0 + x1) / 2);
+    const cy = Math.round((y0 + y1) / 2);
+    if (horizontal) {
+      let lo = cx, hi = cx;
+      while (lo > 0 && !mask.solidAtWorld(lo - 1, cy)) lo--;
+      while (hi < 1023 && !mask.solidAtWorld(hi + 1, cy)) hi++;
+      for (let x = lo; x <= hi; x++) {
+        assert(pointBlocked(s, mask, x, cy), `${id} intact 301 wall cluster leaves 1px gap at (${x},${cy}) in opening ${lo}..${hi}`);
+      }
+    } else {
+      let lo = cy, hi = cy;
+      while (lo > 32 && !mask.solidAtWorld(cx, lo - 1)) lo--;
+      while (hi < 767 && !mask.solidAtWorld(cx, hi + 1)) hi++;
+      for (let y = lo; y <= hi; y++) {
+        assert(pointBlocked(s, mask, cx, y), `${id} intact 301 wall cluster leaves 1px gap at (${cx},${y}) in opening ${lo}..${hi}`);
+      }
     }
-    p.hp = 0;
-    assert(!pointBlocked(s, mask, cx, Math.round(p.top + p.h / 2)), `${id} destroyed 301 wall still blocks`);
+    for (const p of wallProps) p.hp = 0;
+    assert(!pointBlocked(s, mask, cx, cy), `${id} destroyed 301 wall cluster still blocks (${cx},${cy})`);
   }
 
-  // 3. Audit perimeter wall seals on collision.png once per terrain: ensure outer perimeter walls don't have tiny <= 14px world accidental slits except known intentional routes
+  // 2b. Check all active laserGates seal wall-to-wall with 0px slip gap
+  for (let i = 0; i < (s.laserGates || []).length; i++) {
+    const g = s.laserGates[i];
+    if (!g.active) continue;
+    const horizontal = g.w >= g.h;
+    const cx = Math.round(g.x + g.w / 2);
+    const cy = Math.round(g.y + g.h / 2);
+    if (horizontal) {
+      let lo = cx, hi = cx;
+      while (lo > 0 && !mask.solidAtWorld(lo - 1, cy)) lo--;
+      while (hi < 1023 && !mask.solidAtWorld(hi + 1, cy)) hi++;
+      for (let x = lo; x <= hi; x++) {
+        assert(pointBlocked(s, mask, x, cy), `${id} active laserGate[${i}] ${g.id} leaves 1px gap at (${x},${cy}) in opening ${lo}..${hi}`);
+      }
+    } else {
+      let lo = cy, hi = cy;
+      while (lo > 32 && !mask.solidAtWorld(cx, lo - 1)) lo--;
+      while (hi < 767 && !mask.solidAtWorld(cx, hi + 1)) hi++;
+      for (let y = lo; y <= hi; y++) {
+        assert(pointBlocked(s, mask, cx, y), `${id} active laserGate[${i}] ${g.id} leaves 1px gap at (${cx},${y}) in opening ${lo}..${hi}`);
+      }
+    }
+  }
+
+  // 3. Audit perimeter wall seals on all 4 edges of collision.png once per terrain
   if (!checkedTerrains.has(resolved.terrainId)) {
     checkedTerrains.add(resolved.terrainId);
     const isIntentionalOuterEdgeMap = new Set(['volcanic-fissure-bridges', 'jungle-ruin-spiral', 'snow-glacier-fork', 'floating-habitats', 'floating-habitats-dock-chain', 'floating-habitats-platform-rings', 'orbital-parallel-derelicts', 'beneath-dunes', 'beneath-dunes-variant-b']);
     if (!isIntentionalOuterEdgeMap.has(resolved.terrainId)) {
-      const scanEdgeBand = (xStart, xEnd, yWorld) => {
+      const scanEdgeBand = (label, coords) => {
         let run = 0;
-        for (let x = xStart; x <= xEnd; x += 2) {
-          if (!mask.solidAtWorld(x, yWorld)) run += 2;
+        for (const [x, y] of coords) {
+          if (!mask.solidAtWorld(x, y)) run += 2;
           else {
-            assert(!(run >= 2 && run <= 14), `${resolved.terrainId}: accidental ${run}px perimeter slit at y=${yWorld} near x=${x}`);
+            assert(!(run >= 2 && run <= 14), `${resolved.terrainId}: accidental ${run}px perimeter slit on ${label} near (${x},${y})`);
             run = 0;
           }
         }
       };
-      if (mask.solidAtWorld(512, 20)) scanEdgeBand(36, 988, 42);
-      if (mask.solidAtWorld(512, 748)) scanEdgeBand(36, 988, 734);
+      if (mask.solidAtWorld(512, 20)) scanEdgeBand('top', Array.from({ length: 477 }, (_, i) => [36 + i * 2, 42]));
+      if (mask.solidAtWorld(512, 748)) scanEdgeBand('bottom', Array.from({ length: 477 }, (_, i) => [36 + i * 2, 734]));
+      if (mask.solidAtWorld(8, 384)) scanEdgeBand('left', Array.from({ length: 349 }, (_, i) => [18, 42 + i * 2]));
+      if (mask.solidAtWorld(1015, 384)) scanEdgeBand('right', Array.from({ length: 349 }, (_, i) => [1006, 42 + i * 2]));
     }
   }
+}
+
+// 3b. Verify Jungle M3 boss cannot be reached from spawn while glade-center-gate is closed
+{
+  api.loadCustomMission('custom-jungle-three-clearings-m3');
+  const s = w.__fixture().state;
+  const mask = makeTerrainMask(s.terrainId);
+  const boss = s.aliens.find(a => a.boss);
+  assert(boss, 'Jungle M3 boss must exist');
+  const step = 4, gw = 256, gh = 192;
+  const vis = new Uint8Array(gw * gh);
+  const q = [];
+  for (const h of s.humans.filter(u => u.alive)) {
+    const gx = Math.round(h.x / step), gy = Math.round(h.y / step);
+    const idx = gy * gw + gx;
+    if (!vis[idx]) { vis[idx] = 1; q.push(idx); }
+  }
+  const blockedClosed = (x, y) => {
+    if (x < 12 || x > 1012 || y < 38 || y > 752) return true;
+    if (mask.solidAtWorld(x, y)) return true;
+    if (w.TriumphMapElements?.blocksPoint(s, x, y)) return true;
+    if (s.doors?.some(d => !d.destroyed && !d.open && x > d.x - 3 && x < d.x + d.w + 3 && y > d.y - 3 && y < d.y + d.h + 3)) return true;
+    return false;
+  };
+  let head = 0;
+  while (head < q.length) {
+    const cur = q[head++], cx = cur % gw, cy = (cur / gw) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || nx >= gw || ny < 0 || ny >= gh) continue;
+      const ni = ny * gw + nx;
+      if (vis[ni] || blockedClosed(nx * step, ny * step)) continue;
+      vis[ni] = 1;
+      q.push(ni);
+    }
+  }
+  const bx = Math.round(boss.x / step), by = Math.round(boss.y / step);
+  assert.equal(vis[by * gw + bx], 0, 'Jungle M3 boss must not be reachable via wall/edge bypass while doors and glade-center-gate are closed');
 }
 
 // 4. Verify harbor-watch & district-twelve have 0 stray doors
@@ -226,4 +322,4 @@ api.loadCustomMission('custom-volcanic-fissure-bridges-m2');
   assert(!doors.some(d => d.object === 244 && d.y < 250), 'volcanicM2 stray horizontal 244 door must be removed');
 }
 
-console.log(`Passed map geometry audit: ${terrainsChecked} missions, ${doorsChecked} doors, ${wallsChecked} single-stack 301 walls verified (0 stray doors, 100% closed coverage, 100% open passability).`);
+console.log(`Passed map geometry audit: ${terrainsChecked} missions, ${doorsChecked} doors, ${wallsChecked} sealing 301 wall clusters verified (0 stray doors, 1px closed coverage, 100% open passability, 4-edge perimeter & boss-gate BFS).`);
