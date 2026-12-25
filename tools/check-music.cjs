@@ -46,8 +46,67 @@ if(fs.existsSync('assets/audio/gm-bank.js')){
  for(let i=0;i<128;i++)assert(bank.instruments['melodic:'+i]);
  for(const regions of Object.values(bank.instruments))for(const region of regions){const wave=bank.waves[region.wave];assert(wave);assert(region.sample);assert.equal(Buffer.from(wave.pcm,'base64').length,wave.frames*2);for(const loop of region.sample.loops)assert(loop[0]+loop[1]<=wave.frames);}
  music.select(0);interval();assert(samples>0,'Music should use Windows PCM samples when available');music.stop();
+
+ // #56 regression checks: DLS keyDec (pitch/128), interpolated levelAtRelease on short notes of long-decay instruments, drum:25 kit, and ConvolverNode reverb.
+ {
+  const envLogs=[];
+  let reverbCreated=0;
+  class EnvContext{
+   constructor(){this.currentTime=0;this.state='running';this.sampleRate=44100;this.destination={isDest:true};}
+   resume(){return Promise.resolve();}
+   suspend(){return Promise.resolve();}
+   createGain(){
+    const log=[];
+    const n={log,gain:{setValueAtTime(v,t){log.push(['set',v,t]);},linearRampToValueAtTime(v,t){log.push(['lin',v,t]);},exponentialRampToValueAtTime(v,t){log.push(['exp',v,t]);},cancelScheduledValues(){}},connect(){},disconnect(){}};
+    envLogs.push(log);return n;
+   }
+   createBuffer(ch,len,rate){return {getChannelData:()=>new Float32Array(len)};}
+   createBufferSource(){return {buffer:null,loop:false,loopStart:0,loopEnd:0,playbackRate:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){}};}
+   createConvolver(){reverbCreated++;return {buffer:null,connect(){},disconnect(){}};}
+  }
+  const eBox={
+   window:{
+    AudioContext:EnvContext,
+    WINDOWS_MIDI_BANK:bank,
+    ORIGINAL_MIDI_RICH:{
+     0:{duration:2,notes:[
+      // Short 0.25s high note (pitch 72) on long-decay Orchestra Hit (melodic:55, sus=0, dec~15.27s, keyDec=-4)
+      [0,0.25,72,0.8,0,55],
+      // TR-808 drum kit note (channel 9, program 25, pitch 36)
+      [0.05,0.2,36,0.9,9,25],
+      // Sustained Strings note with mid-note CC11 swell
+      [0.1,1.0,60,0.5,1,48,0,0,[[0.5,1.6]]]
+     ]}
+    },
+    ROYALTY_FREE_MUSIC:{}
+   },
+   atob:value=>Buffer.from(value,'base64').toString('latin1'),
+   setInterval:fn=>(envInt=fn,1),clearInterval:()=>{envInt=null;},console
+  };
+  let envInt=null;
+  vm.createContext(eBox);
+  vm.runInContext(fs.readFileSync('music.js','utf8'),eBox);
+  eBox.window.TriumphMusic.select(0);
+  eBox.window.TriumphMusic.unlock();
+  envInt();
+  eBox.window.TriumphMusic.stop();
+  assert.equal(reverbCreated,1,'#56: ConvolverNode room reverb send created when supported');
+  // Find the Orchestra Hit gain log (first note after masterGain/trackGain/reverbGain)
+  const hitLog=envLogs.find(l=>l.some(e=>e[0]==='lin')&&l.some(e=>e[0]==='exp'&&e[2]>0.2&&e[2]<0.6));
+  assert(hitLog,'#56: Orchestra Hit scheduled with gain envelope');
+  const peakEntry=hitLog.find(e=>e[0]==='lin');
+  const relEntry=hitLog.find(e=>e[0]==='exp'&&e[2]>peakEntry[2]&&e[2]<1.0);
+  assert(peakEntry&&relEntry,'#56: Peak and release exponential ramp recorded');
+  // With fixed keyDec (pitch/128) & interpolated levelAtRelease, a 0.25s note on a ~15s-decay instrument keeps >55% gain at release instead of collapsing to 4%!
+  assert(relEntry[1]>peakEntry[1]*0.55,`#56: Short note on long-decay melodic:55 interpolates release level (${relEntry[1]} vs peak ${peakEntry[1]})`);
+  assert(bank.instruments['drum:25'],'#56: GM bank includes TR-808 drum:25 kit for music-0.mid');
+  // Verify music-0.mid preserves TR-808 drum program 25
+  const m0Drums=richTracks[0].notes.filter(n=>n[4]===9);
+  assert(m0Drums.length>0&&m0Drums.every(n=>n[5]===25),'#56: music-0.mid routes drums to TR-808 drum:25');
+ }
+
  delete sandbox.window.WINDOWS_MIDI_BANK;
- console.log('Passed Windows MIDI sample integrity, 128 melodic programs, loop bounds and sample-based note scheduling.');
+ console.log('Passed Windows MIDI sample integrity, 128 melodic programs, loop bounds, DLS keyDec/envelope interpolation, drum:25 kit, reverb send and sample-based note scheduling.');
 }
 const baseThemes=['title','snow','maritime','capital','desert','jungle','volcanic','undercity','industrial','mercenary','toxic-marsh','airless-moon','floating-habitats','abandoned','orbital-scrapyard'];
 const stagePlanets=baseThemes.filter(k=>k!=='title');

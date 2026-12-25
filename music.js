@@ -1,7 +1,7 @@
 'use strict';
 // Original MIDI performances & Royalty-Free Soundtrack Matrix, synthesized locally without downloads or network access.
 (() => {
- let context,masterGain,trackGain,trackMix,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto",noiseBuffer=null,noiseContext=null;
+ let context,masterGain,trackGain,trackMix,reverbNode,reverbGain,timer,track,origin=0,cursor=0,enabled=true,unlocked=false,paused=false,currentHandle=0,missionHandle=0,override="auto",noiseBuffer=null,noiseContext=null;
  const voices=new Set(),buffers=new Map(),chokeGroups=new Map();
  const STORAGE_KEY = 'triumph-audio-settings';
  const DEFAULT_SETTINGS = Object.freeze({ masterVolume: 0.9, musicVolume: 0.95, sfxVolume: 0.55, musicMuted: false, sfxMuted: false });
@@ -170,7 +170,7 @@
  }
 
  function sampled(n,when){const bank=window.WINDOWS_MIDI_BANK;if(!bank||!context.createBufferSource)return false;
-  const [start,duration,pitch,velocity,channel,program,midiPan=0,bendSemis=0]=n,drum=channel===9;
+  const [start,duration,pitch,velocity,channel,program,midiPan=0,bendSemis=0,swells=null]=n,drum=channel===9;
   const instKey=(drum?'drum:':'melodic:')+program,fallbackKey=(drum?'drum:':'melodic:')+'0';
   const regions=bank.instruments[instKey]||bank.instruments[fallbackKey];
   const region=regions?.find(r=>pitch>=r.low&&pitch<=r.high&&velocity*127>=r.vlow&&velocity*127<=r.vhigh);if(!region)return false;
@@ -191,11 +191,14 @@
   const atk=Math.max(.003,Math.min(.25,art?.atk||.005));
   const sus=art?.sus!==undefined?Math.max(0,Math.min(1,art.sus)):1;
   let dec=art?.dec||0;
-  if(dec>0&&art?.keyDec)dec=Math.max(.05,dec*(2**(art.keyDec*(pitch-60))));
+  // DLS 1.0 CONN_SRC_KEYNUMBER scales normalized key (pitch / 128), not (pitch - 60).
+  if(dec>0&&art?.keyDec)dec=Math.max(.05,dec*(2**(art.keyDec*(pitch/128))));
   const rel=Math.max(.025,Math.min(drum?.25:1.6,art?.rel||(drum?.05:program<8?.35:.2)));
   // Unlooped melodic percussion (Taiko, Synth Drum, Woodblock, Orchestra Hit, Pizzicato) and drums ring to natural sample decay.
   const holdLen=hasLoop?Math.min(Math.max(.02,duration),20):Math.min(natLen,Math.max(duration,drum?natLen:Math.min(natLen,duration+rel*.8)));
-  const level=Math.max(.0001,velocity*(sample.gain??1)*(drum?.48:.34));
+  // Concave GM/DLS velocity-to-amplitude curve keeps accompaniment balanced under brass/lead melodies.
+  const velGain=Math.pow(Math.max(0,Math.min(1,velocity)),1.65);
+  const level=Math.max(.0001,velGain*(sample.gain??1)*(drum?.48:.34));
   const peakAt=when+Math.min(atk,Math.max(.002,holdLen*.6));
   const releaseAt=when+Math.max(.007,holdLen);
   const stopAt=releaseAt+rel;
@@ -203,9 +206,21 @@
   gain.gain.linearRampToValueAtTime(level,peakAt);
   if(hasLoop&&dec>0&&sus<.95&&releaseAt>peakAt+.01){
    const susLevel=Math.max(.0001,level*Math.max(.04,sus));
-   const decEnd=Math.min(releaseAt,peakAt+Math.max(.05,dec));
-   gain.gain.exponentialRampToValueAtTime(susLevel,decEnd);
-   gain.gain.setValueAtTime(susLevel,releaseAt);
+   const decFull=peakAt+dec;
+   if(releaseAt<decFull){
+    // Interpolate exact exponential decay value at releaseAt instead of collapsing to susLevel.
+    const frac=Math.max(0,Math.min(1,(releaseAt-peakAt)/dec));
+    const levelAtRelease=Math.max(.0001,level*Math.pow(susLevel/level,frac));
+    gain.gain.exponentialRampToValueAtTime(levelAtRelease,releaseAt);
+   }else{
+    gain.gain.exponentialRampToValueAtTime(susLevel,decFull);
+    gain.gain.setValueAtTime(susLevel,releaseAt);
+   }
+  }else if(Array.isArray(swells)&&swells.length){
+   for(const [off,ratio] of swells){
+    const tSw=when+off;
+    if(tSw>peakAt+.005&&tSw<releaseAt-.005)gain.gain.linearRampToValueAtTime(Math.max(.0001,level*ratio),tSw);
+   }
   }else{
    gain.gain.setValueAtTime(level,releaseAt);
   }
@@ -233,7 +248,7 @@
   source.onended=()=>{voices.delete(entry);source.disconnect();gain.disconnect();panner?.disconnect?.();};
   source.start(when);source.stop(stopAt+.02);return true;
  }
- function stop(){if(timer)clearInterval(timer);timer=null;chokeGroups.clear();for(const v of voices){try{v.stop();}catch{}}voices.clear();if(trackMix){try{trackMix.disconnect?.();}catch{}trackMix=null;}if(trackGain){try{trackGain.gain?.setValueAtTime?.(0,context?.currentTime||0);trackGain.disconnect?.();}catch{}trackGain=null;}}
+ function stop(){if(timer)clearInterval(timer);timer=null;chokeGroups.clear();for(const v of voices){try{v.stop();}catch{}}voices.clear();if(reverbNode){try{reverbNode.disconnect?.();}catch{}reverbNode=null;}if(reverbGain){try{reverbGain.disconnect?.();}catch{}reverbGain=null;}if(trackMix){try{trackMix.disconnect?.();}catch{}trackMix=null;}if(trackGain){try{trackGain.gain?.setValueAtTime?.(0,context?.currentTime||0);trackGain.disconnect?.();}catch{}trackGain=null;}}
  function getNoiseBuffer(){
   if(!context||typeof context.createBuffer!=='function'||typeof context.createBufferSource!=='function')return null;
   if(noiseBuffer&&noiseContext===context)return noiseBuffer;
@@ -368,7 +383,9 @@
   if(channel===9){playDrum(pitch,duration,velocity,when,dest);return;}
   const prog=(Number.isFinite(program)?program:0)&127,family=(prog>>3)&15,baseSpec=GM_FAMILIES[family];
   let type=baseSpec.type,attack=baseSpec.attack,sustain=baseSpec.sustain,release=baseSpec.release,maxCut=baseSpec.maxCut,q=baseSpec.q;
-  if(prog===45||prog===47||prog===55){attack=.005;sustain=prog===45?.16:.26;if(prog===47)type='triangle';}
+  if(prog===45||prog===47||prog===55){attack=.005;sustain=prog===45?.16:prog===55?.38:.26;if(prog===47)type='triangle';if(prog===55)maxCut=5600;}
+  else if(prog===7){type='sawtooth';attack=.003;sustain=.28;maxCut=4600;q=2.0;}
+  else if(prog===36||prog===37){type='sawtooth';attack=.003;sustain=.35;maxCut=1400;q=1.8;}
   else if(prog===29||prog===30){maxCut=5400;q=1.6;}
   else if(prog===80){type='square';}
   const freq=440*2**((pitch-69)/12),length=Math.min(Math.max(.02,duration),20),level=Math.max(.0001,velocity*baseSpec.gain);
@@ -383,13 +400,40 @@
   const filter=attachFilter(g,filterSpec,when,peakTime,endTime);
   o.connect(filter||g);g.connect(dest);
   trackVoice(o,filter?[o,filter,g]:[o,g],when,endTime+.015);
+  // Subtle detuned chorus/ensemble second voice for Brass (56-63), Strings (48-51), and Orchestra Hit (55).
+  if(voices.size<220&&((prog>=48&&prog<=51)||(prog>=55&&prog<=63))){
+   const o2=context.createOscillator(),g2=context.createGain();
+   o2.type=prog===55?'square':'sawtooth';
+   o2.frequency.setValueAtTime(freq*(prog===55?.5:1.0035),when);
+   g2.gain.setValueAtTime(0,when);g2.gain.linearRampToValueAtTime(level*.42,peakTime);
+   g2.gain.exponentialRampToValueAtTime(Math.max(.0001,level*sustain*.35),sustainTime);
+   g2.gain.exponentialRampToValueAtTime(.0001,endTime);
+   o2.connect(g2);g2.connect(dest);
+   trackVoice(o2,[o2,g2],when,endTime+.015);
+  }
  }
  function schedule(){if(!track||!context||context.state!=='running')return;const horizon=context.currentTime+.25;
   while(origin+track.duration<context.currentTime){origin+=track.duration;cursor=0;}
   while(cursor<track.notes.length&&origin+track.notes[cursor][0]<horizon){const n=track.notes[cursor++],when=origin+n[0];if(when>=context.currentTime-.03)note(n,Math.max(context.currentTime,when));}
   if(cursor===track.notes.length&&origin+track.duration<horizon){origin+=track.duration;cursor=0;}
  }
- function start(){stop();if(!enabled||!track||!unlocked)return;ensureContext();if(context.createGain){trackGain=context.createGain();trackGain.connect(masterGain||context.destination);if(typeof context.createDynamicsCompressor==='function'){trackMix=context.createDynamicsCompressor();trackMix.threshold?.setValueAtTime?.(-14,context.currentTime||0);trackMix.knee?.setValueAtTime?.(12,context.currentTime||0);trackMix.ratio?.setValueAtTime?.(4,context.currentTime||0);trackMix.attack?.setValueAtTime?.(.004,context.currentTime||0);trackMix.release?.setValueAtTime?.(.14,context.currentTime||0);trackMix.connect(trackGain);}else{trackMix=trackGain;}}paused=false;context.resume().catch(()=>{});origin=context.currentTime+.05;cursor=0;schedule();timer=setInterval(schedule,75);}
+ function createRoomImpulse(){
+  if(!context||typeof context.createConvolver!=='function'||typeof context.createBuffer!=='function')return null;
+  try{
+   const sr=context.sampleRate||44100,len=Math.max(1,Math.floor(sr*.42));
+   const buf=context.createBuffer(1,len,sr),data=buf.getChannelData(0);
+   let seed=0x2099cafe;
+   for(let i=0;i<len;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const white=(seed/0xffffffff)*2-1;
+    data[i]=white*Math.pow(1-i/len,3.2)*.5;
+   }
+   const conv=context.createConvolver();
+   conv.buffer=buf;
+   return conv;
+  }catch{return null;}
+ }
+ function start(){stop();if(!enabled||!track||!unlocked)return;ensureContext();if(context.createGain){trackGain=context.createGain();trackGain.connect(masterGain||context.destination);if(typeof context.createDynamicsCompressor==='function'){trackMix=context.createDynamicsCompressor();trackMix.threshold?.setValueAtTime?.(-14,context.currentTime||0);trackMix.knee?.setValueAtTime?.(12,context.currentTime||0);trackMix.ratio?.setValueAtTime?.(4,context.currentTime||0);trackMix.attack?.setValueAtTime?.(.004,context.currentTime||0);trackMix.release?.setValueAtTime?.(.14,context.currentTime||0);trackMix.connect(trackGain);}else{trackMix=trackGain;}const conv=createRoomImpulse();if(conv){reverbNode=conv;reverbGain=context.createGain();reverbGain.gain?.setValueAtTime?.(.12,context.currentTime||0);trackMix.connect(reverbNode);reverbNode.connect(reverbGain);reverbGain.connect(trackGain);}}paused=false;context.resume().catch(()=>{});origin=context.currentTime+.05;cursor=0;schedule();timer=setInterval(schedule,75);}
  function applySelection(restart=false){currentHandle=override==="auto"?missionHandle:override;const next=resolveTrack(currentHandle);if(next===track&&!restart)return;track=next;start();}
  function setMasterVolume(v){audioSettings.masterVolume=clamp01(v);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.masterVolume;}
  function setMusicVolume(v){audioSettings.musicVolume=clamp01(v);saveAudioSettings();syncGain();syncBoundControls();return audioSettings.musicVolume;}
